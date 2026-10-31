@@ -48,6 +48,7 @@ setup-yampy = "gridiron_yampylytics.scripts.setup:yampy"
 # Data processing
 clean-depth-charts = "gridiron_yampylytics.scripts.clean_depth_charts:main"
 combine-gm-data = "gridiron_yampylytics.scripts.combine_gm_data:main"
+build-draft-gms = "gridiron_yampylytics.scripts.build_draft_gms:main"
 generate-yamplayer-id = "gridiron_yampylytics.scripts.generate_yamplayer_id:main"
 calculate-yas = "gridiron_yampylytics.scripts.calculate_yas:main"
 process-data = "gridiron_yampylytics.scripts.process_data:main"

@@ -8,6 +8,7 @@ This orchestrates the full data processing pipeline:
 """
 import argparse
 from gridiron_yampylytics.scripts import (
+    build_draft_gms,
     clean_depth_charts,
     combine_gm_data,
     generate_yamplayer_id,
@@ -61,6 +62,8 @@ def main() -> None:
     if process_gm:
         print("[2/4] Combining GM data...")
         combine_gm_data.main()
+        print()
+        build_draft_gms.main()  # Depends on gm_tenures.csv, so it runs right after
         print()
     else:
         print("[2/4] Skipping GM data (--no-gm flag)")

@@ -28,7 +28,6 @@ Mike McCormack,car,CAR,Carolina Panthers,1995,1995,1,False,President/Interim Gen
 Bill Polian,car,CAR,Carolina Panthers,1995,1997,3,False,General Manager,Panthers,
 Jack Bushofsky,car,CAR,Carolina Panthers,1998,1998,1,False,Director of Pro Personnel,Panthers,
 Dom Capers,car,CAR,Carolina Panthers,1998,1998,1,False,Head Coach/de facto General Manager,Panthers,
-Marty Hurney,car,CAR,Carolina Panthers,1998,2020,23,False,"Director of Player Operations, General Manager",Panthers,
 George Seifert,car,CAR,Carolina Panthers,1999,2001,3,False,Head Coach/de facto General Manager,Panthers,
 Dave Gettleman,car,CAR,Carolina Panthers,2013,2017,5,False,General Manager,Panthers,
 Scott Fitterer,car,CAR,Carolina Panthers,2021,2023,3,False,General Manager,Panthers,
@@ -374,3 +373,7 @@ Rob Brzezinski,min,MIN,Minnesota Vikings,2026,2026,1,False,Interim General Manag
 Nolan Teasley,min,MIN,Minnesota Vikings,2026,,,True,General Manager,Vikings,Hired 2026-06-01 from SEA (asst GM); after the 2026 draft
 Chris Ballard,clt,IND,Indianapolis Colts,2017,2026,10,False,General Manager,Colts,Fired 2026-10-19 (in season); ran the 2026 draft
 Ed Dodds,clt,IND,Indianapolis Colts,2026,,,True,Interim General Manager,Colts,Interim after Ballard firing 2026-10-19
+Marty Hurney,car,CAR,Carolina Panthers,1998,2001,4,False,Director of Player Operations,Panthers,PFR merges all Hurney stints into 1998-2020; split into real stints
+Marty Hurney,car,CAR,Carolina Panthers,2002,2012,11,False,General Manager,Panthers,Fired 2012-10-22 (in season)
+Marty Hurney,car,CAR,Carolina Panthers,2017,2017,1,False,Interim General Manager,Panthers,Interim after Gettleman fired 2017-07-17 (after the draft)
+Marty Hurney,car,CAR,Carolina Panthers,2018,2020,3,False,General Manager,Panthers,Fired 2020-07-21 (after the draft)

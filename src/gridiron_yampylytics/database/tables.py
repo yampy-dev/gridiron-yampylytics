@@ -223,6 +223,32 @@ def create_duckdb_tables(
         )
         tables_created += 1
 
+    # reference.draft_gms (one row per team per draft year: who ran it)
+    if (data_dir / "reference" / "draft_gms.csv").exists():
+        create_table_with_indexes(
+            con,
+            "reference",
+            "draft_gms",
+            data_dir / "reference" / "draft_gms.csv",
+            primary_key="team, draft_year",
+            indexes=[
+                ("idx_draftgm_team_year", "team, draft_year"),
+                ("idx_draftgm_gm_title", "gm_title"),
+                ("idx_draftgm_final_say", "final_say"),
+            ],
+        )
+        tables_created += 1
+
+    # reference.draft_gm_overrides (hand-maintained corrections, kept for auditing)
+    if (data_dir / "reference" / "draft_gm_overrides.csv").exists():
+        create_table_with_indexes(
+            con,
+            "reference",
+            "draft_gm_overrides",
+            data_dir / "reference" / "draft_gm_overrides.csv",
+        )
+        tables_created += 1
+
     # Draft value charts (tiny lookup tables, PRIMARY KEY only)
     for chart in ["jimmy_johnson", "rich_hill", "fitzgerald_spielberger", "harvard"]:
         csv_file = data_dir / "reference" / f"draft_values_{chart}.csv"
