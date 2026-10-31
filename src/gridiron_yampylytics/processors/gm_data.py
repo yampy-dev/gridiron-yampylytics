@@ -90,6 +90,54 @@ def combine_gm_files(executives_dir: Path) -> pd.DataFrame:
     return combined
 
 
+def mark_open_tenures(df: pd.DataFrame) -> pd.DataFrame:
+    """Blank out 'To' for tenures still ongoing as of the scrape.
+
+    PFR lists a sitting GM with To = the latest season instead of leaving it empty, so any
+    row ending in the scrape's latest season is treated as ongoing. GMs who were let go after
+    that season must be closed out explicitly in gm_tenures_manual.csv.
+
+    :param df: Raw combined DataFrame with string or numeric 'To' values
+    :return: DataFrame with 'To' set to NA for ongoing tenures
+    """
+    to_years = pd.to_numeric(df['To'], errors='coerce')
+    df['To'] = df['To'].where(to_years != to_years.max(), pd.NA)
+    return df
+
+
+def apply_manual_tenures(df: pd.DataFrame, manual_file: Path) -> pd.DataFrame:
+    """Merge hand-maintained tenure rows over the scraped data.
+
+    A manual row replaces any scraped row with the same team, person, and start year;
+    otherwise it is added. An empty 'To' means the tenure is ongoing.
+
+    :param df: Raw combined DataFrame (after mark_open_tenures)
+    :param manual_file: Path to gm_tenures_manual.csv
+    :return: DataFrame with manual rows applied
+    """
+    if not manual_file.exists():
+        print(f"  ⚠ No manual tenure file at {manual_file}, skipping")
+        return df
+    manual_df = pd.read_csv(manual_file, dtype={'From': 'Int64', 'To': 'Int64'})
+    match_key = ['pfr_team_code', 'Person', 'From']
+    df['From'] = pd.to_numeric(df['From'], errors='coerce').astype('Int64')
+    replaced = df.merge(manual_df[match_key], on=match_key, how='left', indicator=True)['_merge'] == 'both'
+    replaced_count = int(replaced.sum())
+    print(f"  ✓ Applied {len(manual_df)} manual rows ({replaced_count} replaced, {len(manual_df) - replaced_count} added)")
+    return pd.concat([df[~replaced.to_numpy()], manual_df], ignore_index=True)
+
+
+def warn_on_current_gm_count(df: pd.DataFrame) -> None:
+    """Print a warning for any team without exactly one ongoing tenure.
+
+    :param df: Cleaned GM DataFrame with is_current flag
+    """
+    all_teams = df['nflverse_code'].dropna().unique()
+    current_counts = df[df['is_current']].groupby('nflverse_code').size().reindex(all_teams, fill_value=0)
+    for team_code, count in current_counts[current_counts != 1].items():
+        print(f"  ⚠ {team_code} has {count} current GMs; update gm_tenures_manual.csv")
+
+
 def add_team_mapping(df: pd.DataFrame, mapping: pd.DataFrame) -> pd.DataFrame:
     """Add nflverse team codes to GM data.
 
@@ -168,6 +216,12 @@ def combine_gm_data(
     combined_df = combine_gm_files(input_dir)
     print()
 
+    # Mark ongoing tenures, then layer on hand-maintained changes PFR doesn't have yet
+    print("Applying manual tenure updates...")
+    combined_df = mark_open_tenures(combined_df)
+    combined_df = apply_manual_tenures(combined_df, output_dir / "gm_tenures_manual.csv")
+    print()
+
     # Add team mapping
     print("Adding nflverse team codes...")
     combined_df = add_team_mapping(combined_df, team_mapping)
@@ -179,6 +233,7 @@ def combine_gm_data(
     cleaned_df = clean_gm_data(combined_df)
     print(f"  ✓ Cleaned {len(cleaned_df)} records")
     print(f"  ✓ Date range: {cleaned_df['From'].min()}-{cleaned_df['To'].max()} (ongoing positions: {cleaned_df['is_current'].sum()})")
+    warn_on_current_gm_count(cleaned_df)
     print()
 
     # Save combined file

@@ -10,7 +10,6 @@ Dan Reeves,atl,ATL,Atlanta Falcons,1997,2003,7,False,"Head Coach/de facto Genera
 Harold Richardson,atl,ATL,Atlanta Falcons,1998,2001,4,False,General Manager,Falcons,
 Rich McKay,atl,ATL,Atlanta Falcons,2004,2007,4,False,General Manager,Falcons,
 Thomas Dimitroff,atl,ATL,Atlanta Falcons,2008,2020,13,False,General Manager,Falcons,
-Terry Fontenot,atl,ATL,Atlanta Falcons,2021,2025,5,False,General Manager,Falcons,
 Richard Gallagher,buf,BUF,Buffalo Bills,1960,1966,7,False,General Manager,Bills,
 Bob Lustig,buf,BUF,Buffalo Bills,1967,1978,12,False,General Manager/VP,Bills,
 Stew Barber,buf,BUF,Buffalo Bills,1979,1982,4,False,General Manager/VP of Administration,Bills,
@@ -24,7 +23,7 @@ Marv Levy,buf,BUF,Buffalo Bills,2006,2007,2,False,General Manager/VP of Football
 Russ Brandon,buf,BUF,Buffalo Bills,2008,2010,3,False,General Manager,Bills,
 Buddy Nix,buf,BUF,Buffalo Bills,2011,2012,2,False,Executive VP/General Manager,Bills,
 Doug Whaley,buf,BUF,Buffalo Bills,2013,2016,4,False,General Manager,Bills,
-Brandon Beane,buf,BUF,Buffalo Bills,2017,2025,9,False,General Manager,Bills,
+Brandon Beane,buf,BUF,Buffalo Bills,2017,,,True,General Manager,Bills,
 Mike McCormack,car,CAR,Carolina Panthers,1995,1995,1,False,President/Interim General Manager,Panthers,
 Bill Polian,car,CAR,Carolina Panthers,1995,1997,3,False,General Manager,Panthers,
 Jack Bushofsky,car,CAR,Carolina Panthers,1998,1998,1,False,Director of Pro Personnel,Panthers,
@@ -33,7 +32,7 @@ Marty Hurney,car,CAR,Carolina Panthers,1998,2020,23,False,"Director of Player Op
 George Seifert,car,CAR,Carolina Panthers,1999,2001,3,False,Head Coach/de facto General Manager,Panthers,
 Dave Gettleman,car,CAR,Carolina Panthers,2013,2017,5,False,General Manager,Panthers,
 Scott Fitterer,car,CAR,Carolina Panthers,2021,2023,3,False,General Manager,Panthers,
-Dan Morgan,car,CAR,Carolina Panthers,2024,2025,2,False,General Manager,Panthers,
+Dan Morgan,car,CAR,Carolina Panthers,2024,,,True,General Manager,Panthers,
 George Halas,chi,CHI,Chicago Bears,1936,1962,27,False,Principal Owner/Head Coach/General Manager,Bears,
 Ralph Brizzolara,chi,CHI,Chicago Bears,1942,1945,4,False,Acting President/General Manager,Bears,
 George Halas Jr.,chi,CHI,Chicago Bears,1963,1973,11,False,President/General Manager,Bears,
@@ -47,10 +46,10 @@ Mark Hatley,chi,CHI,Chicago Bears,1997,2000,4,False,VP of Personnel/de facto Gen
 Jerry Angelo,chi,CHI,Chicago Bears,2001,2011,11,False,General Manager,Bears,
 Phil Emery,chi,CHI,Chicago Bears,2012,2014,3,False,General Manager,Bears,
 Ryan Pace,chi,CHI,Chicago Bears,2015,2021,7,False,General Manager,Bears,
-Ryan Poles,chi,CHI,Chicago Bears,2022,2025,4,False,General Manager,Bears,
+Ryan Poles,chi,CHI,Chicago Bears,2022,,,True,General Manager,Bears,
 Paul Brown,cin,CIN,Cincinnati Bengals,1968,1990,23,False,"Owner/General Manager, Principal Owner/General Manager, Principal Owner/President/General Manager",Bengals,
 Mike Brown,cin,CIN,Cincinnati Bengals,1991,2013,23,False,Principal Owner/President/General Manager,Bengals,
-Duke Tobin,cin,CIN,Cincinnati Bengals,2002,2025,24,False,Director of Player Personnel,Bengals,
+Duke Tobin,cin,CIN,Cincinnati Bengals,2002,,,True,Director of Player Personnel,Bengals,
 Paul Brown,cle,CLE,Cleveland Browns,1946,1962,17,False,Head Coach/General Manager,Browns,
 Harold Sauerbrei,cle,CLE,Cleveland Browns,1963,1973,11,False,General Manager,Browns,
 Peter Hadhazy,cle,CLE,Cleveland Browns,1974,1984,11,False,General Manager,Browns,
@@ -66,7 +65,7 @@ Michael Lombardi,cle,CLE,Cleveland Browns,2013,2013,1,False,General Manager,Brow
 Ray Farmer,cle,CLE,Cleveland Browns,2014,2015,2,False,General Manager,Browns,
 Sashi Brown,cle,CLE,Cleveland Browns,2016,2017,2,False,Executive VP of Football Operations,Browns,"Fired on December 7, 2017"
 John Dorsey,cle,CLE,Cleveland Browns,2017,2019,3,False,General Manager,Browns,"Hired on December 7, 2017"
-Andrew Berry,cle,CLE,Cleveland Browns,2020,2025,6,False,General Manager/Executive VP of Football Operations,Browns,
+Andrew Berry,cle,CLE,Cleveland Browns,2020,,,True,General Manager/Executive VP of Football Operations,Browns,
 Don Kellett,clt,IND,Indianapolis Colts,1953,1966,14,False,President/General Manager,Colts,
 Joe Campanella,clt,IND,Indianapolis Colts,1966,1967,2,False,Vice President/General Manager,Colts,
 Harry Hulmes,clt,IND,Indianapolis Colts,1967,1969,3,False,Acting General Manager,Colts,
@@ -79,7 +78,6 @@ Bill Tobin,clt,IND,Indianapolis Colts,1994,1996,3,False,General Manager,Colts,
 Bill Polian,clt,IND,Indianapolis Colts,1997,2009,13,False,President/General Manager,Colts,
 Chris Polian,clt,IND,Indianapolis Colts,2009,2011,3,False,VP of Football Operations/General Manager,Colts,
 Ryan Grigson,clt,IND,Indianapolis Colts,2012,2016,5,False,General Manager,Colts,
-Chris Ballard,clt,IND,Indianapolis Colts,2017,2025,9,False,General Manager,Colts,
 Arch Wolfe,crd,ARI,Arizona Cardinals,1936,1946,11,False,General Manager,"Cardinals,Cards/Steelers",
 Ray Bennigsen,crd,ARI,Arizona Cardinals,1947,1951,5,False,President/General Manager,Cardinals,
 Curly Lambeau,crd,ARI,Arizona Cardinals,1950,1951,2,False,Head Coach/Player Personnel,Cardinals,
@@ -93,10 +91,10 @@ Rod Graves,crd,ARI,Arizona Cardinals,2003,2012,10,False,General Manager/VP of Fo
 Steve Keim,crd,ARI,Arizona Cardinals,2013,2022,10,False,General Manager,Cardinals,
 Quentin Harris,crd,ARI,Arizona Cardinals,2022,2022,1,False,Interim Co-General Manager,Cardinals,Named Interim Co-GM on 12/6/22
 Adrian Wilson,crd,ARI,Arizona Cardinals,2022,2022,1,False,Interim Co-General Manager,Cardinals,Named Interim Co-GM on 12/6/22
-Monti Ossenfort,crd,ARI,Arizona Cardinals,2023,2025,3,False,General Manager,Cardinals,
+Monti Ossenfort,crd,ARI,Arizona Cardinals,2023,,,True,General Manager,Cardinals,
 Tex Schramm,dal,DAL,Dallas Cowboys,1960,1988,29,False,President/General Manager,Cowboys,
 Jimmy Johnson,dal,DAL,Dallas Cowboys,1989,1993,5,False,Head Coach/Player Personnel,Cowboys,
-Jerry Jones,dal,DAL,Dallas Cowboys,1989,2025,37,False,Owner/President/General Manager,Cowboys,Owner serves as team's de facto General Manager
+Jerry Jones,dal,DAL,Dallas Cowboys,1989,,,True,Owner/President/General Manager,Cowboys,Owner serves as team's de facto General Manager
 Dean Griffing,den,DEN,Denver Broncos,1960,1961,2,False,General Manager,Broncos,
 Jack Faulkner,den,DEN,Denver Broncos,1962,1964,3,False,General Manager,Broncos,
 Fred Gehrke,den,DEN,Denver Broncos,1965,1980,16,False,"General Manager, VP/General Manager",Broncos,
@@ -110,7 +108,7 @@ Ted Sundquist,den,DEN,Denver Broncos,2002,2007,6,False,General Manager,Broncos,
 Jim Goodman,den,DEN,Denver Broncos,2008,2008,1,False,VP of Football Operations/Player Personnel,Broncos,
 Brian Xanders,den,DEN,Denver Broncos,2009,2011,3,False,General Manager,Broncos,
 John Elway,den,DEN,Denver Broncos,2011,2020,10,False,"Director of Player Personnel, Executive VP of Football Operations/de facto General Manager, Executive VP of Football Operations/General Manager",Broncos,
-George Paton,den,DEN,Denver Broncos,2021,2025,5,False,General Manager,Broncos,
+George Paton,den,DEN,Denver Broncos,2021,,,True,General Manager,Broncos,
 Dutch Clark,det,DET,Detroit Lions,1936,1938,3,False,Head Coach/General Manager,Lions,
 Graham Smith,det,DET,Detroit Lions,1941,1942,2,False,General Manager,Lions,
 Bo McMillin,det,DET,Detroit Lions,1948,1950,3,False,Head Coach/General Manager,Lions,
@@ -123,7 +121,7 @@ Bill Tobin,det,DET,Detroit Lions,2001,2002,2,False,Director of Player Personnel,
 Martin Mayhew,det,DET,Detroit Lions,2008,2015,8,False,"Executive VP of Football Operations/General Manager, Senior VP/General Manager",Lions,Fired on 11/5/15
 Sheldon White,det,DET,Detroit Lions,2015,2015,1,False,Interim General Manager,Lions,Named Interim GM on 11/5/15
 Bob Quinn,det,DET,Detroit Lions,2016,2020,5,False,Executive VP of Football Operations/General Manager,Lions,
-Brad Holmes,det,DET,Detroit Lions,2021,2025,5,False,General Manager/Executive VP,Lions,
+Brad Holmes,det,DET,Detroit Lions,2021,,,True,General Manager/Executive VP,Lions,
 Curly Lambeau,gnb,GB,Green Bay Packers,1936,1949,14,False,Head Coach/General Manager,Packers,
 Gene Ronzani,gnb,GB,Green Bay Packers,1950,1953,4,False,Head Coach/General Manager,Packers,
 Verne Lewellen,gnb,GB,Green Bay Packers,1954,1958,5,False,General Manager,Packers,
@@ -140,26 +138,26 @@ Tom Braatz,gnb,GB,Green Bay Packers,1987,1991,5,False,Executive VP/Director of F
 Ron Wolf,gnb,GB,Green Bay Packers,1992,2000,9,False,General Manager,Packers,
 Mike Sherman,gnb,GB,Green Bay Packers,2001,2004,4,False,Head Coach/General Manager,Packers,
 Ted Thompson,gnb,GB,Green Bay Packers,2005,2017,13,False,Executive VP/General Manager/Director of Football Operations,Packers,
-Brian Gutekunst,gnb,GB,Green Bay Packers,2018,2025,8,False,General Manager,Packers,
+Brian Gutekunst,gnb,GB,Green Bay Packers,2018,,,True,General Manager,Packers,
 Charley Casserly,htx,HOU,Houston Texans,2002,2005,4,False,General Manager,Texans,
 Rick Smith,htx,HOU,Houston Texans,2006,2017,12,False,Executive VP/General Manager,Texans,
 Brian Gaine,htx,HOU,Houston Texans,2018,2018,1,False,General Manager,Texans,
 Bill O'Brien,htx,HOU,Houston Texans,2019,2020,2,False,General Manager/Head Coach,Texans,
-Nick Caserio,htx,HOU,Houston Texans,2021,2025,5,False,General Manager,Texans,
+Nick Caserio,htx,HOU,Houston Texans,2021,,,True,General Manager,Texans,
 Tom Coughlin,jax,JAX,Jacksonville Jaguars,1995,2002,8,False,Head Coach/de facto General Manager,Jaguars,
 Michael Huyghue,jax,JAX,Jacksonville Jaguars,1995,2001,7,False,VP of Football Operations,Jaguars,
 James Harris,jax,JAX,Jacksonville Jaguars,2003,2008,6,False,VP of Player Personnel,Jaguars,
 Gene Smith,jax,JAX,Jacksonville Jaguars,2009,2012,4,False,General Manager,Jaguars,
 David Caldwell,jax,JAX,Jacksonville Jaguars,2013,2020,8,False,General Manager,Jaguars,
 Trent Baalke,jax,JAX,Jacksonville Jaguars,2021,2024,4,False,General Manager,Jaguars,
-James Gladstone,jax,JAX,Jacksonville Jaguars,2025,2025,1,False,General Manager,Jaguars,
+James Gladstone,jax,JAX,Jacksonville Jaguars,2025,,,True,General Manager,Jaguars,
 Don Rossi,kan,KC,Kansas City Chiefs,1960,1960,1,False,General Manager,Texans,
 Jack Steadman,kan,KC,Kansas City Chiefs,1961,1975,15,False,"Executive VP/General Manager, General Manager","Chiefs,Texans",
 Jim Schaaf,kan,KC,Kansas City Chiefs,1976,1988,13,False,General Manager,Chiefs,
 Carl Peterson,kan,KC,Kansas City Chiefs,1989,2008,20,False,President/General Manager,Chiefs,
 Scott Pioli,kan,KC,Kansas City Chiefs,2009,2012,4,False,General Manager,Chiefs,
 John Dorsey,kan,KC,Kansas City Chiefs,2013,2016,4,False,General Manager,Chiefs,
-Brett Veach,kan,KC,Kansas City Chiefs,2017,2025,9,False,General Manager,Chiefs,
+Brett Veach,kan,KC,Kansas City Chiefs,2017,,,True,General Manager,Chiefs,
 Chuck Burr,mia,MIA,Miami Dolphins,1966,1966,1,False,General Manager,Dolphins,
 Joe Robbie,mia,MIA,Miami Dolphins,1967,1969,3,False,Founder/Principal Owner/General Manager,Dolphins,
 Don Shula,mia,MIA,Miami Dolphins,1970,1995,26,False,"Head Coach/de facto General Manager, Head Coach/Player Personnel",Dolphins,
@@ -172,8 +170,6 @@ Randy Mueller,mia,MIA,Miami Dolphins,2005,2007,3,False,General Manager,Dolphins,
 Jeff Ireland,mia,MIA,Miami Dolphins,2008,2013,6,False,General Manager,Dolphins,
 Bill Parcells,mia,MIA,Miami Dolphins,2008,2009,2,False,Executive VP of Football Operations,Dolphins,
 Dennis Hickey,mia,MIA,Miami Dolphins,2014,2015,2,False,General Manager,Dolphins,
-Chris Grier,mia,MIA,Miami Dolphins,2016,2025,10,False,General Manager,Dolphins,Fired 10/31/25
-Champ Kelly,mia,MIA,Miami Dolphins,2025,2025,1,False,Interim General Manager,Dolphins,Named interim GM on 10/31/25
 Bert Rose,min,MIN,Minnesota Vikings,1961,1963,3,False,General Manager,Vikings,
 Jim Finks,min,MIN,Minnesota Vikings,1964,1974,11,False,"General Manager, VP/General Manager",Vikings,
 Mike Lynn,min,MIN,Minnesota Vikings,1975,1990,16,False,General Manager,Vikings,
@@ -183,7 +179,6 @@ Dennis Green,min,MIN,Minnesota Vikings,2000,2001,2,False,Head Coach/de facto Gen
 Rob Brzezinski,min,MIN,Minnesota Vikings,2002,2005,4,False,VP of Football Operations,Vikings,
 Fran Foley,min,MIN,Minnesota Vikings,2006,2006,1,False,VP of Player Personnel/de facto General Manager,Vikings,Served from Jan 2006-May 2006
 Rick Spielman,min,MIN,Minnesota Vikings,2006,2021,16,False,"Executive VP/General Manager, General Manager, VP of Player Personnel/de facto General Manager",Vikings,
-Kwesi Adofo-Mensah,min,MIN,Minnesota Vikings,2022,2025,4,False,General Manager,Vikings,
 Bert Rose,nor,NO,New Orleans Saints,1967,1967,1,False,General Manager,Saints,
 Vic Schwenk,nor,NO,New Orleans Saints,1968,1971,4,False,General Manager,Saints,
 Richard Gordon,nor,NO,New Orleans Saints,1972,1976,5,False,General Manager,Saints,
@@ -194,7 +189,7 @@ Bum Phillips,nor,NO,New Orleans Saints,1981,1985,5,False,Head Coach/General Mana
 Jim Finks,nor,NO,New Orleans Saints,1986,1992,7,False,General Manager,Saints,
 Bill Kuharich,nor,NO,New Orleans Saints,1993,1999,7,False,"Director of Player Personnel/de facto General Manager, General Manager",Saints,
 Randy Mueller,nor,NO,New Orleans Saints,2000,2001,2,False,General Manager,Saints,
-Mickey Loomis,nor,NO,New Orleans Saints,2002,2025,24,False,"Executive VP/General Manager, General Manager",Saints,Suspended for 2012 Season over involvement in bounty scandal
+Mickey Loomis,nor,NO,New Orleans Saints,2002,,,True,"Executive VP/General Manager, General Manager",Saints,Suspended for 2012 Season over involvement in bounty scandal
 Ed McKeever,nwe,NE,New England Patriots,1960,1960,1,False,General Manager,Patriots,
 Mike Holovak,nwe,NE,New England Patriots,1961,1968,8,False,Head Coach/General Manager,Patriots,
 George Sauer Sr.,nwe,NE,New England Patriots,1969,1970,2,False,General Manager,Patriots,
@@ -210,7 +205,7 @@ Bill Parcells,nwe,NE,New England Patriots,1993,1996,4,False,Head Coach/de facto 
 Bobby Grier,nwe,NE,New England Patriots,1995,1999,5,False,Director of Player Personnel,Patriots,
 Bill Belichick,nwe,NE,New England Patriots,2000,2023,24,False,Head Coach/de facto General Manager,Patriots,
 Scott Pioli,nwe,NE,New England Patriots,2000,2008,9,False,"Asst. Director of Player Personnel, Director of Player Personnel, VP of Player Personnel",Patriots,
-Eliot Wolf,nwe,NE,New England Patriots,2024,2025,2,False,Exec. VP of Player Personnel/de facto GM,Patriots,
+Eliot Wolf,nwe,NE,New England Patriots,2024,,,True,Exec. VP of Player Personnel/de facto GM,Patriots,
 Harry March,nyg,NYG,New York Giants,1925,1932,8,False,"President/General Manager, Secretary/General Manager",Giants,
 Ray Walsh,nyg,NYG,New York Giants,1947,1973,27,False,General Manager,Giants,
 Andy Robustelli,nyg,NYG,New York Giants,1974,1978,5,False,General Manager,Giants,
@@ -218,7 +213,7 @@ George Young,nyg,NYG,New York Giants,1979,1997,19,False,General Manager,Giants,
 Ernie Accorsi,nyg,NYG,New York Giants,1998,2006,9,False,General Manager,Giants,
 Jerry Reese,nyg,NYG,New York Giants,2007,2017,11,False,Senior VP/General Manager,Giants,
 Dave Gettleman,nyg,NYG,New York Giants,2018,2021,4,False,General Manager,Giants,
-Joe Schoen,nyg,NYG,New York Giants,2022,2025,4,False,General Manager,Giants,
+Joe Schoen,nyg,NYG,New York Giants,2022,,,True,General Manager,Giants,
 Steve Sebo,nyj,NYJ,New York Jets,1960,1961,2,False,General Manager,Titans,
 George Sauer Sr.,nyj,NYJ,New York Jets,1962,1962,1,False,General Manager,Titans,
 Weeb Ewbank,nyj,NYJ,New York Jets,1963,1974,12,False,Head Coach/General Manager,Jets,
@@ -237,7 +232,7 @@ John Idzik,nyj,NYJ,New York Jets,2013,2014,2,False,General Manager,Jets,
 Mike Maccagnan,nyj,NYJ,New York Jets,2015,2018,4,False,General Manager,Jets,
 Joe Douglas,nyj,NYJ,New York Jets,2019,2024,6,False,General Manager,Jets,fired after week 11
 Phil Savage,nyj,NYJ,New York Jets,2024,2024,1,False,Interim General Manager,Jets,named interim GM after week 11
-Darren Mougey,nyj,NYJ,New York Jets,2025,2025,1,False,General Manager,Jets,
+Darren Mougey,nyj,NYJ,New York Jets,2025,,,True,General Manager,Jets,
 Don Suman,oti,TEN,Tennessee Titans,1960,1961,2,False,Executive VP/General Manager,Oilers,
 Pop Ivy,oti,TEN,Tennessee Titans,1962,1963,2,False,Head Coach/General Manager,Oilers,
 Carroll Martin,oti,TEN,Tennessee Titans,1964,1965,2,False,General Manager,Oilers,
@@ -254,7 +249,7 @@ Ruston Webster,oti,TEN,Tennessee Titans,2012,2015,4,False,Executive VP/General M
 Jon Robinson,oti,TEN,Tennessee Titans,2016,2022,7,False,Executive VP/General Manager,Titans,Fired on 12/6/22
 Ryan Cowden,oti,TEN,Tennessee Titans,2022,2022,1,False,VP of Player Personnel/Interim General Manager,Titans,Named Interim GM on 12/6/22
 Ran Carthon,oti,TEN,Tennessee Titans,2023,2024,2,False,"Executive VP/General Manager, General Manager",Titans,
-Mike Borgonzi,oti,TEN,Tennessee Titans,2025,2025,1,False,General Manager,Titans,
+Mike Borgonzi,oti,TEN,Tennessee Titans,2025,,,True,General Manager,Titans,
 Bert Bell,phi,PHI,Philadelphia Eagles,1936,1940,5,False,Owner/President/GM,Eagles,
 Harry Thayer,phi,PHI,Philadelphia Eagles,1941,1946,6,False,General Manager,"Eagles/Steelers,Eagles",
 Al Ennis,phi,PHI,Philadelphia Eagles,1947,1947,1,False,General Manager,Eagles,
@@ -269,7 +264,7 @@ Ray Rhodes,phi,PHI,Philadelphia Eagles,1996,1997,2,False,Head Coach/de facto Gen
 Tom Modrak,phi,PHI,Philadelphia Eagles,1998,2000,3,False,General Manager,Eagles,
 Andy Reid,phi,PHI,Philadelphia Eagles,2001,2012,12,False,"Head Coach/Executive VP of Football Operations, Head Coach/General Manager",Eagles,Head Coach has personnel authority
 Tom Heckert,phi,PHI,Philadelphia Eagles,2006,2009,4,False,General Manager,Eagles,Head Coach has personnel authority
-Howie Roseman,phi,PHI,Philadelphia Eagles,2010,2025,16,False,"Exec. VP of Football Ops, Exec. VP of Football Ops/General Manager, General Manager",Eagles,"Head Coach has personnel authority,Reclaimed personnel power on 12/30/15"
+Howie Roseman,phi,PHI,Philadelphia Eagles,2010,,,True,"Exec. VP of Football Ops, Exec. VP of Football Ops/General Manager, General Manager",Eagles,"Head Coach has personnel authority,Reclaimed personnel power on 12/30/15"
 Chip Kelly,phi,PHI,Philadelphia Eagles,2015,2015,1,False,Coach/GM,Eagles,"Took over personnel on 1/2/15, fired on 12/29/15"
 Art Rooney,pit,PIT,Pittsburgh Steelers,1936,1942,7,False,Founder/Principal Owner/General Manager,"Pirates,Steelers",
 John Holahan,pit,PIT,Pittsburgh Steelers,1945,1950,6,False,General Manager,Steelers,
@@ -279,7 +274,7 @@ Art Rooney Jr.,pit,PIT,Pittsburgh Steelers,1971,1986,16,False,VP of Player Perso
 Dick Haley,pit,PIT,Pittsburgh Steelers,1987,1990,4,False,Director of Player Personnel/de facto General Manager,Steelers,
 Tom Donahoe,pit,PIT,Pittsburgh Steelers,1991,1999,9,False,General Manager/Director of Football Operations,Steelers,
 Kevin Colbert,pit,PIT,Pittsburgh Steelers,2000,2021,22,False,"General Manager, VP & General Manager",Steelers,
-Omar Khan,pit,PIT,Pittsburgh Steelers,2022,2025,4,False,General Manager,Steelers,
+Omar Khan,pit,PIT,Pittsburgh Steelers,2022,,,True,General Manager,Steelers,
 Chet Soda,rai,LV,Las Vegas Raiders,1960,1960,1,False,Principal Owner/General Manager,Raiders,
 Paul Hastings,rai,LV,Las Vegas Raiders,1961,1961,1,False,General Manager,Raiders,
 Wes Fry,rai,LV,Las Vegas Raiders,1962,1962,1,False,General Manager,Raiders,
@@ -290,7 +285,7 @@ Mike Mayock,rai,LV,Las Vegas Raiders,2019,2021,3,False,General Manager,Raiders,
 Dave Ziegler,rai,LV,Las Vegas Raiders,2022,2023,2,False,General Manager,Raiders,Fired 11/1/23
 Champ Kelly,rai,LV,Las Vegas Raiders,2023,2023,1,False,Interim General Manager,Raiders,Named interim GM on 11/1/23
 Tom Telesco,rai,LV,Las Vegas Raiders,2024,2024,1,False,General Manager,Raiders,
-John Spytek,rai,LV,Las Vegas Raiders,2025,2025,1,False,General Manager,Raiders,
+John Spytek,rai,LV,Las Vegas Raiders,2025,,,True,General Manager,Raiders,
 Dutch Clark,ram,LA,Los Angeles Rams,1939,1940,2,False,Head Coach/General Manager,Rams,
 Billy Evans,ram,LA,Los Angeles Rams,1941,1941,1,False,General Manager,Rams,
 Dan Reeves,ram,LA,Los Angeles Rams,1942,1959,18,False,"Co-Owner/President of Football Operations, Principal Owner/General Manager",Rams,
@@ -307,10 +302,10 @@ Dick Vermeil,ram,LA,Los Angeles Rams,1997,1999,3,False,Head Coach/General Manage
 Charley Armey,ram,LA,Los Angeles Rams,2000,2005,6,False,General Manager,Rams,
 Jay Zygmunt,ram,LA,Los Angeles Rams,2000,2008,9,False,"President of Football Operations, President of Football Operations/General Manager",Rams,
 Billy Devaney,ram,LA,Los Angeles Rams,2009,2011,3,False,General Manager,Rams,
-Les Snead,ram,LA,Los Angeles Rams,2012,2025,14,False,General Manager,Rams,Head Coach has personnel authority
+Les Snead,ram,LA,Los Angeles Rams,2012,,,True,General Manager,Rams,Head Coach has personnel authority
 Jeff Fisher,ram,LA,Los Angeles Rams,2012,2013,2,False,"Head Coach/Player Personnel, Head Coach/VP of Player Personnel",Rams,Head Coach has personnel authority
 Ozzie Newsome,rav,BAL,Baltimore Ravens,1996,2018,23,False,"General Manager, General Manager/Executive VP, VP of Player Personnel/de facto General Manager",Ravens,
-Eric DeCosta,rav,BAL,Baltimore Ravens,2019,2025,7,False,General Manager/Executive VP,Ravens,
+Eric DeCosta,rav,BAL,Baltimore Ravens,2019,,,True,General Manager/Executive VP,Ravens,
 Frank Leahy,sdg,LAC,Los Angeles Chargers,1960,1960,1,False,General Manager,Chargers,
 Sid Gillman,sdg,LAC,Los Angeles Chargers,1961,1970,10,False,"General Manager, Head Coach/General Manager",Chargers,
 Harland Svare,sdg,LAC,Los Angeles Chargers,1971,1975,5,False,"General Manager, General Manager/Interim Head Coach, Head Coach/General Manager",Chargers,
@@ -321,7 +316,7 @@ John Butler,sdg,LAC,Los Angeles Chargers,2001,2002,2,False,General Manager,Charg
 A.J. Smith,sdg,LAC,Los Angeles Chargers,2003,2012,10,False,General Manager,Chargers,
 Tom Telesco,sdg,LAC,Los Angeles Chargers,2013,2023,11,False,General Manager,Chargers,fired after week 15
 JoJo Wooden,sdg,LAC,Los Angeles Chargers,2023,2023,1,False,Interim General Manager,Chargers,named interim GM after week 15
-Joe Hortiz,sdg,LAC,Los Angeles Chargers,2024,2025,2,False,General Manager,Chargers,
+Joe Hortiz,sdg,LAC,Los Angeles Chargers,2024,,,True,General Manager,Chargers,
 John Thompson,sea,SEA,Seattle Seahawks,1976,1982,7,False,General Manager,Seahawks,
 Mike McCormack,sea,SEA,Seattle Seahawks,1982,1988,7,False,"Interim Head Coach/Acting General Manager, President/General Manager",Seahawks,
 Tom Flores,sea,SEA,Seattle Seahawks,1989,1994,6,False,"Head Coach/General Manager, President/General Manager",Seahawks,
@@ -332,7 +327,7 @@ Bob Ferguson,sea,SEA,Seattle Seahawks,2003,2004,2,False,General Manager,Seahawks
 Tim Ruskell,sea,SEA,Seattle Seahawks,2005,2009,5,False,President/General Manager,Seahawks,
 Ruston Webster,sea,SEA,Seattle Seahawks,2009,2009,1,False,Interim General Manager,Seahawks,
 Pete Carroll,sea,SEA,Seattle Seahawks,2010,2023,14,False,Head Coach/VP of Football Ops,Seahawks,Head Coach has personnel authority
-John Schneider,sea,SEA,Seattle Seahawks,2010,2025,16,False,"Executive VP/General Manager, General Manager",Seahawks,Head Coach has personnel authority
+John Schneider,sea,SEA,Seattle Seahawks,2010,,,True,"Executive VP/General Manager, General Manager",Seahawks,Head Coach has personnel authority
 John Blackinger,sfo,SF,San Francisco 49ers,1946,1951,6,False,General Manager,49ers,
 Louis Spadia,sfo,SF,San Francisco 49ers,1952,1976,25,False,"General Manager, President/General Manager",49ers,
 Joe Thomas,sfo,SF,San Francisco 49ers,1977,1978,2,False,General Manager,49ers,
@@ -343,14 +338,14 @@ Dwight Clark,sfo,SF,San Francisco 49ers,1998,1998,1,False,General Manager/Direct
 Terry Donahue,sfo,SF,San Francisco 49ers,2001,2004,4,False,General Manager,49ers,
 Scot McCloughan,sfo,SF,San Francisco 49ers,2005,2009,5,False,"General Manager, VP of Player Personnel",49ers,
 Trent Baalke,sfo,SF,San Francisco 49ers,2010,2016,7,False,"General Manager, VP of Player Personnel",49ers,
-John Lynch,sfo,SF,San Francisco 49ers,2017,2025,9,False,General Manager,49ers,
+John Lynch,sfo,SF,San Francisco 49ers,2017,,,True,General Manager,49ers,
 John McKay,tam,TB,Tampa Bay Buccaneers,1976,1977,2,False,Head Coach/de facto General Manager,Buccaneers,
 Phil Krueger,tam,TB,Tampa Bay Buccaneers,1978,1991,14,False,General Manager/Assistant to the President,Buccaneers,
 Ray Perkins,tam,TB,Tampa Bay Buccaneers,1987,1990,4,False,Head Coach/VP of Player Personnel,Buccaneers,
 Rich McKay,tam,TB,Tampa Bay Buccaneers,1995,2003,9,False,General Manager,Buccaneers,
 Bruce Allen,tam,TB,Tampa Bay Buccaneers,2004,2008,5,False,General Manager,Buccaneers,
 Mark Dominik,tam,TB,Tampa Bay Buccaneers,2009,2013,5,False,General Manager,Buccaneers,
-Jason Licht,tam,TB,Tampa Bay Buccaneers,2014,2025,12,False,General Manager,Buccaneers,
+Jason Licht,tam,TB,Tampa Bay Buccaneers,2014,,,True,General Manager,Buccaneers,
 Jack Espey,was,WAS,Washington Commanders,1936,1943,8,False,General Manager,Redskins,
 George Preston Marshall,was,WAS,Washington Commanders,1936,1961,26,False,Owner/President,Redskins,
 Dick McCann,was,WAS,Washington Commanders,1947,1961,15,False,General Manager,Redskins,
@@ -368,4 +363,14 @@ Bruce Allen,was,WAS,Washington Commanders,2010,2019,10,False,"Executive VP/Gener
 Scot McCloughan,was,WAS,Washington Commanders,2015,2016,2,False,General Manager,Redskins,
 Ron Rivera,was,WAS,Washington Commanders,2020,2020,1,False,Head Coach/de facto General Manager,Football Team,
 Martin Mayhew,was,WAS,Washington Commanders,2021,2023,3,False,General Manager,"Commanders,Football Team",
-Adam Peters,was,WAS,Washington Commanders,2024,2025,2,False,General Manager,Commanders,
+Adam Peters,was,WAS,Washington Commanders,2024,,,True,General Manager,Commanders,
+Terry Fontenot,atl,ATL,Atlanta Falcons,2021,2025,5,False,General Manager,Falcons,Fired 2026-01-04
+Ian Cunningham,atl,ATL,Atlanta Falcons,2026,,,True,General Manager,Falcons,Hired 2026-01-29 from CHI (asst GM); reports to Matt Ryan (president of football)
+Chris Grier,mia,MIA,Miami Dolphins,2016,2025,10,False,General Manager,Dolphins,Fired 2025-10-31 (in season)
+Champ Kelly,mia,MIA,Miami Dolphins,2025,2025,1,False,Interim General Manager,Dolphins,Interim after Grier firing 2025-10-31
+Jon-Eric Sullivan,mia,MIA,Miami Dolphins,2026,,,True,General Manager,Dolphins,Hired 2026-01-09 from GB (VP player personnel)
+Kwesi Adofo-Mensah,min,MIN,Minnesota Vikings,2022,2025,4,False,General Manager,Vikings,Fired 2026-01-30
+Rob Brzezinski,min,MIN,Minnesota Vikings,2026,2026,1,False,Interim General Manager,Vikings,EVP football ops; ran personnel through the 2026 draft
+Nolan Teasley,min,MIN,Minnesota Vikings,2026,,,True,General Manager,Vikings,Hired 2026-06-01 from SEA (asst GM); after the 2026 draft
+Chris Ballard,clt,IND,Indianapolis Colts,2017,2026,10,False,General Manager,Colts,Fired 2026-10-19 (in season); ran the 2026 draft
+Ed Dodds,clt,IND,Indianapolis Colts,2026,,,True,Interim General Manager,Colts,Interim after Ballard firing 2026-10-19
