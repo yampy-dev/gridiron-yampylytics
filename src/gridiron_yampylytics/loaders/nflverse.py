@@ -208,7 +208,13 @@ def _cache_dataset(dataset_name: str, seasons: int | list[int] | bool | None, ca
     if dataset_name == 'rosters' and 'headshot_url' in df.columns:
         logger.info("  ⚙ Sanitizing headshot_url column (URL-encoding commas)...")
         df = df.with_columns(df['headshot_url'].str.replace_all(',', '%2C'))
-    # Write to CSV
+    # CSV can't hold nested (List/Struct) columns: keep the full data as parquet, flat columns as CSV
+    nested_columns = [name for name, dtype in df.schema.items() if dtype.is_nested()]
+    if nested_columns:
+        parquet_file = output_file.with_suffix('.parquet')
+        df.write_parquet(parquet_file)
+        logger.info(f"  ⚙ Saved full data with nested columns {nested_columns} to {parquet_file.name}")
+        df = df.drop(nested_columns)
     df.write_csv(output_file)
     rows = len(df)
     logger.info(f"  ✓ Saved {rows:,} rows to {output_file}")

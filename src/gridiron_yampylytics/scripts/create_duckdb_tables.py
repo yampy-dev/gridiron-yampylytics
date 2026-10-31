@@ -33,9 +33,14 @@ def main() -> None:
         action="store_true",
         help="Include play-by-play data (adds ~2.6 GB to database)",
     )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace an existing database without prompting",
+    )
     args = parser.parse_args()
 
-    result = create_duckdb_tables(include_pbp=args.include_pbp)
+    result = create_duckdb_tables(include_pbp=args.include_pbp, overwrite=args.overwrite)
 
     # Exit if user aborted
     if result.get('aborted'):

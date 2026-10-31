@@ -700,9 +700,7 @@ def apply_yamplayer_ids_to_datasets(
 
     nflverse_dir = base_dir / 'data' / 'nflverse'
 
-    # Mapping: filename stem pattern -> hydration function
-    # Seasonal datasets match by stem prefix (e.g. 'nextgen_stats_' matches nextgen_stats_2024.csv)
-    # Non-seasonal datasets match exact filename
+    # Mapping: filename -> hydration function (each dataset is one all-seasons file)
     HYDRATORS = {
         'combine.csv': hydrate_combine,
         'rosters.csv': hydrate_rosters,
@@ -714,51 +712,16 @@ def apply_yamplayer_ids_to_datasets(
         'ff_playerids.csv': hydrate_ff_playerids,
         'trades.csv': hydrate_trades,
         'players.csv': hydrate_players,
+        'nextgen_stats.csv': hydrate_nextgen_stats,
+        'rosters_weekly.csv': hydrate_rosters_weekly,
+        'ff_opportunity.csv': hydrate_ff_opportunity,
+        'snap_counts.csv': hydrate_snap_counts,
     }
 
-    # Seasonal hydrators: pattern prefix -> function (matches all season files)
-    SEASONAL_HYDRATORS = {
-        'nextgen_stats_': hydrate_nextgen_stats,
-        'rosters_weekly_': hydrate_rosters_weekly,
-        'ff_opportunity_': hydrate_ff_opportunity,
-        'snap_counts_': hydrate_snap_counts,
-    }
-
-    # Non-seasonal datasets (exact filenames)
-    static_datasets = [
-        nflverse_dir / 'combine.csv',
-        nflverse_dir / 'rosters.csv',
-        nflverse_dir / 'draft_picks.csv',
-        nflverse_dir / 'player_stats.csv',
-        nflverse_dir / 'injuries.csv',
-        nflverse_dir / 'depth_charts_legacy.csv',
-        nflverse_dir / 'depth_charts_modern.csv',
-        nflverse_dir / 'ff_playerids.csv',
-        nflverse_dir / 'trades.csv',
-        nflverse_dir / 'players.csv',
-    ]
-
-    # Seasonal datasets (glob all matching season files)
-    seasonal_datasets = []
-    for prefix in SEASONAL_HYDRATORS:
-        seasonal_datasets.extend(sorted(nflverse_dir.glob(f'{prefix}*.csv')))
-
-    datasets = static_datasets + seasonal_datasets
-
-    for file_path in datasets:
+    for file_name, hydrator in HYDRATORS.items():
+        file_path = nflverse_dir / file_name
         if not file_path.exists():
             print(f"\n[WARNING] Skipping {file_path.name} (not found)")
-            continue
-
-        # Get the appropriate hydrator function (exact match first, then seasonal prefix)
-        hydrator = HYDRATORS.get(file_path.name)
-        if not hydrator:
-            hydrator = next(
-                (fn for prefix, fn in SEASONAL_HYDRATORS.items() if file_path.name.startswith(prefix)),
-                None,
-            )
-        if not hydrator:
-            print(f"\n[WARNING] No hydrator defined for {file_path.name}, skipping")
             continue
 
         print(f"\nProcessing {file_path.name}...")

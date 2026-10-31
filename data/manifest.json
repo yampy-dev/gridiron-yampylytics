@@ -1,7 +1,7 @@
 {
   "metadata": {
     "created": "2025-10-31",
-    "last_updated": "2026-06-14",
+    "last_updated": "2026-10-30",
     "version": "3.0.0",
     "description": "Data inventory for gridiron-yampylytics NFL analytics project"
   },
@@ -55,8 +55,8 @@
       "location": "data/nflverse/pbp.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 2792450713,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 2836423684,
       "files": 1
     },
     "player_stats": {
@@ -68,8 +68,8 @@
       "location": "data/nflverse/player_stats.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 179201512,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 221718154,
       "files": 1
     },
     "rosters": {
@@ -81,8 +81,8 @@
       "location": "data/nflverse/rosters.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 36283269,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 34225695,
       "files": 1
     },
     "draft_picks": {
@@ -94,8 +94,8 @@
       "location": "data/nflverse/draft_picks.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 1660312,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 1665986,
       "files": 1
     },
     "combine": {
@@ -107,7 +107,7 @@
       "location": "data/nflverse/combine.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
+      "last_downloaded": "2026-10-30",
       "file_size_bytes": 976523,
       "files": 1
     },
@@ -143,8 +143,8 @@
       "location": "data/nflverse/players.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-06-14",
-      "file_size_bytes": 7243653,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 7306219,
       "files": 1
     },
     "teams": {
@@ -156,7 +156,7 @@
       "location": "data/nflverse/teams.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
+      "last_downloaded": "2026-10-30",
       "file_size_bytes": 18919,
       "files": 1
     },
@@ -169,8 +169,8 @@
       "location": "data/nflverse/ff_rankings.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-06-14",
-      "file_size_bytes": 1080892,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 853211,
       "files": 1
     },
     "ff_opportunity": {
@@ -182,8 +182,8 @@
       "location": "data/nflverse/ff_opportunity.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 119884073,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 122323085,
       "files": 1
     },
     "schedules": {
@@ -195,8 +195,8 @@
       "location": "data/nflverse/schedules.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 2136705,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 2203277,
       "files": 1
     },
     "injuries": {
@@ -208,8 +208,8 @@
       "location": "data/nflverse/injuries.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 13139365,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 13426390,
       "files": 1
     },
     "depth_charts": {
@@ -226,8 +226,8 @@
         "data/nflverse/depth_charts_legacy.csv",
         "data/nflverse/depth_charts_modern.csv"
       ],
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 162910328,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 227869063,
       "files": 1
     },
     "snap_counts": {
@@ -239,8 +239,8 @@
       "location": "data/nflverse/snap_counts.csv",
       "caching_script": "scripts/cache_nflreadpy_data.py",
       "format": "CSV",
-      "last_downloaded": "2026-05-08",
-      "file_size_bytes": 32306966,
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 33304189,
       "files": 1
     },
     "gm_executives": {
@@ -316,6 +316,102 @@
           "description": "Harvard Sports Analytics Collective draft value chart - empirically derived from actual player performance"
         }
       }
+    },
+    "trades": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "Player and draft pick trades between teams",
+      "coverage": "2002-2026",
+      "location": "data/nflverse/trades.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 360232,
+      "files": 1
+    },
+    "officials": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "Game officials (referee crews) by game",
+      "coverage": "2015-2026",
+      "location": "data/nflverse/officials.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 1293787,
+      "files": 1
+    },
+    "nextgen_stats": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "NFL Next Gen Stats tracking metrics (passing, rushing, receiving)",
+      "coverage": "2016-2026",
+      "location": "data/nflverse/nextgen_stats.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 1946164,
+      "files": 1
+    },
+    "ff_playerids": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "Fantasy platform player ID crosswalk (sleeper, espn, yahoo, etc.)",
+      "coverage": "current",
+      "location": "data/nflverse/ff_playerids.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 2559396,
+      "files": 1
+    },
+    "ftn_charting": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "FTN play-level charting (play action, motion, blitzes, etc.)",
+      "coverage": "2022-2026",
+      "location": "data/nflverse/ftn_charting.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 35687474,
+      "files": 1
+    },
+    "team_stats": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "Team-level weekly stats",
+      "coverage": "1999-2026",
+      "location": "data/nflverse/team_stats.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 5996258,
+      "files": 1
+    },
+    "rosters_weekly": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "Weekly team rosters with player status",
+      "coverage": "2002-2026",
+      "location": "data/nflverse/rosters_weekly.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 277567460,
+      "files": 1
+    },
+    "participation": {
+      "source": "nflreadpy (nflverse)",
+      "source_url": "https://github.com/nflverse/nflreadpy",
+      "acquisition_category": "python_package",
+      "description": "Play-level participation: players on field, formations, coverage",
+      "coverage": "2016-2025",
+      "location": "data/nflverse/participation.csv",
+      "format": "CSV",
+      "last_downloaded": "2026-10-30",
+      "file_size_bytes": 303840780,
+      "files": 1
     }
   },
   "data_quality": {
@@ -427,7 +523,7 @@
       "output": "data/reference/gm_tenures.csv",
       "status": "complete",
       "records": 369,
-      "last_processed": "2026-05-08",
+      "last_processed": "2026-10-30",
       "file_size_bytes": 36384,
       "total_records": 370,
       "teams": 32,
@@ -443,13 +539,13 @@
       ],
       "status": "complete",
       "records": "869,185 legacy + 223,875 modern",
-      "last_processed": "2026-05-08",
+      "last_processed": "2026-10-30",
       "legacy_rows": 869185,
-      "modern_rows": 681411,
-      "total_rows": 1550596,
+      "modern_rows": 1276008,
+      "total_rows": 2145193,
       "legacy_size_bytes": 78679461,
-      "modern_size_bytes": 65058913,
-      "total_size_bytes": 143738374
+      "modern_size_bytes": 121693290,
+      "total_size_bytes": 200372751
     },
     "calculate_yas": {
       "script": "scripts/calculate_yas.py",
@@ -461,7 +557,7 @@
       "status": "complete",
       "records": "8,649",
       "description": "Calculate Yampy Athletic Scores (YAS) from combine data - 8 of 10 metrics, position-normalized 0-10 scale",
-      "last_processed": "2026-05-08",
+      "last_processed": "2026-10-30",
       "file_size_bytes": 4841363,
       "total_rows": 16158,
       "unique_players": 5420,
@@ -479,12 +575,12 @@
       ],
       "output": "data/reference/yamplayer_mapping.csv",
       "status": "complete",
-      "unique_players": 27833,
-      "total_rows": 27833,
+      "unique_players": 27657,
+      "total_rows": 27657,
       "duplicate_rate": "0.0%",
       "description": "Generate unified yamplayer_id across all datasets using SQL-based entity resolution with tiered matching (ID → name+birthdate → name+college)",
-      "last_processed": "2026-06-14",
-      "file_size_bytes": 2430288
+      "last_processed": "2026-10-30",
+      "file_size_bytes": 2416588
     },
     "add_yamplayer_id": {
       "script": "scripts/add_yamplayer_id.py",

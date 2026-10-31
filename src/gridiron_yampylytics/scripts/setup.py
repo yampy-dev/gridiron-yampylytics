@@ -88,7 +88,12 @@ def _run_setup(
     print("[3/3] Creating DuckDB database...")
     print("-" * 80)
     if use_tables:
-        create_duckdb_tables.main()
+        original_argv = sys.argv.copy()
+        try:
+            sys.argv = ['create_duckdb_tables', '--overwrite']  # Setup is a full rebuild, so never prompt
+            create_duckdb_tables.main()
+        finally:
+            sys.argv = original_argv
     else:
         create_duckdb_views.main()
     print()

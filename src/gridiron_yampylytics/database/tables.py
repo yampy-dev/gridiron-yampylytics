@@ -84,7 +84,7 @@ def create_seasonal_table_with_indexes(
     :param con: DuckDB connection
     :param schema: Schema name
     :param table_name: Table name
-    :param glob_pattern: Glob pattern string (e.g. '/path/to/nextgen_stats_*.csv')
+    :param glob_pattern: Glob pattern string (e.g. '/path/to/nextgen_stats.csv' or a wildcard pattern)
     :param indexes: List of (index_name, column_spec) tuples
     :return: True if table was created, False if no files matched
     """
@@ -387,6 +387,59 @@ def create_duckdb_tables(
         )
         tables_created += 1
 
+    # nflverse.contracts (OverTheCap; flat columns only, nested cap history lives in contracts.parquet)
+    if (data_dir / "nflverse" / "contracts.csv").exists():
+        create_table_with_indexes(
+            con,
+            "nflverse",
+            "contracts",
+            data_dir / "nflverse" / "contracts.csv",
+            primary_key=None,  # One row per contract; players have many
+            indexes=[
+                ("idx_contracts_gsis", "gsis_id"),
+                ("idx_contracts_team", "team"),
+                ("idx_contracts_year_signed", "year_signed"),
+                ("idx_contracts_position", "position"),
+            ],
+        )
+        tables_created += 1
+
+    # nflverse.depth_charts_legacy (2001-2024, weekly, schema used through 2024)
+    if (data_dir / "nflverse" / "depth_charts_legacy.csv").exists():
+        create_table_with_indexes(
+            con,
+            "nflverse",
+            "depth_charts_legacy",
+            data_dir / "nflverse" / "depth_charts_legacy.csv",
+            primary_key=None,  # One row per player/week/formation slot
+            indexes=[
+                ("idx_dcleg_yamplayer", "yamplayer_id"),
+                ("idx_dcleg_gsis", "gsis_id"),
+                ("idx_dcleg_season_week", "season, week"),
+                ("idx_dcleg_team", "club_code"),
+                ("idx_dcleg_position", "depth_position"),
+            ],
+        )
+        tables_created += 1
+
+    # nflverse.depth_charts_modern (2025+, dated snapshots, new nflreadpy schema)
+    if (data_dir / "nflverse" / "depth_charts_modern.csv").exists():
+        create_table_with_indexes(
+            con,
+            "nflverse",
+            "depth_charts_modern",
+            data_dir / "nflverse" / "depth_charts_modern.csv",
+            primary_key=None,  # One row per player/snapshot date/slot
+            indexes=[
+                ("idx_dcmod_yamplayer", "yamplayer_id"),
+                ("idx_dcmod_gsis", "gsis_id"),
+                ("idx_dcmod_date", "dt"),
+                ("idx_dcmod_team", "team"),
+                ("idx_dcmod_position", "pos_abb"),
+            ],
+        )
+        tables_created += 1
+
     # nflverse.pbp (OPTIONAL - 2.6 GB)
     if include_pbp:
         print("\n⚠ INCLUDING PLAY-BY-PLAY DATA (this will take several minutes)...")
@@ -511,7 +564,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "nextgen_stats",
-        f"{nflverse_glob}/nextgen_stats_*.csv",
+        f"{nflverse_glob}/nextgen_stats.csv",
         indexes=[
             ("idx_ngs_yamplayer", "yamplayer_id"),
             ("idx_ngs_gsis", "player_gsis_id"),
@@ -527,7 +580,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "rosters_weekly",
-        f"{nflverse_glob}/rosters_weekly_*.csv",
+        f"{nflverse_glob}/rosters_weekly.csv",
         indexes=[
             ("idx_rostersw_yamplayer", "yamplayer_id"),
             ("idx_rostersw_gsis", "gsis_id"),
@@ -543,7 +596,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "ff_opportunity",
-        f"{nflverse_glob}/ff_opportunity_*.csv",
+        f"{nflverse_glob}/ff_opportunity.csv",
         indexes=[
             ("idx_ffopp_yamplayer", "yamplayer_id"),
             ("idx_ffopps_gsis", "player_id"),
@@ -559,7 +612,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "snap_counts",
-        f"{nflverse_glob}/snap_counts_*.csv",
+        f"{nflverse_glob}/snap_counts.csv",
         indexes=[
             ("idx_snap_yamplayer", "yamplayer_id"),
             ("idx_snap_pfr", "pfr_player_id"),
@@ -575,7 +628,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "officials",
-        f"{nflverse_glob}/officials_*.csv",
+        f"{nflverse_glob}/officials.csv",
         indexes=[
             ("idx_officials_game", "game_id"),
             ("idx_officials_season_week", "season, week"),
@@ -590,7 +643,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "team_stats",
-        f"{nflverse_glob}/team_stats_*.csv",
+        f"{nflverse_glob}/team_stats.csv",
         indexes=[
             ("idx_teamstats_team_season", "team, season"),
             ("idx_teamstats_season_week", "season, week"),
@@ -604,7 +657,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "ftn_charting",
-        f"{nflverse_glob}/ftn_charting_*.csv",
+        f"{nflverse_glob}/ftn_charting.csv",
         indexes=[
             ("idx_ftn_game", "nflverse_game_id"),
             ("idx_ftn_season_week", "season, week"),
@@ -618,7 +671,7 @@ def create_duckdb_tables(
         con,
         "nflverse",
         "participation",
-        f"{nflverse_glob}/participation_*.csv",
+        f"{nflverse_glob}/participation.csv",
         indexes=[
             ("idx_participation_game", "nflverse_game_id"),
             ("idx_participation_team", "possession_team"),
