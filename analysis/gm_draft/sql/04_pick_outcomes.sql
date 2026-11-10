@@ -35,7 +35,7 @@ WITH picks_eval AS (
     SELECT
           cp.target_pick_id
         , cp.comp_pick_id
-        , count(ps.season_offset) AS comp_seasons
+        , coalesce(sum(ps.value), 0) AS comp_seasons
     FROM comparable_pairs AS cp
     LEFT JOIN pick_seasons AS ps
         ON ps.pick_id = cp.comp_pick_id
@@ -52,7 +52,7 @@ WITH picks_eval AS (
     GROUP BY target_pick_id
 )
 , actual AS (
-    SELECT pick_id, count(*) AS seasons_with_team
+    SELECT pick_id, sum(value) AS seasons_with_team
     FROM pick_seasons
     GROUP BY pick_id
 )

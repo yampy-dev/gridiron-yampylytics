@@ -1,7 +1,8 @@
 """Run the GM draft analysis: set parameters, execute sql/ in order, write output/<label>/.
 
 Usage (from the repo root):
-    uv run python analysis/gm_draft/run.py                          # baseline settings
+    uv run python analysis/gm_draft/run.py                          # starter seasons → output/starter/
+    uv run python analysis/gm_draft/run.py --measure roster         # v1 roster seasons → output/roster/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
 
@@ -25,7 +26,11 @@ def parse_args() -> argparse.Namespace:
     :return: Parsed arguments
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
-    parser.add_argument('--label', default='baseline', help="Output folder name under output/")
+    parser.add_argument(
+        '--measure', choices=['starter', 'roster'], default='starter',
+        help="Value per season: starter share from depth charts, or 1 per season on the roster",
+    )
+    parser.add_argument('--label', default=None, help="Output folder name under output/ (default: the measure)")
     parser.add_argument('--first-draft-year', type=int, default=2000, help="Earliest draft to score")
     parser.add_argument('--last-season', type=int, default=None, help="Latest roster season (default: latest in data)")
     parser.add_argument('--pick-window', type=int, default=6, help="Picks within this many slots are comparable")
@@ -50,8 +55,9 @@ def run_analysis(args: argparse.Namespace) -> Path:
     settings = {
         'first_draft_year': args.first_draft_year, 'last_season': last_season,
         'pick_window': args.pick_window, 'draft_year_window': args.draft_year_window,
-        'min_weeks': args.min_weeks, 'counted_statuses': statuses,
+        'min_weeks': args.min_weeks, 'counted_statuses': statuses, 'measure': args.measure,
     }
+    args.label = args.label or args.measure
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
     for sql_file in sorted((ANALYSIS_DIR / 'sql').glob('*.sql')):

@@ -1,5 +1,5 @@
 -- Trade ledger: every asset that moved, valued in seasons, signed from each team's side.
--- Currency is "seasons with the team", the same unit as the draft score.
+-- Currency is the chosen measure (roster seasons or starter seasons), the same unit as the draft score.
 --
 --   Picks (both sides): the slot's expected seasons (seasons_expected from 04), whoever used it.
 --       Picks never matched to a number get their round's average for that class.
@@ -61,12 +61,16 @@ WITH round_par AS (
     WHERE tr.is_player
 )
 , stint_seasons AS (
-    SELECT st.trade_id, st.yamplayer_id, count(DISTINCT rs.season) AS seasons
+    SELECT st.trade_id, st.yamplayer_id, sum(sv.value) AS seasons
     FROM player_stints AS st
-    JOIN counted_roster_seasons AS rs
-        ON rs.yamplayer_id = st.yamplayer_id
-        AND rs.franchise = st.received
-        AND rs.season BETWEEN st.start_season AND st.end_season
+    JOIN (
+        SELECT season, franchise, yamplayer_id, max(value) AS value
+        FROM player_season_value
+        GROUP BY season, franchise, yamplayer_id
+    ) AS sv
+        ON sv.yamplayer_id = st.yamplayer_id
+        AND sv.franchise = st.received
+        AND sv.season BETWEEN st.start_season AND st.end_season
     GROUP BY st.trade_id, st.yamplayer_id
 )
 , player_assets AS (

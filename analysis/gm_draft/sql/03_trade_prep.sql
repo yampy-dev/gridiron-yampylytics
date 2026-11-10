@@ -47,15 +47,16 @@ GROUP BY pk.pick_id;
 -- (and every comparable pick) is measured the same way: seasons with the drafting team, plus
 -- seasons with the team it traded him to.
 INSERT INTO pick_seasons
-SELECT DISTINCT dto.pick_id, rs.season - pk.draft_year AS season_offset
+SELECT dto.pick_id, sv.season - pk.draft_year AS season_offset, max(sv.value) AS value
 FROM drafted_trade_out AS dto
 JOIN picks AS pk
     ON pk.pick_id = dto.pick_id
-JOIN counted_roster_seasons AS rs
-    ON rs.franchise = dto.traded_to
-    AND rs.yamplayer_id = pk.yamplayer_id
-    AND rs.season >= dto.trade_season
+JOIN player_season_value AS sv
+    ON sv.franchise = dto.traded_to
+    AND sv.yamplayer_id = pk.yamplayer_id
+    AND sv.season >= dto.trade_season
 WHERE NOT EXISTS (
     SELECT 1 FROM pick_seasons AS ps
-    WHERE ps.pick_id = dto.pick_id AND ps.season_offset = rs.season - pk.draft_year
-);
+    WHERE ps.pick_id = dto.pick_id AND ps.season_offset = sv.season - pk.draft_year
+)
+GROUP BY dto.pick_id, sv.season - pk.draft_year;

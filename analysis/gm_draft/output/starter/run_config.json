@@ -1,5 +1,5 @@
 {
-  "label": "baseline",
+  "label": "starter",
   "first_draft_year": 2000,
   "last_season": 2026,
   "pick_window": 6,
@@ -10,5 +10,6 @@
     "RES",
     "INA",
     "PUP"
-  ]
+  ],
+  "measure": "starter"
 }
