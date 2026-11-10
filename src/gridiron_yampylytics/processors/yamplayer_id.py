@@ -43,6 +43,31 @@ def normalize_college_sql(college_field: str) -> str:
     """
 
 
+def college_in_list_sql(college_list_field: str, single_college_sql: str) -> str:
+    """Return SQL that is true when one college appears in a '; '-separated college list.
+
+    players.csv lists every school a player attended ("Texas Tech; Penn State") while combine and
+    draft data list one, so an exact string comparison misses transfers and creates duplicate
+    identities. Each list entry is normalized the same way as the single college.
+
+    :param college_list_field: Column holding a (possibly '; '-separated) college list
+    :param single_college_sql: SQL expression for one already-normalized college
+    :return: SQL boolean expression
+    """
+    normalized_entries = f"list_transform(string_split({college_list_field}, ';'), entry -> {normalize_college_sql('trim(entry)')})"
+    return f"list_contains({normalized_entries}, {single_college_sql})"
+
+
+def _table_exists(con: duckdb.DuckDBPyConnection, table_name: str) -> bool:
+    """Check whether a table exists in the connection.
+
+    :param con: DuckDB connection
+    :param table_name: Table name to look for
+    :return: True if the table exists
+    """
+    return con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = ?", [table_name]).fetchone()[0] > 0
+
+
 def _normalize_college_python(college: str) -> str:
     """Normalize a college name string in Python (mirrors normalize_college_sql).
 
@@ -132,7 +157,7 @@ def build_unified_players_table(con: duckdb.DuckDBPyConnection, base_dir: Path) 
               (c.pfr_id IS NOT NULL AND unified_players.pfr_id = c.pfr_id)
            OR ({normalize_name_sql()} = LOWER(REGEXP_REPLACE(TRIM(c.player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i'))
                AND unified_players.college IS NOT NULL
-               AND unified_players.college = {normalize_college_sql('c.school')})
+               AND {college_in_list_sql('unified_players.college', normalize_college_sql('c.school'))})
           )
     """)
     print("  [OK] Enriched existing players with combine data")
@@ -153,7 +178,7 @@ def build_unified_players_table(con: duckdb.DuckDBPyConnection, base_dir: Path) 
                   (c.pfr_id IS NOT NULL AND u.pfr_id = c.pfr_id)
                OR (u.merge_name = LOWER(REGEXP_REPLACE(TRIM(c.player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i'))
                    AND u.college IS NOT NULL
-                   AND u.college = {normalize_college_sql('c.school')})
+                   AND {college_in_list_sql('u.college', normalize_college_sql('c.school'))})
           )
     """)
 
@@ -177,7 +202,7 @@ def build_unified_players_table(con: duckdb.DuckDBPyConnection, base_dir: Path) 
               (d.pfr_player_id IS NOT NULL AND unified_players.pfr_id = d.pfr_player_id)
            OR (unified_players.merge_name = LOWER(REGEXP_REPLACE(TRIM(d.pfr_player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i'))
                AND unified_players.college IS NOT NULL
-               AND unified_players.college = {normalize_college_sql('d.college')})
+               AND {college_in_list_sql('unified_players.college', normalize_college_sql('d.college'))})
           )
     """)
     print("  [OK] Enriched existing players with draft data")
@@ -198,12 +223,30 @@ def build_unified_players_table(con: duckdb.DuckDBPyConnection, base_dir: Path) 
                   (d.pfr_player_id IS NOT NULL AND u.pfr_id = d.pfr_player_id)
                OR (u.merge_name = LOWER(REGEXP_REPLACE(TRIM(d.pfr_player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i'))
                    AND u.college IS NOT NULL
-                   AND u.college = {normalize_college_sql('d.college')})
+                   AND {college_in_list_sql('u.college', normalize_college_sql('d.college'))})
           )
     """)
 
     count = con.execute("SELECT COUNT(*) FROM unified_players").fetchone()[0]
     print(f"  [OK] Total after draft_picks: {count:,}")
+
+    # Safety net: drop gsis-less rows that duplicate a gsis-backed player's pfr_id (e.g. nickname
+    # mismatches like "Olu" vs "Olusegun" that slip past the name + college matching above).
+    # Their name + college are kept as aliases so combine rows spelled that way still find the player.
+    con.execute("""
+        CREATE OR REPLACE TABLE player_aliases AS
+        SELECT DISTINCT dup.merge_name, dup.college, dup.pfr_id
+        FROM unified_players AS dup
+        WHERE dup.gsis_id IS NULL
+          AND dup.pfr_id IN (SELECT pfr_id FROM unified_players WHERE gsis_id IS NOT NULL AND pfr_id IS NOT NULL)
+    """)
+    removed = con.execute("""
+        DELETE FROM unified_players
+        WHERE gsis_id IS NULL
+          AND pfr_id IN (SELECT pfr_id FROM unified_players WHERE gsis_id IS NOT NULL AND pfr_id IS NOT NULL)
+    """).fetchone()[0]
+    count = con.execute("SELECT COUNT(*) FROM unified_players").fetchone()[0]
+    print(f"  [OK] Removed {removed:,} gsis-less duplicates of known players; {count:,} remain")
     print(f"\n[OK] Unified players table complete: {count:,} unique players")
 
 
@@ -283,7 +326,7 @@ def hydrate_combine(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
                     PARTITION BY d._row_id
                     ORDER BY
                         CASE WHEN d.pfr_id IS NOT NULL AND d.pfr_id != '' AND u.pfr_id = d.pfr_id THEN 1 ELSE 2 END,
-                        CASE WHEN d.school IS NOT NULL AND u.college = {normalize_college_sql('d.school')} THEN 1 ELSE 2 END
+                        CASE WHEN d.school IS NOT NULL AND {college_in_list_sql('u.college', normalize_college_sql('d.school'))} THEN 1 ELSE 2 END
                 ) as rn
             FROM df d
             LEFT JOIN unified_players u ON (
@@ -294,7 +337,7 @@ def hydrate_combine(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
                     LOWER(REGEXP_REPLACE(TRIM(d.player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i')) = u.merge_name
                     AND d.school IS NOT NULL AND d.school != ''
                     AND u.college IS NOT NULL
-                    AND u.college = {normalize_college_sql('d.school')}
+                    AND {college_in_list_sql('u.college', normalize_college_sql('d.school'))}
                 )
             )
         )
@@ -302,6 +345,22 @@ def hydrate_combine(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
         FROM ranked_matches
         WHERE rn = 1
     """).df()
+    if not _table_exists(con, 'player_aliases') or result['yamplayer_id'].notna().all():
+        return result
+    # TIER 3: name + school spelled like a removed duplicate (see player_aliases) -> that player's pfr_id
+    alias_matches = con.execute(f"""
+        SELECT r.row_index, any_value(u.yamplayer_id) AS yamplayer_id
+        FROM (SELECT row_number() OVER () - 1 AS row_index, player_name, school, yamplayer_id FROM result) AS r
+        JOIN player_aliases AS a
+            ON a.merge_name = LOWER(REGEXP_REPLACE(TRIM(r.player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i'))
+            AND a.college = {normalize_college_sql('r.school')}
+        JOIN unified_players AS u
+            ON u.pfr_id = a.pfr_id
+        WHERE r.yamplayer_id IS NULL
+        GROUP BY r.row_index
+        HAVING count(DISTINCT u.yamplayer_id) = 1
+    """).df()
+    result.loc[alias_matches['row_index'].to_numpy(), 'yamplayer_id'] = alias_matches['yamplayer_id'].to_numpy()
     return result
 
 
@@ -382,7 +441,7 @@ def hydrate_draft_picks(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
                     PARTITION BY d._row_id
                     ORDER BY
                         CASE WHEN d.pfr_player_id IS NOT NULL AND d.pfr_player_id != '' AND u.pfr_id = d.pfr_player_id THEN 1 ELSE 2 END,
-                        CASE WHEN d.college IS NOT NULL AND u.college = {normalize_college_sql('d.college')} THEN 1 ELSE 2 END
+                        CASE WHEN d.college IS NOT NULL AND {college_in_list_sql('u.college', normalize_college_sql('d.college'))} THEN 1 ELSE 2 END
                 ) as rn
             FROM df d
             LEFT JOIN unified_players u ON (
@@ -393,7 +452,7 @@ def hydrate_draft_picks(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
                     LOWER(REGEXP_REPLACE(TRIM(d.pfr_player_name), ' (jr\\.?|sr\\.?|ii|iii|iv|v)$', '', 'i')) = u.merge_name
                     AND d.college IS NOT NULL AND d.college != ''
                     AND u.college IS NOT NULL
-                    AND u.college = {normalize_college_sql('d.college')}
+                    AND {college_in_list_sql('u.college', normalize_college_sql('d.college'))}
                 )
             )
         )
@@ -667,19 +726,92 @@ def hydrate_snap_counts(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
     return df
 
 
+# Roster and trade team codes that refer to the same franchise (relocations and alternate abbreviations)
+TEAM_CODE_TO_FRANCHISE = {
+    'ARZ': 'ARI', 'BLT': 'BAL', 'CLV': 'CLE', 'HST': 'HOU', 'SL': 'LA', 'STL': 'LA', 'LAR': 'LA',
+    'SD': 'LAC', 'SDG': 'LAC', 'OAK': 'LV', 'LVR': 'LV',
+}
+
+
+def _normalize_person_names(names: pd.Series) -> pd.Series:
+    """Normalize player names for exact matching across sources.
+
+    Lowercases, drops periods and apostrophes (D.J. -> dj), collapses whitespace, and strips
+    generational suffixes (Jr., Sr., II-V).
+
+    :param names: Series of raw player names
+    :return: Series of normalized names
+    """
+    normalized = names.fillna('').str.lower().str.replace(r"[.'’]", '', regex=True)
+    normalized = normalized.str.replace(r'\s+', ' ', regex=True).str.strip()
+    return normalized.str.replace(r' (jr|sr|ii|iii|iv|v)$', '', regex=True)
+
+
+def load_roster_identities(con: duckdb.DuckDBPyConnection, nflverse_dir: Path) -> None:
+    """Load distinct season/team/name/gsis_id rows from roster files for name-based fallbacks.
+
+    Creates the roster_identities table, used by hydrators whose source has names but missing or
+    broken IDs. Reads the raw roster files, so it doesn't depend on hydration order.
+
+    :param con: DuckDB connection
+    :param nflverse_dir: Directory containing rosters_weekly.csv and rosters.csv
+    """
+    candidate_files = (nflverse_dir / 'rosters_weekly.csv', nflverse_dir / 'rosters.csv')
+    roster_files = [str(path).replace('\\', '/') for path in candidate_files if path.exists()]
+    if not roster_files:
+        con.execute("CREATE OR REPLACE TABLE roster_identities (season VARCHAR, team VARCHAR, full_name VARCHAR, gsis_id VARCHAR)")
+        return
+    # quote/escape must be explicit: the sniffer can decide rosters.csv has no quoting, which splits
+    # quoted colleges like "Miami, O." into two fields and shifts the rest of the row
+    file_list = '[' + ', '.join(f"'{path}'" for path in roster_files) + ']'
+    con.execute(f"""
+        CREATE OR REPLACE TABLE roster_identities AS
+        SELECT DISTINCT season, team, full_name, gsis_id
+        FROM read_csv_auto({file_list}, union_by_name=true, all_varchar=true, quote='"', escape='"', parallel=false)
+        WHERE gsis_id IS NOT NULL AND full_name IS NOT NULL
+    """)
+
+
 def hydrate_trades(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
-    """Hydrate trades with yamplayer_ids via pfr_id lookup.
+    """Hydrate trades with yamplayer_ids via pfr_id lookup, then a roster-checked name fallback.
 
     Matching strategy:
     - TIER 1: pfr_id match
+    - TIER 2 (rows still unmatched that have a player name): normalized name matches exactly one
+      gsis_id among players on the receiving team's roster (trade season or next) or the giving
+      team's roster (prior season or trade season). Covers trades where nflverse has no pfr_id
+      or a mistyped one. Ambiguous names are left unmatched. Requires roster_identities
+      (see load_roster_identities); skipped if that table doesn't exist.
 
-    :param con: DuckDB connection with unified_players table loaded
+    :param con: DuckDB connection with unified_players (and optionally roster_identities) loaded
     :param df: Pandas DataFrame of trades data
     :return: DataFrame with yamplayer_id column added
     """
-    unified = con.execute("SELECT pfr_id, yamplayer_id FROM unified_players WHERE pfr_id IS NOT NULL").df()
-    pfr_lookup = unified.set_index('pfr_id')['yamplayer_id'].to_dict()
+    unified = con.execute("SELECT pfr_id, gsis_id, yamplayer_id FROM unified_players").df()
+    pfr_lookup = unified.dropna(subset=['pfr_id']).set_index('pfr_id')['yamplayer_id'].to_dict()
+    gsis_lookup = unified.dropna(subset=['gsis_id']).set_index('gsis_id')['yamplayer_id'].to_dict()
     df['yamplayer_id'] = df['pfr_id'].map(pfr_lookup)
+    unmatched = df[df['yamplayer_id'].isna() & df['pfr_name'].notna()]
+    if not _table_exists(con, 'roster_identities') or unmatched.empty:
+        return df
+    rosters = con.execute("SELECT season, team, full_name, gsis_id FROM roster_identities").df()
+    rosters['name_key'] = _normalize_person_names(rosters['full_name'])
+    rosters['franchise'] = rosters['team'].replace(TEAM_CODE_TO_FRANCHISE)
+    rosters['season'] = pd.to_numeric(rosters['season'], errors='coerce')
+    trade_season = pd.to_numeric(unmatched['season'], errors='coerce')
+    name_key = _normalize_person_names(unmatched['pfr_name'])
+    received = unmatched['received'].replace(TEAM_CODE_TO_FRANCHISE)
+    gave = unmatched['gave'].replace(TEAM_CODE_TO_FRANCHISE)
+    windows = [(received, 0), (received, 1), (gave, -1), (gave, 0)]  # (team, season offset from trade)
+    lookup_frames = []
+    for team, offset in windows:
+        lookup_frames.append(pd.DataFrame({'row': unmatched.index, 'name_key': name_key, 'franchise': team, 'season': trade_season + offset}))
+    match_keys = ['name_key', 'franchise', 'season']
+    candidates = pd.concat(lookup_frames).merge(rosters[[*match_keys, 'gsis_id']], on=match_keys)
+    distinct_ids = candidates.groupby('row')['gsis_id'].agg(['nunique', 'first'])
+    unique_ids = distinct_ids[distinct_ids['nunique'] == 1]['first'].map(gsis_lookup).dropna()
+    df.loc[unique_ids.index, 'yamplayer_id'] = unique_ids
+    print(f"  Name fallback: {len(unique_ids)} of {len(unmatched)} unmatched named rows resolved via team rosters")
     return df
 
 
@@ -699,6 +831,7 @@ def apply_yamplayer_ids_to_datasets(
     print("="*80)
 
     nflverse_dir = base_dir / 'data' / 'nflverse'
+    load_roster_identities(con, nflverse_dir)  # Read before any file is rewritten; used by name fallbacks
 
     # Mapping: filename -> hydration function (each dataset is one all-seasons file)
     HYDRATORS = {
@@ -729,6 +862,11 @@ def apply_yamplayer_ids_to_datasets(
         # Load dataset
         df = con.execute(f"SELECT * FROM read_csv_auto('{file_path}', strict_mode=false, null_padding=true, parallel=false, all_varchar=true, quote='\"')").df()
         original_count = len(df)
+        if 'gsis_id' in df.columns:  # Shifted rows show up as non-gsis values here; re-download the file if so
+            malformed = df['gsis_id'].notna() & ~df['gsis_id'].fillna('').str.match(r'^(00-\d{7}|[A-Z]{3}\d{6})$')
+            if malformed.any():
+                print(f"  [WARNING] {int(malformed.sum())} rows have a malformed gsis_id (shifted columns?)")
+                print(f"  [WARNING] Re-download {file_path.name} to repair it")
 
         # Drop any existing yamplayer_id column(s) to avoid duplication
         yamplayer_cols = [col for col in df.columns if col == 'yamplayer_id' or col.startswith('yamplayer_id')]

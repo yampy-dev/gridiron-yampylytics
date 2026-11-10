@@ -95,7 +95,9 @@ def create_duckdb_views(
                         '{file_path}',
                         union_by_name=true,
                         auto_detect=true,
-                        null_padding=true
+                        null_padding=true,
+                        quote='"',
+                        escape='"'
                     )
         """)
         print(f"Created view: {full_name}")
