@@ -11,6 +11,7 @@ SELECT
     , p.position
     , p.yamplayer_id
     , p.gsis_id
+    , p.pfr_player_id AS pfr_id
     , dg.gm_title
     , dg.final_say
     , dg.confidence AS credit_confidence

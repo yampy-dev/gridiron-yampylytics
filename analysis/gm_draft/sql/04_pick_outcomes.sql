@@ -6,13 +6,25 @@
 -- Default draft_year_window = 0: compare only within the same draft class. Every pick in a class
 -- has the same seasons elapsed and the same roster-data era, so data breaks (IR is undercounted
 -- before 2016) and recency both cancel out. Mean seasons_over_expected is ~0 for every class.
+--
+-- Seasons include time with a team the drafting franchise traded the player to (see 03).
+-- seasons_expected doubles as the pick's value when the pick itself is traded (see 05).
 CREATE OR REPLACE TEMP TABLE pick_outcomes AS
-WITH comparable_pairs AS (
+WITH picks_eval AS (
+    SELECT
+          pk.*
+        , dto.traded_to
+        , dto.trade_season AS traded_in_season
+    FROM picks AS pk
+    LEFT JOIN drafted_trade_out AS dto
+        ON dto.pick_id = pk.pick_id
+)
+, comparable_pairs AS (
     SELECT
           target.pick_id AS target_pick_id
         , comp.pick_id AS comp_pick_id
-        , target.seasons_elapsed AS window_seasons
-    FROM picks AS target
+        , target.seasons_elapsed
+    FROM picks_eval AS target
     JOIN picks AS comp
         ON abs(comp.pick - target.pick) <= getvariable('pick_window')
         AND abs(comp.draft_year - target.draft_year) <= getvariable('draft_year_window')
@@ -27,7 +39,7 @@ WITH comparable_pairs AS (
     FROM comparable_pairs AS cp
     LEFT JOIN pick_seasons AS ps
         ON ps.pick_id = cp.comp_pick_id
-        AND ps.season_offset < cp.window_seasons
+        AND ps.season_offset < cp.seasons_elapsed
     GROUP BY cp.target_pick_id, cp.comp_pick_id
 )
 , expected AS (
@@ -45,17 +57,17 @@ WITH comparable_pairs AS (
     GROUP BY pick_id
 )
 SELECT
-      pk.*
+      pe.*
     , coalesce(a.seasons_with_team, 0) AS seasons_with_team
     , e.seasons_expected
     , coalesce(a.seasons_with_team, 0) - e.seasons_expected AS seasons_over_expected
     , e.seasons_variance
     , e.comparable_picks
-FROM picks AS pk
+FROM picks_eval AS pe
 LEFT JOIN actual AS a
-    ON a.pick_id = pk.pick_id
+    ON a.pick_id = pe.pick_id
 LEFT JOIN expected AS e
-    ON e.pick_id = pk.pick_id;
+    ON e.pick_id = pe.pick_id;
 
 -- Draft capital per pick under every value chart (long format, so charts are swappable).
 -- Picks past the end of a chart get that chart's last listed value.

@@ -66,8 +66,10 @@ def run_analysis(args: argparse.Namespace) -> Path:
         ORDER BY po.draft_year, po.pick
     """
     con.sql(pick_export).write_csv(str(output_dir / 'pick_outcomes.csv'))
-    score_export = "SELECT * FROM gm_scores ORDER BY credit_type, chart, seasons_over_expected DESC"
+    score_export = "SELECT * FROM gm_scores ORDER BY credit_type, chart, total_per_draft DESC"
     con.sql(score_export).write_csv(str(output_dir / 'gm_scores.csv'))
+    ledger_export = "SELECT * FROM trade_ledger ORDER BY trade_date, trade_id, franchise, direction"
+    con.sql(ledger_export).write_csv(str(output_dir / 'trade_ledger.csv'))
     run_config = json.dumps({'label': args.label, **settings}, indent=2) + '\n'
     (output_dir / 'run_config.json').write_text(run_config, encoding='utf-8')
     print_summary(con)
@@ -76,19 +78,19 @@ def run_analysis(args: argparse.Namespace) -> Path:
 
 
 def print_summary(con: duckdb.DuckDBPyConnection) -> None:
-    """Print the top and bottom of the default leaderboard (final say, Fitzgerald-Spielberger, 30+ picks).
+    """Print the top and bottom of the default leaderboard (final say, Fitzgerald-Spielberger, 4+ drafts).
 
     :param con: Connection holding the gm_scores temp table
     """
     leaderboard = """
-        SELECT executive, teams, first_draft || '-' || last_draft AS years, picks, seasons_actual, seasons_expected
-             , seasons_over_expected AS soe, soe_ci90_low || ' to ' || soe_ci90_high AS ci90, soe_per_pick
+        SELECT executive, teams, first_draft || '-' || last_draft AS years, drafts, picks, trades
+             , draft_soe, trade_net, total_soe, total_ci90_low || ' to ' || total_ci90_high AS ci90, total_per_draft
         FROM gm_scores
-        WHERE credit_type = 'final_say' AND chart = 'fitzgerald_spielberger' AND picks >= 30
-        ORDER BY soe_per_pick DESC
+        WHERE credit_type = 'final_say' AND chart = 'fitzgerald_spielberger' AND drafts >= 4
+        ORDER BY total_per_draft DESC
     """
     ranked = con.sql(leaderboard).fetchdf()
-    print(f"\n{len(ranked)} executives with 30+ picks (final say). Top 10 by seasons over expected per pick:")
+    print(f"\n{len(ranked)} executives with 4+ drafts (final say). Top 10 by total seasons over expected per draft:")
     print(ranked.head(10).to_string(index=False))
     print("\nBottom 10:")
     print(ranked.tail(10).to_string(index=False))

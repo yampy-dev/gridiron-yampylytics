@@ -1,0 +1,61 @@
+-- Trades since first_draft_year, one row per asset moved (a pick or a player).
+-- Trade data starts in 2002, so the 2000-2001 drafts are graded on picks only.
+--   in_season = 1 for trades from September on: that season counts for both teams.
+--   credit_year: the trade is credited to whoever ran that calendar year's draft.
+CREATE OR REPLACE TEMP TABLE trade_rows AS
+SELECT
+      t.trade_id
+    , t.season AS trade_season
+    , t.trade_date
+    , year(t.trade_date) AS credit_year
+    , CASE WHEN month(t.trade_date) >= 9 THEN 1 ELSE 0 END AS in_season
+    , gave.franchise AS gave
+    , recv.franchise AS received
+    , t.pick_season IS NULL AS is_player
+    , t.pick_season
+    , t.pick_round
+    , t.pick_number
+    , t.pfr_id
+    , t.pfr_name
+    , t.yamplayer_id
+FROM nflverse.trades AS t
+JOIN franchise_map AS gave
+    ON gave.code = t.gave
+JOIN franchise_map AS recv
+    ON recv.code = t.received
+WHERE t.season BETWEEN getvariable('first_draft_year') AND getvariable('last_season');
+
+-- Drafted players later traded away by the franchise that drafted them (first such trade).
+-- The pick keeps getting credit for his seasons with the team that traded for him (see 04), so
+-- the drafting GM isn't blamed when a successor trades a good player. Whoever made the trade is
+-- charged those same seasons in the trade ledger (see 05).
+CREATE OR REPLACE TEMP TABLE drafted_trade_out AS
+SELECT
+      pk.pick_id
+    , arg_min(tr.trade_id, tr.trade_date) AS trade_id
+    , arg_min(tr.received, tr.trade_date) AS traded_to
+    , min(tr.trade_season) AS trade_season
+FROM picks AS pk
+JOIN trade_rows AS tr
+    ON tr.is_player
+    AND tr.gave = pk.franchise
+    AND (tr.yamplayer_id = pk.yamplayer_id OR tr.pfr_id = pk.pfr_id)
+    AND tr.trade_season >= pk.draft_year
+GROUP BY pk.pick_id;
+
+-- Add the traded player's seasons with his new team to the pick's seasons, so every pick
+-- (and every comparable pick) is measured the same way: seasons with the drafting team, plus
+-- seasons with the team it traded him to.
+INSERT INTO pick_seasons
+SELECT DISTINCT dto.pick_id, rs.season - pk.draft_year AS season_offset
+FROM drafted_trade_out AS dto
+JOIN picks AS pk
+    ON pk.pick_id = dto.pick_id
+JOIN counted_roster_seasons AS rs
+    ON rs.franchise = dto.traded_to
+    AND rs.yamplayer_id = pk.yamplayer_id
+    AND rs.season >= dto.trade_season
+WHERE NOT EXISTS (
+    SELECT 1 FROM pick_seasons AS ps
+    WHERE ps.pick_id = dto.pick_id AND ps.season_offset = rs.season - pk.draft_year
+);
