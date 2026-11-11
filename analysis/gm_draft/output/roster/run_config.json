@@ -11,5 +11,7 @@
     "INA",
     "PUP"
   ],
-  "measure": "roster"
+  "measure": "roster",
+  "position_normalize": true,
+  "plays_cap": 1.5
 }

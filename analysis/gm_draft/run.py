@@ -1,7 +1,8 @@
 """Run the GM draft analysis: set parameters, execute sql/ in order, write output/<label>/.
 
 Usage (from the repo root):
-    uv run python analysis/gm_draft/run.py                          # starter seasons → output/starter/
+    uv run python analysis/gm_draft/run.py                          # plays → output/plays/
+    uv run python analysis/gm_draft/run.py --measure depth          # depth-chart weights → output/depth/
     uv run python analysis/gm_draft/run.py --measure roster         # v1 roster seasons → output/roster/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
@@ -27,9 +28,15 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
     parser.add_argument(
-        '--measure', choices=['starter', 'roster'], default='starter',
-        help="Value per season: starter share from depth charts, or 1 per season on the roster",
+        '--measure', choices=['plays', 'depth', 'starter', 'roster'], default='plays',
+        help="Value per season: snaps vs a typical starter (plays), depth-chart level weights (depth), "
+             "starter share (starter), or 1 per season on the roster (roster)",
     )
+    parser.add_argument(
+        '--no-position-normalize', action='store_true',
+        help="depth/plays: compare to the average starter at any position instead of at the player's position",
+    )
+    parser.add_argument('--plays-cap', type=float, default=1.5, help="plays: max value for a single game")
     parser.add_argument('--label', default=None, help="Output folder name under output/ (default: the measure)")
     parser.add_argument('--first-draft-year', type=int, default=2000, help="Earliest draft to score")
     parser.add_argument('--last-season', type=int, default=None, help="Latest roster season (default: latest in data)")
@@ -50,14 +57,16 @@ def run_analysis(args: argparse.Namespace) -> Path:
     :return: Output directory for this run
     """
     con = duckdb.connect(args.db, read_only=True)
+    con.execute("SET threads = 1")  # Fixed summation order, so unchanged inputs give byte-identical outputs
     last_season = args.last_season or con.sql("SELECT max(season) FROM nflverse.rosters_weekly").fetchone()[0]
     statuses = DEFAULT_STATUSES + (['DEV'] if args.include_practice_squad else [])
     settings = {
         'first_draft_year': args.first_draft_year, 'last_season': last_season,
         'pick_window': args.pick_window, 'draft_year_window': args.draft_year_window,
         'min_weeks': args.min_weeks, 'counted_statuses': statuses, 'measure': args.measure,
+        'position_normalize': not args.no_position_normalize, 'plays_cap': args.plays_cap,
     }
-    args.label = args.label or args.measure
+    args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '')
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
     for sql_file in sorted((ANALYSIS_DIR / 'sql').glob('*.sql')):
@@ -76,6 +85,9 @@ def run_analysis(args: argparse.Namespace) -> Path:
     con.sql(score_export).write_csv(str(output_dir / 'gm_scores.csv'))
     ledger_export = "SELECT * FROM trade_ledger ORDER BY trade_date, trade_id, franchise, direction"
     con.sql(ledger_export).write_csv(str(output_dir / 'trade_ledger.csv'))
+    if args.measure in ('depth', 'plays'):  # The learned weights, so they can be audited
+        weights_export = "SELECT grp, lvl, round(weight, 3) AS weight FROM depth_weights ORDER BY grp, lvl"
+        con.sql(weights_export).write_csv(str(output_dir / 'depth_weights.csv'))
     run_config = json.dumps({'label': args.label, **settings}, indent=2) + '\n'
     (output_dir / 'run_config.json').write_text(run_config, encoding='utf-8')
     print_summary(con)

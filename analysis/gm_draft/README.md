@@ -7,15 +7,23 @@ from the same draft slots usually do, and did their trades bring back more than 
 
 | Measure | One season is worth | Question it answers |
 |---|---|---|
-| `starter` (default) | The share of the season he was a starter (0–1), from depth charts | Did you draft guys who start? |
+| `plays` (default) | Snaps vs a typical starter at his position (2013+); `depth` before that | Did you add players who play football? |
+| `depth` | Depth-chart level × how much that level plays at his position (2001+) | Same, from depth charts across the whole range |
+| `starter` | The share of the season he was a starter (0–1) | Did you draft guys who start? |
 | `roster` (v1) | 1 if he was on the roster (incl. IR) for 2+ weeks | Did you draft guys who stick? |
+
+`plays` and `depth` are in units of **a typical starter at his position = 1.0** per season. Backups
+and special-teams players earn partial credit, and heavy-usage players (a bell-cow RB, an
+every-down DL) can go above 1.
 
 ## Run it
 
 ```bash
-uv run python analysis/gm_draft/run.py                      # starter seasons → output/starter/
+uv run python analysis/gm_draft/run.py                      # plays → output/plays/
+uv run python analysis/gm_draft/run.py --measure depth      # depth → output/depth/
+uv run python analysis/gm_draft/run.py --measure starter    # starter seasons → output/starter/
 uv run python analysis/gm_draft/run.py --measure roster     # roster seasons  → output/roster/
-uv run python analysis/gm_draft/run.py --label ps --measure roster --include-practice-squad
+uv run python analysis/gm_draft/run.py --no-position-normalize   # plays vs any starter → output/plays_raw/
 uv run python analysis/gm_draft/run.py --help               # all settings
 ```
 
@@ -26,6 +34,7 @@ Each run writes to `output/<label>/` (the label defaults to the measure name):
 | `gm_scores.csv` | One row per credit type × value chart × executive |
 | `pick_outcomes.csv` | Every pick: who got credit, value with team, expected value |
 | `trade_ledger.csv` | Every asset in every trade, valued in the measure, from each team's side |
+| `depth_weights.csv` | `depth`/`plays` only: the weight learned for each position × depth level |
 | `run_config.json` | The exact settings that produced the files above |
 
 Results are committed, so `git diff` shows how a settings or override change moved things.
@@ -38,11 +47,36 @@ same variables (`SET VARIABLE measure = 'starter';` etc.).
 
 1. **`00_franchise_map`**: one franchise code for every team abbreviation (OAK → LV, STL/SL → LA, GNB → GB, ARZ → ARI, ...).
 2. **`01_picks`**: every pick since 2000, credited via `reference.draft_gms` (both `gm_title` and `final_say`).
-3. **`02_roster_seasons`**: what each player gave each franchise per season, under the chosen measure.
+3. **`02_roster_seasons`**: roster seasons and starter seasons per player, franchise and season.
+   **`02a_playing_time`**: depth-weighted and snap-based seasons, plus the learned depth weights.
+   **`02b_season_value`**: picks the chosen measure and lines it up with each pick.
 4. **`03_trade_prep`**: trade rows (2002+), plus value a drafted player gave the team he was traded to.
 5. **`04_pick_outcomes`**: actual vs expected value per pick, plus draft capital under each value chart.
 6. **`05_trade_ledger`**: every traded asset valued in the measure, from both sides.
 7. **`06_gm_scores`**: draft and trade results rolled up per executive.
+
+### Playing time (`plays` and `depth`)
+
+Every play counts the same: offense, defense or special teams.
+
+- **Typical starter:** the top players at each position per team-game by snaps (1 QB, 1 RB, 3 WR,
+  1 TE, 5 OL, 4 DL, 3 LB, 3 CB, 2 S, 1 K, 1 P, 1 LS), averaged per season. Normalizing by
+  position and season keeps RBs from being penalized for playing fewer snaps than tackles, and
+  adjusts for league trends. `--no-position-normalize` compares everyone to the average starter
+  at any position instead.
+- **`plays` (2013+):** each game's snaps divided by the typical starter's at his position, capped
+  at 1.5 per game (`--plays-cap`) so one fluky game can't dominate, averaged over the team's games.
+  Seasons before 2013 use `depth`.
+- **`depth` (2001+):** each week's depth-chart level times that level's weight. Weights are learned
+  every run from 2013–2024, where weekly depth charts and snap counts overlap: how much a 2nd- or
+  3rd-stringer at each position plays relative to that position's starter (backup QB ≈ 0.13,
+  backup OL ≈ 0.27, backup RB ≈ 0.73). Backups are capped at 1. Backup K/P/LS are too rare to measure and
+  get the reserve weight. See `depth_weights.csv`.
+- **Weeks on the roster without playing time** (IR, inactive, not on the depth chart) earn the
+  **reserve weight**, about 0.34: what active players who aren't on the depth chart typically
+  play. GMs still get some credit for injured players, since injuries are mostly out of their hands.
+- Position labels from every source (150+ variants like `WILL`, `$LB`, `NICKE`, `LEO`) map to
+  groups via `position_group()` in `00_franchise_map.sql`.
 
 ### Starter seasons (`starter`)
 
