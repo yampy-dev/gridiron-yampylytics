@@ -11,6 +11,8 @@ from the same draft slots usually do, and did their trades bring back more than 
 | `depth` | Depth-chart level × how much that level plays at his position (2001+) | Same, from depth charts across the whole range |
 | `starter` | The share of the season he was a starter (0–1) | Did you draft guys who start? |
 | `roster` (v1) | 1 if he was on the roster (incl. IR) for 2+ weeks | Did you draft guys who stick? |
+| `av` | PFR Approximate Value earned with the drafting team (career total) | Did your picks produce, OL included? |
+| `av_career` | Weighted career AV with any team | Did your picks produce anywhere? |
 
 `plays` and `depth` are in units of **a typical starter at his position = 1.0** per season. Backups
 and special-teams players earn partial credit, and heavy-usage players (a bell-cow RB, an
@@ -23,6 +25,8 @@ uv run python analysis/gm_draft/run.py                      # plays → output/p
 uv run python analysis/gm_draft/run.py --measure depth      # depth → output/depth/
 uv run python analysis/gm_draft/run.py --measure starter    # starter seasons → output/starter/
 uv run python analysis/gm_draft/run.py --measure roster     # roster seasons  → output/roster/
+uv run python analysis/gm_draft/run.py --measure av         # AV with drafting team → output/av/
+uv run python analysis/gm_draft/run.py --measure av_career  # career AV anywhere    → output/av_career/
 uv run python analysis/gm_draft/run.py --no-position-normalize   # plays vs any starter → output/plays_raw/
 uv run python analysis/gm_draft/run.py --help               # all settings
 ```
@@ -77,6 +81,31 @@ Every play counts the same: offense, defense or special teams.
   play. GMs still get some credit for injured players, since injuries are mostly out of their hands.
 - Position labels from every source (150+ variants like `WILL`, `$LB`, `NICKE`, `LEO`) map to
   groups via `position_group()` in `00_franchise_map.sql`.
+
+### Approximate Value (`av`, `av_career`)
+
+[Pro Football Reference's AV](https://www.pro-football-reference.com/about/approximate_value.htm)
+puts every position on one scale. Each season, a team's offense and defense earn points from how
+well the unit performed, those points are split among players (linemen by games started; skill
+players and defenders by production), and Pro Bowls / All-Pros add bonuses. Units are AV points,
+not seasons.
+
+Asterisks:
+- **Team quality is baked in.** A better unit has more points to hand out.
+- **Special teams barely count.** Matthew Slater's career AV is 0.
+- **Career totals only, so no trades.** There's no per-season, per-team split, so a traded player's
+  value with his new team is unknown. AV scores are draft-only (`trade_net` = 0).
+- The current season's AV isn't published until it ends, so the newest class is all 0. Comparing within
+  the class keeps that fair.
+
+Comparing `av` with `av_career` shows "drafted guys who balled out elsewhere."
+
+### Draft-day trades
+
+When the team that selected a player trades him before his rookie season (by Aug 31), the
+receiving team effectively drafted him. Eli Manning (picked #1 by SD, traded to NYG on draft day)
+is graded as the Giants' pick, Philip Rivers (#4) as the Chargers', and the trade is recorded as
+the pick swap it was. Seven such trades since 2002; only Eli/Rivers involve players who mattered.
 
 ### Starter seasons (`starter`)
 

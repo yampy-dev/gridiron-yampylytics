@@ -4,6 +4,7 @@ Usage (from the repo root):
     uv run python analysis/gm_draft/run.py                          # plays → output/plays/
     uv run python analysis/gm_draft/run.py --measure depth          # depth-chart weights → output/depth/
     uv run python analysis/gm_draft/run.py --measure roster         # v1 roster seasons → output/roster/
+    uv run python analysis/gm_draft/run.py --measure av             # Approximate Value (draft-only) → output/av/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
 
@@ -28,9 +29,10 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
     parser.add_argument(
-        '--measure', choices=['plays', 'depth', 'starter', 'roster'], default='plays',
+        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career'], default='plays',
         help="Value per season: snaps vs a typical starter (plays), depth-chart level weights (depth), "
-             "starter share (starter), or 1 per season on the roster (roster)",
+             "starter share (starter), 1 per season on the roster (roster), or PFR Approximate Value with the "
+             "drafting team (av) or anywhere (av_career; both draft-only, no trades)",
     )
     parser.add_argument(
         '--no-position-normalize', action='store_true',

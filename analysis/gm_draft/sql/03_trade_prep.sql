@@ -2,6 +2,8 @@
 -- Trade data starts in 2002, so the 2000-2001 drafts are graded on picks only.
 --   in_season = 1 for trades from September on: that season counts for both teams.
 --   credit_year: the trade is credited to whoever ran that calendar year's draft.
+--   Draft-day trades of just-drafted players (see 01) are recorded as the picks they were, since
+--   the receiving team is graded on the pick itself.
 CREATE OR REPLACE TEMP TABLE trade_rows AS
 SELECT
       t.trade_id
@@ -11,10 +13,10 @@ SELECT
     , CASE WHEN month(t.trade_date) >= 9 THEN 1 ELSE 0 END AS in_season
     , gave.franchise AS gave
     , recv.franchise AS received
-    , t.pick_season IS NULL AS is_player
-    , t.pick_season
-    , t.pick_round
-    , t.pick_number
+    , t.pick_season IS NULL AND ddt.pick_id IS NULL AS is_player
+    , coalesce(t.pick_season, ddt.pick_season) AS pick_season
+    , coalesce(t.pick_round, ddt.pick_round) AS pick_round
+    , coalesce(t.pick_number, ddt.pick_number) AS pick_number
     , t.pfr_id
     , t.pfr_name
     , t.yamplayer_id
@@ -23,6 +25,10 @@ JOIN franchise_map AS gave
     ON gave.code = t.gave
 JOIN franchise_map AS recv
     ON recv.code = t.received
+LEFT JOIN draft_day_trades AS ddt
+    ON ddt.trade_id = t.trade_id
+    AND t.pick_season IS NULL
+    AND (ddt.pfr_id = t.pfr_id OR ddt.yamplayer_id = t.yamplayer_id)
 WHERE t.season BETWEEN getvariable('first_draft_year') AND getvariable('last_season');
 
 -- Drafted players later traded away by the franchise that drafted them (first such trade).

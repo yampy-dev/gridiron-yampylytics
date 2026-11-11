@@ -43,5 +43,20 @@ FROM (
         ON sv.franchise = pk.franchise
         AND sv.gsis_id = pk.gsis_id
         AND sv.season >= pk.draft_year
+    UNION ALL
+    -- AV measures: PFR's Approximate Value is a career total, so it's one row per pick (offset 0).
+    --   av:        AV earned with the drafting team (dr_av)
+    --   av_career: weighted career AV with any team (w_av), the "balled out elsewhere" view
+    -- Missing AV means no AV earned, so it counts as 0. Trades are left out for AV (see 06).
+    -- Draft-day trades (see 01): PFR's "drafting team" is the team that held him for a day, so use
+    -- career AV for the team that actually got him (Eli Manning's career was all with the Giants).
+    SELECT
+          dp.season * 1000 + dp.pick AS pick_id
+        , 0 AS season_offset
+        , coalesce(CASE WHEN getvariable('measure') = 'av' AND NOT pk.draft_day_trade THEN dp.dr_av ELSE dp.w_av END, 0) AS value
+    FROM nflverse.draft_picks AS dp
+    JOIN picks AS pk
+        ON pk.pick_id = dp.season * 1000 + dp.pick
+    WHERE getvariable('measure') IN ('av', 'av_career')
 )
 GROUP BY pick_id, season_offset;
