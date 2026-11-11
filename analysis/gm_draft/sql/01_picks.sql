@@ -53,4 +53,6 @@ LEFT JOIN reference.draft_gms AS dg
     ON dg.team = coalesce(ddt.new_franchise, fm.franchise)
     AND dg.draft_year = p.season
 WHERE p.season >= getvariable('first_draft_year')
-    AND p.season <= getvariable('last_season');
+    AND p.season <= getvariable('last_season')
+    -- skill_epa only scores skill-position picks, so they're only compared with each other
+    AND (getvariable('measure') <> 'skill_epa' OR position_group(p.position) IN ('QB', 'RB', 'WR', 'TE'));

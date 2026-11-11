@@ -61,7 +61,8 @@ JOIN player_season_value AS sv
     ON sv.franchise = dto.traded_to
     AND sv.yamplayer_id = pk.yamplayer_id
     AND sv.season >= dto.trade_season
-WHERE NOT EXISTS (
+WHERE NOT getvariable('draft_only')  -- Draft-only measures stop at the drafting team, like AV
+    AND NOT EXISTS (
     SELECT 1 FROM pick_seasons AS ps
     WHERE ps.pick_id = dto.pick_id AND ps.season_offset = sv.season - pk.draft_year
 )

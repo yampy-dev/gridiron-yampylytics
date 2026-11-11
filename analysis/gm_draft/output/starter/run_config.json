@@ -13,5 +13,6 @@
   ],
   "measure": "starter",
   "position_normalize": true,
-  "plays_cap": 1.5
+  "plays_cap": 1.5,
+  "draft_only": false
 }

@@ -1,0 +1,18 @@
+{
+  "label": "skill_epa",
+  "first_draft_year": 2000,
+  "last_season": 2026,
+  "pick_window": 12,
+  "draft_year_window": 0,
+  "min_weeks": 2,
+  "counted_statuses": [
+    "ACT",
+    "RES",
+    "INA",
+    "PUP"
+  ],
+  "measure": "skill_epa",
+  "position_normalize": true,
+  "plays_cap": 1.5,
+  "draft_only": true
+}

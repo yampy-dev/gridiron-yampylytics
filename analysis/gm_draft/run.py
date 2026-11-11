@@ -5,6 +5,7 @@ Usage (from the repo root):
     uv run python analysis/gm_draft/run.py --measure depth          # depth-chart weights → output/depth/
     uv run python analysis/gm_draft/run.py --measure roster         # v1 roster seasons → output/roster/
     uv run python analysis/gm_draft/run.py --measure av             # Approximate Value (draft-only) → output/av/
+    uv run python analysis/gm_draft/run.py --measure skill_epa      # EPA above backup (QB/RB/WR/TE) → output/skill_epa/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
 
@@ -19,7 +20,9 @@ import duckdb
 
 ANALYSIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = ANALYSIS_DIR.parents[1]
+DRAFT_ONLY_MEASURES = ('av', 'av_career', 'skill_epa')  # No per-team value after a trade, so trades are left out
 DEFAULT_STATUSES = ['ACT', 'RES', 'INA', 'PUP']  # Active, reserve/IR, game-day inactive, PUP
+DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players, so look wider for comparables
 
 
 def parse_args() -> argparse.Namespace:
@@ -29,10 +32,11 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
     parser.add_argument(
-        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career'], default='plays',
+        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa'], default='plays',
         help="Value per season: snaps vs a typical starter (plays), depth-chart level weights (depth), "
              "starter share (starter), 1 per season on the roster (roster), or PFR Approximate Value with the "
-             "drafting team (av) or anywhere (av_career; both draft-only, no trades)",
+             "drafting team (av) or anywhere (av_career), or EPA above a backup for QB/RB/WR/TE picks "
+             "(skill_epa). AV and skill_epa are draft-only (no trades).",
     )
     parser.add_argument(
         '--no-position-normalize', action='store_true',
@@ -42,7 +46,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--label', default=None, help="Output folder name under output/ (default: the measure)")
     parser.add_argument('--first-draft-year', type=int, default=2000, help="Earliest draft to score")
     parser.add_argument('--last-season', type=int, default=None, help="Latest roster season (default: latest in data)")
-    parser.add_argument('--pick-window', type=int, default=6, help="Picks within this many slots are comparable")
+    parser.add_argument(
+        '--pick-window', type=int, default=None,
+        help="Picks within this many slots are comparable (default 6; 12 for skill_epa)",
+    )
     parser.add_argument(
         '--draft-year-window', type=int, default=0, help="Compare to drafts this many years apart (0 = same class)",
     )
@@ -62,11 +69,14 @@ def run_analysis(args: argparse.Namespace) -> Path:
     con.execute("SET threads = 1")  # Fixed summation order, so unchanged inputs give byte-identical outputs
     last_season = args.last_season or con.sql("SELECT max(season) FROM nflverse.rosters_weekly").fetchone()[0]
     statuses = DEFAULT_STATUSES + (['DEV'] if args.include_practice_squad else [])
+    if args.pick_window is None:
+        args.pick_window = DEFAULT_PICK_WINDOW.get(args.measure, 6)
     settings = {
         'first_draft_year': args.first_draft_year, 'last_season': last_season,
         'pick_window': args.pick_window, 'draft_year_window': args.draft_year_window,
         'min_weeks': args.min_weeks, 'counted_statuses': statuses, 'measure': args.measure,
         'position_normalize': not args.no_position_normalize, 'plays_cap': args.plays_cap,
+        'draft_only': args.measure in DRAFT_ONLY_MEASURES,
     }
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '')
     for name, value in settings.items():

@@ -6,8 +6,8 @@
 --   total_per_draft: total_soe divided by drafts run, so short and long tenures compare.
 --   ci90: rough 90% range on total_soe from draft pick variance only (trade values are taken as-is).
 --   seasons_per_1000_capital: raw "capital in, seasons out" for picks used (no slot adjustment).
--- AV measures are career totals with no per-team split after a trade, so trades are left out
--- entirely (trade_net = 0) rather than half-counted.
+-- Draft-only measures (AV: career totals with no per-team split; skill_epa: a pick's value depends on
+-- the position it's spent on) leave trades out entirely (trade_net = 0) rather than half-counting.
 CREATE OR REPLACE TEMP TABLE gm_scores AS
 WITH credited_picks AS (
     UNPIVOT pick_outcomes
@@ -48,7 +48,7 @@ WITH credited_picks AS (
         , sum(value) FILTER (WHERE asset_type = 'player' AND direction = 'in') AS seasons_from_players_received
         , count(*) FILTER (WHERE future_pick) AS future_picks_moved
     FROM credited_trades
-    WHERE getvariable('measure') NOT IN ('av', 'av_career')
+    WHERE NOT getvariable('draft_only')
     GROUP BY credit_type, executive
 )
 SELECT

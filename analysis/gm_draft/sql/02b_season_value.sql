@@ -3,6 +3,7 @@
 --   starter (02): share of the season as a starter
 --   depth   (02a): depth level x how much that level plays at his position
 --   plays   (02a): actual snaps vs a typical starter at his position (2013+), depth before that
+--   skill_epa (02a_skill_epa): EPA above a backup, scaled by position (QB/RB/WR/TE picks only)
 CREATE OR REPLACE TEMP TABLE player_season_value AS
 SELECT season, franchise, yamplayer_id, gsis_id, 1.0 AS value
 FROM counted_roster_seasons
@@ -23,7 +24,11 @@ WHERE getvariable('measure') = 'plays'
 UNION ALL
 SELECT season, franchise, yamplayer_id, gsis_id, value
 FROM plays_seasons
-WHERE getvariable('measure') = 'plays';
+WHERE getvariable('measure') = 'plays'
+UNION ALL
+SELECT season, franchise, yamplayer_id, gsis_id, value
+FROM skill_epa_seasons
+WHERE getvariable('measure') = 'skill_epa';
 
 -- Value per pick per season with the drafting franchise.
 -- season_offset 0 = rookie season. Matched on yamplayer_id, falling back to gsis_id.

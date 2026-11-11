@@ -13,6 +13,7 @@ from the same draft slots usually do, and did their trades bring back more than 
 | `roster` (v1) | 1 if he was on the roster (incl. IR) for 2+ weeks | Did you draft guys who stick? |
 | `av` | PFR Approximate Value earned with the drafting team (career total) | Did your picks produce, OL included? |
 | `av_career` | Weighted career AV with any team | Did your picks produce anywhere? |
+| `skill_epa` | EPA above a backup, scaled by position (QB/RB/WR/TE picks only) | Were your skill picks good, or just on the field? |
 
 `plays` and `depth` are in units of **a typical starter at his position = 1.0** per season. Backups
 and special-teams players earn partial credit, and heavy-usage players (a bell-cow RB, an
@@ -27,6 +28,7 @@ uv run python analysis/gm_draft/run.py --measure starter    # starter seasons �
 uv run python analysis/gm_draft/run.py --measure roster     # roster seasons  → output/roster/
 uv run python analysis/gm_draft/run.py --measure av         # AV with drafting team → output/av/
 uv run python analysis/gm_draft/run.py --measure av_career  # career AV anywhere    → output/av_career/
+uv run python analysis/gm_draft/run.py --measure skill_epa  # skill-position EPA    → output/skill_epa/
 uv run python analysis/gm_draft/run.py --no-position-normalize   # plays vs any starter → output/plays_raw/
 uv run python analysis/gm_draft/run.py --help               # all settings
 ```
@@ -53,6 +55,7 @@ same variables (`SET VARIABLE measure = 'starter';` etc.).
 2. **`01_picks`**: every pick since 2000, credited via `reference.draft_gms` (both `gm_title` and `final_say`).
 3. **`02_roster_seasons`**: roster seasons and starter seasons per player, franchise and season.
    **`02a_playing_time`**: depth-weighted and snap-based seasons, plus the learned depth weights.
+   **`02a_skill_epa`**: skill-position EPA above a backup, scaled by position.
    **`02b_season_value`**: picks the chosen measure and lines it up with each pick.
 4. **`03_trade_prep`**: trade rows (2002+), plus value a drafted player gave the team he was traded to.
 5. **`04_pick_outcomes`**: actual vs expected value per pick, plus draft capital under each value chart.
@@ -99,6 +102,28 @@ Asterisks:
   the class keeps that fair.
 
 Comparing `av` with `av_career` shows "drafted guys who balled out elsewhere."
+
+### Skill-position EPA (`skill_epa`)
+
+Only QB, RB, WR and TE picks are scored, and they're only compared with other skill picks (±12
+slots in the class, wider than the usual ±6 because only ~40% of picks are skill players).
+
+Each season with the team:
+- **EPA:** passing + rushing + receiving EPA (regular season, from `player_stats`, 1999+).
+- **Above a backup:** EPA minus what a backup at his position would have produced on the same
+  plays (attempts + sacks + carries + targets), using backups' EPA per play that season. Raw EPA
+  doesn't work: league-wide RB EPA is negative, so every RB would look like a liability.
+- **Scaled by position and season:** divided by the spread among starters at his position, so a
+  QB's huge EPA swings don't drown out everyone else.
+
+So **0 = didn't play** (or played like a backup), **positive = better than a backup on his volume,
+negative = on the field but worse than a backup.** That's the "were they good, or just on the
+field?" question for skill players.
+
+Asterisks: **no OL or defense**; **teammates still matter** (a WR's EPA depends on his QB, and
+a QB's on his line and receivers); RB rushing EPA is famously harsh; and **draft-only** (no
+trades), since a pick's value depends on which position it's spent on. Samples are small: a GM
+might have 10–20 skill picks.
 
 ### Draft-day trades
 
