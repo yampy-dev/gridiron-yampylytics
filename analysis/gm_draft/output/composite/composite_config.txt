@@ -1,0 +1,3 @@
+weights=playing_time=1,production=1,efficiency=0.5,trades=1
+credit_type=final_say
+min_drafts=4

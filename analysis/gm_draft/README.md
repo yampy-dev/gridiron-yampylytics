@@ -210,7 +210,51 @@ Both picks and players are zero-sum across the league, and every draft class ave
 - About 55 traded players still have no yamplayer_id (no PFR ID and no unique roster match), so
   their value after the trade counts as 0. Nearly all never appeared on a regular-season roster.
 
+## Composite (`composite.py`)
+
+Blends the measures into one score, after they've been run:
+
+```bash
+uv run python analysis/gm_draft/composite.py
+uv run python analysis/gm_draft/composite.py --weights playing_time=1,production=1,efficiency=0.5,trades=1
+```
+
+Writes `output/composite/composite.csv` (plus `composite_config.txt` with the settings used).
+
+**Lenses**, one measure per question, scored per draft run:
+
+| Lens | From | Default weight |
+|---|---|---|
+| `playing_time` | `plays`, draft picks only | 1 |
+| `production` | `av` | 1 |
+| `efficiency` | `skill_epa` (skill picks only, so half weight) | 0.5 |
+| `trades` | `plays`, trade results | 1 |
+
+`depth` (≈ `plays`), `av_career`, `roster` and `starter` stay available but aren't blended, to
+avoid counting the same thing twice.
+
+**How it's built:**
+- **One scale:** each lens becomes standard deviations from the average GM (4+ drafts).
+- **Ranges:** each lens's 90% range comes from its pick variance. Trades get one from how much a
+  GM's individual trades vary (standard error = √trades × spread of per-trade results).
+- **Raw and shrunk:** `*_raw` uses the standardized scores as they are. `*_shrunk` pulls each GM's
+  lens score toward average by its own noise, with the same rule for every GM: less evidence, more
+  pull. So 12 picks with two stars don't count like a 13-year track record. The weights between
+  lenses don't change.
+- **Draft vs overall:** `draft_*` blends the three draft lenses, and `overall_*` adds trades.
+- **Agreement:** every lens's score, range and rank is included, plus `draft_rank_spread` (worst
+  minus best rank across the three draft lenses). Trades are left out of the spread because they're
+  a different skill (correlation with the draft lenses ≈ 0).
+- **Cautious ranges:** blended ranges assume the lenses' errors move together (they share the
+  same picks), which gives wider ranges than treating them as independent.
+
+**Known quirk:** under `plays`, a full-time long snapper, kicker or punter counts as a full starter
+season, the same as a QB, because of position normalization. That mostly shows up in trades
+(Mike Maccagnan's best trade by this measure brought in long snapper Thomas Hennessy). A future
+positional-value lens is the fix.
+
 ## Not yet included
 
-- Depth-chart weighting (credit for 2nd string), snap share, EPA, and "played well somewhere else."
+- Adjusted plus-minus (participation + play-by-play, 2016+): every position, separated from team.
+- Positional value: did a GM spend picks on positions that matter?
 - Free agency, which sits outside draft capital by design.
