@@ -283,6 +283,17 @@ avoid counting the same thing twice.
 - **Cautious ranges:** blended ranges assume the lenses' errors move together (they share the
   same picks), which gives wider ranges than treating them as independent.
 
+**Efficiency only sees skill picks.** `skill_epa` covers QB/RB/WR/TE picks only, so a GM whose
+hits were skill players and whose misses were elsewhere looks better there than overall. Ryan
+Grigson (IND 2012–16) is 4th on efficiency (Luck, Hilton) but 39th on playing time, and his
+defensive misses (Bjoern Werner, D'Joun Smith, T.J. Green) don't count in efficiency at all. The
+half weight limits this but doesn't remove it; check `draft_rank_spread` when a GM's efficiency
+rank stands out.
+
+**Obvious picks count as skill.** A pick is compared with what its slot usually gives, so taking
+the consensus #1 (Andrew Luck, 2012) gets the same credit as finding a player nobody else saw.
+Grigson's whole draft score is Luck (+11) and Hilton (+7); his other 36 picks total about −11.
+
 **Known quirk:** under `plays`, a full-time long snapper, kicker or punter counts as a full starter
 season, the same as a QB, because of position normalization. That mostly shows up in trades
 (Mike Maccagnan's best trade by this measure brought in long snapper Thomas Hennessy). A future
@@ -291,6 +302,15 @@ positional-value lens is the fix: `--plays-version plays_market` (see Positional
 ## Not yet included
 
 - Adjusted plus-minus (participation + play-by-play, 2016+): every position, separated from team.
+- **"Other than that, Mrs. Lincoln" view:** each GM's score without his best pick (and without
+  his worst), plus hit rate (share of picks over expected). Separates GMs who make consistently
+  good picks from ones who hit a few franchise-changers and otherwise waste capital.
+- **Consensus vs. off-board picks:** compare each pick with pre-draft consensus (big boards or mock
+  drafts) to separate taking the obvious player from going against the grain, and weigh the
+  latter more. Needs consensus data, which gets scarce before the mid-2010s.
+- **Quality, not just playing time, in player trades:** a starter swapped for a starter looks
+  even (Stafford for Goff scores as the Rams' worst trade, −13, though it won them a Super
+  Bowl). Valuing traded skill players by `skill_epa` would fix the QB cases.
 - Credit for *choosing* valuable positions (e.g. an edge rusher over an RB at #5). The positional
   value runs judge each pick against its own position on purpose, since playing time can't tell a
   good QB from a bad one.
