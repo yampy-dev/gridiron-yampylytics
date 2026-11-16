@@ -1536,8 +1536,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 179,2006-09-19,TEN,in,pick,"2007 R6 #204 (Jacob Ford)",0.20339585874569052,false,Floyd Reese,Floyd Reese
 179,2006-09-19,TEN,out,player,Billy Volek,-0.7448564342415692,false,Floyd Reese,Floyd Reese
 180,2006-10-16,BUF,in,player,Anthony Hargrove,0.7941901138631426,false,Marv Levy,Marv Levy
-180,2006-10-16,BUF,out,pick,"2008 R5 #148 (Carlton Powell)",-2.6998334264507924,false,Marv Levy,Marv Levy
-180,2006-10-16,LA,in,pick,"2008 R5 #148 (Carlton Powell)",2.6998334264507924,false,Jay Zygmunt,Jay Zygmunt
+180,2006-10-16,BUF,out,pick,"2008 R5 #148 (Carlton Powell)",-2.699833426450793,false,Marv Levy,Marv Levy
+180,2006-10-16,LA,in,pick,"2008 R5 #148 (Carlton Powell)",2.699833426450793,false,Jay Zygmunt,Jay Zygmunt
 180,2006-10-16,LA,out,player,Anthony Hargrove,-0.7941901138631426,false,Jay Zygmunt,Jay Zygmunt
 181,2006-10-17,IND,in,player,Anthony McFarland,0.641789965062002,false,Bill Polian,Bill Polian
 181,2006-10-17,IND,out,pick,"2007 R2 #64 (Sabby Piscitelli)",-2.746176317632942,false,Bill Polian,Bill Polian

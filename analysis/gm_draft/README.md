@@ -30,6 +30,8 @@ uv run python analysis/gm_draft/run.py --measure av         # AV with drafting t
 uv run python analysis/gm_draft/run.py --measure av_career  # career AV anywhere    → output/av_career/
 uv run python analysis/gm_draft/run.py --measure skill_epa  # skill-position EPA    → output/skill_epa/
 uv run python analysis/gm_draft/run.py --no-position-normalize   # plays vs any starter → output/plays_raw/
+uv run python analysis/gm_draft/run.py --position-value market        # salary-weighted → output/plays_market/
+uv run python analysis/gm_draft/run.py --position-value market_sqrt   # softer weights → output/plays_market_sqrt/
 uv run python analysis/gm_draft/run.py --help               # all settings
 ```
 
@@ -41,6 +43,7 @@ Each run writes to `output/<label>/` (the label defaults to the measure name):
 | `pick_outcomes.csv` | Every pick: who got credit, value with team, expected value |
 | `trade_ledger.csv` | Every asset in every trade, valued in the measure, from each team's side |
 | `depth_weights.csv` | `depth`/`plays` only: the weight learned for each position × depth level |
+| `position_weights.csv` | `--position-value` runs only: each position's salary-market weight |
 | `run_config.json` | The exact settings that produced the files above |
 
 Results are committed, so `git diff` shows how a settings or override change moved things.
@@ -160,6 +163,36 @@ number of seasons. Because the comparison is within a class, every class average
 over expected. That cancels out data changes between eras and the fact that
 recent picks have had fewer seasons to produce.
 
+With salary weights (below), the expectation is also adjusted for the pick's position
+(`--expected-by slot_position`, the default there; `slot` turns it off).
+
+### Positional value (`--position-value`)
+
+Every season is multiplied by what the league pays a starting-caliber player at that position, so
+a season of starting QB is worth more than a season of starting long snapper. Works with any
+per-season measure (`plays`, `depth`, `starter`, `roster`, `skill_epa`), not AV.
+
+- **Price:** average cap % (APY ÷ cap) of the top 32 × starters veteran contracts at the position
+  (32 QBs, 160 OL...), from OverTheCap, averaged over 2017–2025. Rookie deals are left out: they're
+  set by draft slot, not the market. Edge and interior DL are both `DL`.
+- **One fixed set of weights:** OTC's history is only complete from 2017 on (earlier years have
+  mostly the biggest deals), so every season uses the 2017–25 weights.
+- **Scale:** the average starter slot (25 per team, including K/P/LS) is 1.0. `market`: QB 3.17,
+  DL 1.39, WR 1.11, TE 1.03, OL 1.02, RB 0.88, S 0.85, CB 0.83, LB 0.65, K 0.40, P 0.28, LS 0.14.
+  `market_sqrt` is the square root (QB 1.84 ... LS 0.38), a softer version.
+- **Judged against his own position:** weights alone reward *drafting a QB* more than drafting a
+  good one. A pick is compared with neighbors who are mostly cheaper positions, and bad starting
+  QBs still play a lot (teams can't swap them out like a guard), so the average QB pick came out
+  +3.9 seasons over expected and Mark Sanchez looked like a hit. So the slot expectation is scaled
+  by how that position usually does at that point in the draft: position factor = actual ÷
+  expected for every *other* pick of that position and round band (1, 2, 3, 4–5, 6+), pooled over
+  all classes, or the position's all-rounds factor if a band has under 30 picks. The weights then
+  set the stakes (a QB miss costs 3× a linebacker miss) without rewarding the choice of position.
+  Every position averages ≈ 0 over expected, and 38 of 60 first-round QBs (2000–20) are negative.
+- **Trades** still value a pick by its slot alone (`seasons_expected_slot`), since what a pick is
+  worth in a trade can't depend on who gets drafted with it.
+- About 0.6% of value comes from players with no listed position; they keep a weight of 1.
+
 ### Trades
 
 Everything is valued in the same measure, so trades and picks add up:
@@ -220,6 +253,8 @@ uv run python analysis/gm_draft/composite.py --weights playing_time=1,production
 ```
 
 Writes `output/composite/composite.csv` (plus `composite_config.txt` with the settings used).
+`--plays-version plays_market` (or `plays_market_sqrt`) uses a salary-weighted `plays` run for
+`playing_time` and `trades`, writing to `output/composite_plays_market/`.
 
 **Lenses**, one measure per question, scored per draft run:
 
@@ -251,10 +286,12 @@ avoid counting the same thing twice.
 **Known quirk:** under `plays`, a full-time long snapper, kicker or punter counts as a full starter
 season, the same as a QB, because of position normalization. That mostly shows up in trades
 (Mike Maccagnan's best trade by this measure brought in long snapper Thomas Hennessy). A future
-positional-value lens is the fix.
+positional-value lens is the fix: `--plays-version plays_market` (see Positional value).
 
 ## Not yet included
 
 - Adjusted plus-minus (participation + play-by-play, 2016+): every position, separated from team.
-- Positional value: did a GM spend picks on positions that matter?
+- Credit for *choosing* valuable positions (e.g. an edge rusher over an RB at #5). The positional
+  value runs judge each pick against its own position on purpose, since playing time can't tell a
+  good QB from a bad one.
 - Free agency, which sits outside draft capital by design.

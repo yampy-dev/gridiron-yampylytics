@@ -2733,10 +2733,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 382,2010-04-14,MIA,in,player,Brandon Marshall,2.0,false,Jeff Ireland,Bill Parcells
 382,2010-04-14,MIA,out,pick,"2010 R2 #43 (Sergio Kindle)",-3.8249022285896643,false,Jeff Ireland,Bill Parcells
 382,2010-04-14,MIA,out,pick,"2011 R2 #46 (Orlo Franklin)",-3.0390415002473894,false,Jeff Ireland,Bill Parcells
-383,2010-04-16,MIA,in,pick,"2010 R5 #145 (Nolan Carroll)",1.3324855041800912,false,Jeff Ireland,Bill Parcells
+383,2010-04-16,MIA,in,pick,"2010 R5 #145 (Nolan Carroll)",1.332485504180091,false,Jeff Ireland,Bill Parcells
 383,2010-04-16,MIA,out,player,Ted Ginn,-1.6717223599613733,false,Jeff Ireland,Bill Parcells
 383,2010-04-16,SF,in,player,Ted Ginn,1.6717223599613733,false,Trent Baalke,Trent Baalke
-383,2010-04-16,SF,out,pick,"2010 R5 #145 (Nolan Carroll)",-1.3324855041800912,false,Trent Baalke,Trent Baalke
+383,2010-04-16,SF,out,pick,"2010 R5 #145 (Nolan Carroll)",-1.332485504180091,false,Trent Baalke,Trent Baalke
 384,2010-04-19,DEN,in,pick,"2010 R5 #137 (Perrish Cox)",1.5393515684401924,false,Brian Xanders,Josh McDaniels
 384,2010-04-19,DEN,out,pick,"2010 R7 #220 (Jamar Chaney)",-0.8130137048009055,false,Brian Xanders,Josh McDaniels
 384,2010-04-19,DEN,out,player,Tony Scheffler,-2.683832359991859,false,Brian Xanders,Josh McDaniels
@@ -2933,12 +2933,12 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 410,2010-04-24,LA,in,pick,"2010 R5 #149 (Hall Davis)",1.7328803336850396,false,Billy Devaney,Billy Devaney
 410,2010-04-24,LA,in,pick,"2010 R6 #189 (Eugene Sims)",1.6128137021583864,false,Billy Devaney,Billy Devaney
 410,2010-04-24,LA,out,pick,"2010 R5 #135 (Dominique Franks)",-1.4904106213539468,false,Billy Devaney,Billy Devaney
-411,2010-04-24,NYJ,in,pick,"2010 R5 #139 (John Conner)",1.8686513032408527,false,Mike Tannenbaum,Mike Tannenbaum
+411,2010-04-24,NYJ,in,pick,"2010 R5 #139 (John Conner)",1.8686513032408525,false,Mike Tannenbaum,Mike Tannenbaum
 411,2010-04-24,NYJ,out,pick,"2010 R7 #236 (Dexter Davis)",-1.0048009814039058,false,Mike Tannenbaum,Mike Tannenbaum
 411,2010-04-24,NYJ,out,player,Leon Washington,-1.57654011965263,false,Mike Tannenbaum,Mike Tannenbaum
 411,2010-04-24,SEA,in,player,Leon Washington,1.57654011965263,false,John Schneider,Pete Carroll
 411,2010-04-24,SEA,in,pick,"2010 R7 #236 (Dexter Davis)",1.0048009814039058,false,John Schneider,Pete Carroll
-411,2010-04-24,SEA,out,pick,"2010 R5 #139 (John Conner)",-1.8686513032408527,false,John Schneider,Pete Carroll
+411,2010-04-24,SEA,out,pick,"2010 R5 #139 (John Conner)",-1.8686513032408525,false,John Schneider,Pete Carroll
 412,2010-04-24,LAC,in,pick,"2010 R5 #146 (Cam Thomas)",1.1854440286367567,false,A.J. Smith,A.J. Smith
 412,2010-04-24,LAC,out,pick,"2010 R5 #159 (Riley Cooper)",-1.7130475928520428,false,A.J. Smith,A.J. Smith
 412,2010-04-24,LAC,out,pick,"2011 R5 #149 (Dion Lewis)",-2.2641850678503626,false,A.J. Smith,A.J. Smith
@@ -3124,11 +3124,11 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 451,2010-10-05,MIN,in,pick,2010 R7,0.8499021753144906,false,Rick Spielman,Rick Spielman
 451,2010-10-05,MIN,out,player,Jayme Mitchell,-1.3816299082669472,false,Rick Spielman,Rick Spielman
 452,2010-10-05,BUF,in,pick,"2011 R4 #122 (Chris Hairston)",2.067153233839679,false,Russ Brandon,Russ Brandon
-452,2010-10-05,BUF,in,pick,"2012 R5 #147 (Tank Carder)",1.0012987497717887,false,Russ Brandon,Russ Brandon
+452,2010-10-05,BUF,in,pick,"2012 R5 #147 (Tank Carder)",1.001298749771789,false,Russ Brandon,Russ Brandon
 452,2010-10-05,BUF,out,player,Marshawn Lynch,-5.369017626467184,false,Russ Brandon,Russ Brandon
 452,2010-10-05,SEA,in,player,Marshawn Lynch,5.369017626467184,false,John Schneider,Pete Carroll
 452,2010-10-05,SEA,out,pick,"2011 R4 #122 (Chris Hairston)",-2.067153233839679,false,John Schneider,Pete Carroll
-452,2010-10-05,SEA,out,pick,"2012 R5 #147 (Tank Carder)",-1.0012987497717887,false,John Schneider,Pete Carroll
+452,2010-10-05,SEA,out,pick,"2012 R5 #147 (Tank Carder)",-1.001298749771789,false,John Schneider,Pete Carroll
 453,2010-10-06,MIN,in,player,Randy Moss,0.2777777777777778,false,Rick Spielman,Rick Spielman
 453,2010-10-06,MIN,in,pick,"2012 R7 #223 (Travis Lewis)",0.974670626110744,false,Rick Spielman,Rick Spielman
 453,2010-10-06,MIN,out,pick,"2011 R3 #74 (Ryan Mallett)",-3.084603307908251,false,Rick Spielman,Rick Spielman
@@ -3528,10 +3528,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 519,2012-04-27,SEA,in,pick,"2012 R5 #154 (Korey Toomer)",0.6880451155187282,false,John Schneider,Pete Carroll
 519,2012-04-27,SEA,out,pick,"2012 R2 #43 (Stephen Hill)",-4.42667082313355,false,John Schneider,Pete Carroll
 520,2012-04-27,CHI,in,pick,"2012 R2 #45 (Alshon Jeffery)",3.7197690150013174,false,Phil Emery,Phil Emery
-520,2012-04-27,CHI,out,pick,"2012 R5 #150 (Rokevious Watkins)",-0.6740078382525051,false,Phil Emery,Phil Emery
+520,2012-04-27,CHI,out,pick,"2012 R5 #150 (Rokevious Watkins)",-0.6740078382525052,false,Phil Emery,Phil Emery
 520,2012-04-27,CHI,out,pick,"2012 R2 #50 (Isaiah Pead)",-3.2020128265177212,false,Phil Emery,Phil Emery
 520,2012-04-27,LA,in,pick,"2012 R2 #50 (Isaiah Pead)",3.2020128265177212,false,Les Snead,Jeff Fisher
-520,2012-04-27,LA,in,pick,"2012 R5 #150 (Rokevious Watkins)",0.6740078382525051,false,Les Snead,Jeff Fisher
+520,2012-04-27,LA,in,pick,"2012 R5 #150 (Rokevious Watkins)",0.6740078382525052,false,Les Snead,Jeff Fisher
 520,2012-04-27,LA,out,pick,"2012 R2 #45 (Alshon Jeffery)",-3.7197690150013174,false,Les Snead,Jeff Fisher
 521,2012-04-27,GB,in,pick,"2012 R2 #51 (Jerel Worthy)",3.180427208240506,false,Ted Thompson,Ted Thompson
 521,2012-04-27,GB,out,pick,"2012 R2 #59 (Vinny Curry)",-3.586800327925134,false,Ted Thompson,Ted Thompson
@@ -3618,17 +3618,17 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 533,2012-04-28,MIN,out,pick,"2012 R7 #223 (Travis Lewis)",-0.974670626110744,false,Rick Spielman,Rick Spielman
 533,2012-04-28,MIN,out,pick,"2012 R5 #138 (Tahir Whitehead)",-1.5760831356494587,false,Rick Spielman,Rick Spielman
 534,2012-04-28,MIA,in,pick,"2012 R7 #227 (Rishard Matthews)",0.9119474428018677,false,Jeff Ireland,Jeff Ireland
-534,2012-04-28,MIA,in,pick,"2012 R5 #155 (Josh Kaddu)",0.8481285288135271,false,Jeff Ireland,Jeff Ireland
+534,2012-04-28,MIA,in,pick,"2012 R5 #155 (Josh Kaddu)",0.8481285288135272,false,Jeff Ireland,Jeff Ireland
 534,2012-04-28,MIA,out,pick,"2012 R5 #145 (Taylor Thompson)",-0.7688748429419978,false,Jeff Ireland,Jeff Ireland
 534,2012-04-28,TEN,in,pick,"2012 R5 #145 (Taylor Thompson)",0.7688748429419978,false,Ruston Webster,Ruston Webster
 534,2012-04-28,TEN,out,pick,"2012 R7 #227 (Rishard Matthews)",-0.9119474428018677,false,Ruston Webster,Ruston Webster
-534,2012-04-28,TEN,out,pick,"2012 R5 #155 (Josh Kaddu)",-0.8481285288135271,false,Ruston Webster,Ruston Webster
-535,2012-04-28,DET,in,pick,"2012 R5 #148 (Chris Greenwood)",0.9540657771995793,false,Martin Mayhew,Martin Mayhew
+534,2012-04-28,TEN,out,pick,"2012 R5 #155 (Josh Kaddu)",-0.8481285288135272,false,Ruston Webster,Ruston Webster
+535,2012-04-28,DET,in,pick,"2012 R5 #148 (Chris Greenwood)",0.9540657771995794,false,Martin Mayhew,Martin Mayhew
 535,2012-04-28,DET,out,pick,"2012 R7 #230 (Nathan Stupar)",-1.0585062256842008,false,Martin Mayhew,Martin Mayhew
 535,2012-04-28,DET,out,pick,"2012 R5 #158 (Jack Crawford)",-1.001841942781762,false,Martin Mayhew,Martin Mayhew
 535,2012-04-28,LV,in,pick,"2012 R7 #230 (Nathan Stupar)",1.0585062256842008,false,Reggie McKenzie,Reggie McKenzie
 535,2012-04-28,LV,in,pick,"2012 R5 #158 (Jack Crawford)",1.001841942781762,false,Reggie McKenzie,Reggie McKenzie
-535,2012-04-28,LV,out,pick,"2012 R5 #148 (Chris Greenwood)",-0.9540657771995793,false,Reggie McKenzie,Reggie McKenzie
+535,2012-04-28,LV,out,pick,"2012 R5 #148 (Chris Greenwood)",-0.9540657771995794,false,Reggie McKenzie,Reggie McKenzie
 536,2012-04-28,MIN,in,pick,"2013 R6 #176 (David Quessenberry)",0.6252972214130559,false,Rick Spielman,Rick Spielman
 536,2012-04-28,MIN,out,pick,"2012 R7 #211 (Scott Solomon)",-0.95050031677479,false,Rick Spielman,Rick Spielman
 536,2012-04-28,MIN,out,pick,"2012 R5 #163 (Terrell Manning)",-1.4504935697697376,false,Rick Spielman,Rick Spielman
@@ -4043,10 +4043,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 608,2013-10-29,PHI,in,pick,"2014 R5 #169 (Ronald Powell)",0.8072324233184771,false,Howie Roseman,Howie Roseman
 608,2013-10-29,PHI,out,player,Isaac Sopoaga,-0.2140475153149684,false,Howie Roseman,Howie Roseman
 608,2013-10-29,PHI,out,pick,"2014 R6 #198 (Zach Moore)",-0.7984150035236572,false,Howie Roseman,Howie Roseman
-612,2014-03-11,JAX,in,pick,"2014 R6 #205 (Luke Bowanko)",1.252819011118882,false,David Caldwell,David Caldwell
+612,2014-03-11,JAX,in,pick,"2014 R6 #205 (Luke Bowanko)",1.2528190111188817,false,David Caldwell,David Caldwell
 612,2014-03-11,JAX,out,player,Blaine Gabbert,-1.567300125265679,false,David Caldwell,David Caldwell
 612,2014-03-11,SF,in,player,Blaine Gabbert,1.567300125265679,false,Trent Baalke,Trent Baalke
-612,2014-03-11,SF,out,pick,"2014 R6 #205 (Luke Bowanko)",-1.252819011118882,false,Trent Baalke,Trent Baalke
+612,2014-03-11,SF,out,pick,"2014 R6 #205 (Luke Bowanko)",-1.2528190111188817,false,Trent Baalke,Trent Baalke
 613,2014-03-11,MIA,in,pick,"2015 R7 #232 (Edmond Robinson)",0.4185864934589443,false,Dennis Hickey,Dennis Hickey
 613,2014-03-11,MIA,out,player,Jonathan Martin,-0.6661548344709994,false,Dennis Hickey,Dennis Hickey
 613,2014-03-11,SF,in,player,Jonathan Martin,0.6661548344709994,false,Trent Baalke,Trent Baalke
@@ -4120,9 +4120,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 625,2014-05-09,SEA,out,pick,"2014 R2 #40 (Kyle Van Noy)",-4.8526914815757385,false,John Schneider,Pete Carroll
 625,2014-05-09,SEA,out,pick,"2014 R5 #146 (Devin Street)",-2.328740752669971,false,John Schneider,Pete Carroll
 626,2014-05-09,PHI,in,pick,"2014 R2 #42 (Jordan Matthews)",3.605235322326688,false,Howie Roseman,Howie Roseman
-626,2014-05-09,PHI,out,pick,"2014 R4 #122 (Marqueston Huff)",-1.5761048906368142,false,Howie Roseman,Howie Roseman
+626,2014-05-09,PHI,out,pick,"2014 R4 #122 (Marqueston Huff)",-1.576104890636814,false,Howie Roseman,Howie Roseman
 626,2014-05-09,PHI,out,pick,"2014 R2 #54 (Bishop Sankey)",-2.6498829410651696,false,Howie Roseman,Howie Roseman
-626,2014-05-09,TEN,in,pick,"2014 R4 #122 (Marqueston Huff)",1.5761048906368142,false,Ruston Webster,Ruston Webster
+626,2014-05-09,TEN,in,pick,"2014 R4 #122 (Marqueston Huff)",1.576104890636814,false,Ruston Webster,Ruston Webster
 626,2014-05-09,TEN,in,pick,"2014 R2 #54 (Bishop Sankey)",2.6498829410651696,false,Ruston Webster,Ruston Webster
 626,2014-05-09,TEN,out,pick,"2014 R2 #42 (Jordan Matthews)",-3.605235322326688,false,Ruston Webster,Ruston Webster
 627,2014-05-09,LAC,in,pick,"2014 R2 #50 (Jeremiah Attaochu)",2.929618379171711,false,Tom Telesco,Tom Telesco
@@ -4278,7 +4278,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1086,2015-03-10,SEA,out,player,Max Unger,-4.198207922613692,false,John Schneider,Pete Carroll
 1086,2015-03-10,SEA,out,pick,"2015 R1 #31 (Stephone Anthony)",-4.2883291477938075,false,John Schneider,Pete Carroll
 1087,2015-03-10,LA,in,player,Nick Foles,0.7470823387121288,false,Les Snead,Les Snead
-1087,2015-03-10,LA,in,pick,"2016 R2 #43 (Austin Johnson)",4.760399543423315,false,Les Snead,Les Snead
+1087,2015-03-10,LA,in,pick,"2016 R2 #43 (Austin Johnson)",4.760399543423316,false,Les Snead,Les Snead
 1087,2015-03-10,LA,in,pick,"2015 R4 #119 (Andrew Donnal)",1.6060310010777599,false,Les Snead,Les Snead
 1087,2015-03-10,LA,out,pick,2016 R?,-0.0,false,Les Snead,Les Snead
 1087,2015-03-10,LA,out,player,Sam Bradford,-0.9998115773681537,false,Les Snead,Les Snead
@@ -4286,7 +4286,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1087,2015-03-10,PHI,in,pick,"2015 R5 #145 (Bobby McCain)",1.9387730990016188,false,Chip Kelly,Chip Kelly
 1087,2015-03-10,PHI,in,pick,2016 R?,0.0,false,Chip Kelly,Chip Kelly
 1087,2015-03-10,PHI,in,player,Sam Bradford,0.9998115773681537,false,Chip Kelly,Chip Kelly
-1087,2015-03-10,PHI,out,pick,"2016 R2 #43 (Austin Johnson)",-4.760399543423315,false,Chip Kelly,Chip Kelly
+1087,2015-03-10,PHI,out,pick,"2016 R2 #43 (Austin Johnson)",-4.760399543423316,false,Chip Kelly,Chip Kelly
 1087,2015-03-10,PHI,out,pick,"2015 R4 #119 (Andrew Donnal)",-1.6060310010777599,false,Chip Kelly,Chip Kelly
 1087,2015-03-10,PHI,out,player,Nick Foles,-0.7470823387121288,false,Chip Kelly,Chip Kelly
 1088,2015-03-10,BAL,in,pick,"2015 R4 #122 (Za'Darius Smith)",1.6018791681724622,false,Ozzie Newsome,Ozzie Newsome
@@ -4397,8 +4397,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1098,2015-05-01,PHI,out,pick,"2015 R2 #52 (Jordan Phillips)",-3.3782719414555396,false,Chip Kelly,Chip Kelly
 1099,2015-05-01,ARI,in,pick,"2015 R5 #158 (Shaquille Riddick)",1.672487360095919,false,Steve Keim,Steve Keim
 1099,2015-05-01,ARI,in,pick,"2015 R2 #58 (Markus Golden)",3.3527004878852718,false,Steve Keim,Steve Keim
-1099,2015-05-01,ARI,out,pick,"2015 R2 #55 (Maxx Williams)",-3.326203847862612,false,Steve Keim,Steve Keim
-1099,2015-05-01,BAL,in,pick,"2015 R2 #55 (Maxx Williams)",3.326203847862612,false,Ozzie Newsome,Ozzie Newsome
+1099,2015-05-01,ARI,out,pick,"2015 R2 #55 (Maxx Williams)",-3.326203847862613,false,Steve Keim,Steve Keim
+1099,2015-05-01,BAL,in,pick,"2015 R2 #55 (Maxx Williams)",3.326203847862613,false,Ozzie Newsome,Ozzie Newsome
 1099,2015-05-01,BAL,out,pick,"2015 R2 #58 (Markus Golden)",-3.3527004878852718,false,Ozzie Newsome,Ozzie Newsome
 1099,2015-05-01,BAL,out,pick,"2015 R5 #158 (Shaquille Riddick)",-1.672487360095919,false,Ozzie Newsome,Ozzie Newsome
 1100,2015-05-01,IND,in,pick,"2015 R4 #109 (Clayton Geathers)",1.4914885037320005,false,Ryan Grigson,Ryan Grigson
@@ -4552,8 +4552,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1127,2015-09-05,SEA,in,player,Kelcie McCray,1.0570027603715948,false,John Schneider,Pete Carroll
 1127,2015-09-05,SEA,out,pick,"2016 R5 #162 (Kevin Hogan)",-2.0858763192178484,false,John Schneider,Pete Carroll
 1134,2015-09-05,LAC,in,pick,"2016 R6 #198 (Derek Watt)",0.939092844314925,false,Tom Telesco,Tom Telesco
-1134,2015-09-05,LAC,out,player,Jeremiah Sirles,-1.5664456652972565,false,Tom Telesco,Tom Telesco
-1134,2015-09-05,MIN,in,player,Jeremiah Sirles,1.5664456652972565,false,Rick Spielman,Rick Spielman
+1134,2015-09-05,LAC,out,player,Jeremiah Sirles,-1.5664456652972563,false,Tom Telesco,Tom Telesco
+1134,2015-09-05,MIN,in,player,Jeremiah Sirles,1.5664456652972563,false,Rick Spielman,Rick Spielman
 1134,2015-09-05,MIN,out,pick,"2016 R6 #198 (Derek Watt)",-0.939092844314925,false,Rick Spielman,Rick Spielman
 1137,2015-09-06,DAL,in,player,Christine Michael,0.14325953732424054,false,Jerry Jones,Jerry Jones
 1137,2015-09-06,DAL,out,pick,"2016 R7 #225 (Devin Lucien)",-1.4688559710085218,false,Jerry Jones,Jerry Jones
@@ -4572,8 +4572,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1129,2015-09-17,NE,in,pick,"2016 R6 #196 (Blake Countess)",1.0559683202877803,false,Bill Belichick,Bill Belichick
 1129,2015-09-17,NE,out,pick,"2016 R5 #166 (D.J. Reader)",-1.7375348944721198,false,Bill Belichick,Bill Belichick
 1138,2015-09-21,BAL,in,player,Will Davis,0.2230599410035425,false,Ozzie Newsome,Ozzie Newsome
-1138,2015-09-21,BAL,out,pick,"2016 R7 #227 (Stephen Weatherly)",-1.405310946013656,false,Ozzie Newsome,Ozzie Newsome
-1138,2015-09-21,MIA,in,pick,"2016 R7 #227 (Stephen Weatherly)",1.405310946013656,false,Dennis Hickey,Dennis Hickey
+1138,2015-09-21,BAL,out,pick,"2016 R7 #227 (Stephen Weatherly)",-1.4053109460136561,false,Ozzie Newsome,Ozzie Newsome
+1138,2015-09-21,MIA,in,pick,"2016 R7 #227 (Stephen Weatherly)",1.4053109460136561,false,Dennis Hickey,Dennis Hickey
 1138,2015-09-21,MIA,out,player,Will Davis,-0.2230599410035425,false,Dennis Hickey,Dennis Hickey
 1117,2015-09-28,CAR,in,player,Jared Allen,0.7703813844509364,false,Dave Gettleman,Dave Gettleman
 1117,2015-09-28,CAR,out,pick,"2016 R6 #206 (Mike Thomas)",-0.7114791384238227,false,Dave Gettleman,Dave Gettleman
@@ -4597,22 +4597,22 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1123,2016-03-09,TEN,out,pick,"2016 R4 #100 (Connor Cook)",-2.5579116243151083,false,Jon Robinson,Jon Robinson
 1124,2016-03-09,MIA,in,player,Byron Maxwell,1.1399132651911843,false,Chris Grier,Chris Grier
 1124,2016-03-09,MIA,in,player,Kiko Alonso,3.322870027429314,false,Chris Grier,Chris Grier
-1124,2016-03-09,MIA,in,pick,"2016 R1 #13 (Laremy Tunsil)",4.8223094207975485,false,Chris Grier,Chris Grier
+1124,2016-03-09,MIA,in,pick,"2016 R1 #13 (Laremy Tunsil)",4.822309420797548,false,Chris Grier,Chris Grier
 1124,2016-03-09,MIA,out,pick,"2016 R1 #8 (Jack Conklin)",-6.0940495564401855,false,Chris Grier,Chris Grier
 1124,2016-03-09,PHI,in,pick,"2016 R1 #8 (Jack Conklin)",6.0940495564401855,false,Howie Roseman,Howie Roseman
 1124,2016-03-09,PHI,out,player,Kiko Alonso,-3.322870027429314,false,Howie Roseman,Howie Roseman
-1124,2016-03-09,PHI,out,pick,"2016 R1 #13 (Laremy Tunsil)",-4.8223094207975485,false,Howie Roseman,Howie Roseman
+1124,2016-03-09,PHI,out,pick,"2016 R1 #13 (Laremy Tunsil)",-4.822309420797548,false,Howie Roseman,Howie Roseman
 1124,2016-03-09,PHI,out,player,Byron Maxwell,-1.1399132651911843,false,Howie Roseman,Howie Roseman
 1122,2016-03-11,DEN,in,player,Mark Sanchez,0.0,false,John Elway,John Elway
 1122,2016-03-11,DEN,out,pick,2017 R7,-0.7035186201627766,false,John Elway,John Elway
 1122,2016-03-11,PHI,in,pick,2017 R7,0.7035186201627766,false,Howie Roseman,Howie Roseman
 1122,2016-03-11,PHI,out,player,Mark Sanchez,-0.0,false,Howie Roseman,Howie Roseman
-1121,2016-03-15,ARI,in,player,Chler Jones,6.251629634816582,false,Steve Keim,Steve Keim
+1121,2016-03-15,ARI,in,player,Chler Jones,6.251629634816583,false,Steve Keim,Steve Keim
 1121,2016-03-15,ARI,out,pick,"2016 R2 #61 (Vonn Bell)",-3.4982961476095333,false,Steve Keim,Steve Keim
 1121,2016-03-15,ARI,out,player,Jonathan Cooper,-0.10660271043081851,false,Steve Keim,Steve Keim
 1121,2016-03-15,NE,in,player,Jonathan Cooper,0.10660271043081851,false,Bill Belichick,Bill Belichick
 1121,2016-03-15,NE,in,pick,"2016 R2 #61 (Vonn Bell)",3.4982961476095333,false,Bill Belichick,Bill Belichick
-1121,2016-03-15,NE,out,player,Chler Jones,-6.251629634816582,false,Bill Belichick,Bill Belichick
+1121,2016-03-15,NE,out,player,Chler Jones,-6.251629634816583,false,Bill Belichick,Bill Belichick
 1120,2016-03-17,CHI,in,pick,"2016 R4 #127 (Deiondre' Hall)",2.3006647570345,false,Ryan Pace,Ryan Pace
 1120,2016-03-17,CHI,out,pick,"2016 R6 #204 (Jordan Lucas)",-0.9241576782492992,false,Ryan Pace,Ryan Pace
 1120,2016-03-17,CHI,out,player,Martellus Bennett,-1.1649075783083318,false,Ryan Pace,Ryan Pace
@@ -4622,7 +4622,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1143,2016-04-14,LA,in,pick,"2016 R1 #1 (Jared Goff)",8.251096699667466,false,Les Snead,Les Snead
 1143,2016-04-14,LA,in,pick,"2016 R6 #177 (Temarrick Hemingway)",1.1734261370780334,false,Les Snead,Les Snead
 1143,2016-04-14,LA,in,pick,"2016 R4 #113 (Nick Kwiatkoski)",2.744976913312636,false,Les Snead,Les Snead
-1143,2016-04-14,LA,out,pick,"2016 R2 #43 (Austin Johnson)",-4.760399543423315,false,Les Snead,Les Snead
+1143,2016-04-14,LA,out,pick,"2016 R2 #43 (Austin Johnson)",-4.760399543423316,false,Les Snead,Les Snead
 1143,2016-04-14,LA,out,pick,"2016 R2 #45 (Derrick Henry)",-3.3360535585063165,false,Les Snead,Les Snead
 1143,2016-04-14,LA,out,pick,"2017 R3 #100 (Jonnu Smith)",-2.024871945267001,false,Les Snead,Les Snead
 1143,2016-04-14,LA,out,pick,"2016 R3 #76 (Shon Coleman)",-2.3339588737284696,false,Les Snead,Les Snead
@@ -4633,7 +4633,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1143,2016-04-14,TEN,in,pick,"2017 R3 #100 (Jonnu Smith)",2.024871945267001,false,Jon Robinson,Jon Robinson
 1143,2016-04-14,TEN,in,pick,"2016 R3 #76 (Shon Coleman)",2.3339588737284696,false,Jon Robinson,Jon Robinson
 1143,2016-04-14,TEN,in,pick,"2016 R1 #15 (Corey Coleman)",4.5862686420944305,false,Jon Robinson,Jon Robinson
-1143,2016-04-14,TEN,in,pick,"2016 R2 #43 (Austin Johnson)",4.760399543423315,false,Jon Robinson,Jon Robinson
+1143,2016-04-14,TEN,in,pick,"2016 R2 #43 (Austin Johnson)",4.760399543423316,false,Jon Robinson,Jon Robinson
 1143,2016-04-14,TEN,out,pick,"2016 R6 #177 (Temarrick Hemingway)",-1.1734261370780334,false,Jon Robinson,Jon Robinson
 1143,2016-04-14,TEN,out,pick,"2016 R1 #1 (Jared Goff)",-8.251096699667466,false,Jon Robinson,Jon Robinson
 1143,2016-04-14,TEN,out,pick,"2016 R4 #113 (Nick Kwiatkoski)",-2.744976913312636,false,Jon Robinson,Jon Robinson
@@ -4643,9 +4643,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1144,2016-04-20,CLE,in,pick,"2016 R4 #100 (Connor Cook)",2.5579116243151083,false,Sashi Brown,Sashi Brown
 1144,2016-04-20,CLE,in,pick,"2018 R2 #64 (Tyquan Lewis)",4.441054558627047,false,Sashi Brown,Sashi Brown
 1144,2016-04-20,CLE,out,pick,"2017 R4 #139 (Jehu Chesson)",-2.0999591687591375,false,Sashi Brown,Sashi Brown
-1144,2016-04-20,CLE,out,pick,"2016 R1 #2 (Carson Wentz)",-8.306346410174566,false,Sashi Brown,Sashi Brown
+1144,2016-04-20,CLE,out,pick,"2016 R1 #2 (Carson Wentz)",-8.306346410174564,false,Sashi Brown,Sashi Brown
 1144,2016-04-20,PHI,in,pick,"2017 R4 #139 (Jehu Chesson)",2.0999591687591375,false,Howie Roseman,Howie Roseman
-1144,2016-04-20,PHI,in,pick,"2016 R1 #2 (Carson Wentz)",8.306346410174566,false,Howie Roseman,Howie Roseman
+1144,2016-04-20,PHI,in,pick,"2016 R1 #2 (Carson Wentz)",8.306346410174564,false,Howie Roseman,Howie Roseman
 1144,2016-04-20,PHI,out,pick,"2018 R2 #64 (Tyquan Lewis)",-4.441054558627047,false,Howie Roseman,Howie Roseman
 1144,2016-04-20,PHI,out,pick,"2017 R1 #12 (Deshaun Watson)",-5.929013965831403,false,Howie Roseman,Howie Roseman
 1144,2016-04-20,PHI,out,pick,"2016 R1 #8 (Jack Conklin)",-6.0940495564401855,false,Howie Roseman,Howie Roseman
@@ -4663,9 +4663,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1145,2016-04-28,TEN,out,pick,"2016 R1 #15 (Corey Coleman)",-4.5862686420944305,false,Jon Robinson,Jon Robinson
 1146,2016-04-28,CHI,in,pick,"2016 R1 #9 (Leonard Floyd)",5.763372865449413,false,Ryan Pace,Ryan Pace
 1146,2016-04-28,CHI,out,pick,"2016 R1 #11 (Vernon Hargreaves)",-5.592246961524823,false,Ryan Pace,Ryan Pace
-1146,2016-04-28,CHI,out,pick,"2016 R4 #106 (Eric Murray)",-2.315341314493659,false,Ryan Pace,Ryan Pace
+1146,2016-04-28,CHI,out,pick,"2016 R4 #106 (Eric Murray)",-2.3153413144936597,false,Ryan Pace,Ryan Pace
 1146,2016-04-28,TB,in,pick,"2016 R1 #11 (Vernon Hargreaves)",5.592246961524823,false,Jason Licht,Jason Licht
-1146,2016-04-28,TB,in,pick,"2016 R4 #106 (Eric Murray)",2.315341314493659,false,Jason Licht,Jason Licht
+1146,2016-04-28,TB,in,pick,"2016 R4 #106 (Eric Murray)",2.3153413144936597,false,Jason Licht,Jason Licht
 1146,2016-04-28,TB,out,pick,"2016 R1 #9 (Leonard Floyd)",-5.763372865449413,false,Jason Licht,Jason Licht
 1147,2016-04-28,HOU,in,pick,"2016 R1 #21 (Will Fuller)",4.360887436478291,false,Rick Smith,Rick Smith
 1147,2016-04-28,HOU,out,pick,"2016 R1 #22 (Josh Doctson)",-4.500651578259984,false,Rick Smith,Rick Smith
@@ -4711,12 +4711,12 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1152,2016-04-29,NO,in,pick,"2016 R2 #61 (Vonn Bell)",3.4982961476095333,false,Mickey Loomis,Mickey Loomis
 1152,2016-04-29,NO,out,pick,"2016 R3 #78 (Joe Thuney)",-2.8391894307706163,false,Mickey Loomis,Mickey Loomis
 1152,2016-04-29,NO,out,pick,"2016 R4 #112 (Malcolm Mitchell)",-2.990708281957428,false,Mickey Loomis,Mickey Loomis
-1153,2016-04-29,KC,in,pick,"2016 R4 #106 (Eric Murray)",2.315341314493659,false,John Dorsey,John Dorsey
+1153,2016-04-29,KC,in,pick,"2016 R4 #106 (Eric Murray)",2.3153413144936597,false,John Dorsey,John Dorsey
 1153,2016-04-29,KC,in,pick,"2016 R3 #74 (KeiVarae Russell)",2.4647563295740635,false,John Dorsey,John Dorsey
 1153,2016-04-29,KC,out,pick,"2016 R2 #59 (Roberto Aguayo)",-3.6723837409557514,false,John Dorsey,John Dorsey
 1153,2016-04-29,TB,in,pick,"2016 R2 #59 (Roberto Aguayo)",3.6723837409557514,false,Jason Licht,Jason Licht
 1153,2016-04-29,TB,out,pick,"2016 R3 #74 (KeiVarae Russell)",-2.4647563295740635,false,Jason Licht,Jason Licht
-1153,2016-04-29,TB,out,pick,"2016 R4 #106 (Eric Murray)",-2.315341314493659,false,Jason Licht,Jason Licht
+1153,2016-04-29,TB,out,pick,"2016 R4 #106 (Eric Murray)",-2.3153413144936597,false,Jason Licht,Jason Licht
 1154,2016-04-29,ATL,in,pick,"2016 R2 #52 (Deion Jones)",3.9541188564263927,false,Thomas Dimitroff,Thomas Dimitroff
 1154,2016-04-29,ATL,in,pick,"2016 R6 #195 (Wes Schweitzer)",1.176718987474127,false,Thomas Dimitroff,Thomas Dimitroff
 1154,2016-04-29,ATL,out,pick,"2016 R2 #50 (Nick Martin)",-4.349623613256804,false,Thomas Dimitroff,Thomas Dimitroff
@@ -4770,9 +4770,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1161,2016-04-30,PHI,in,pick,"2016 R7 #240 (Alex McCalister)",1.2118155270400008,false,Howie Roseman,Howie Roseman
 1161,2016-04-30,PHI,out,pick,"2016 R6 #188 (David Morgan)",-1.3668970881032976,false,Howie Roseman,Howie Roseman
 1162,2016-04-30,MIA,in,pick,"2016 R6 #186 (Jakeem Grant)",1.1826830184409856,false,Chris Grier,Chris Grier
-1162,2016-04-30,MIA,out,pick,"2016 R7 #227 (Stephen Weatherly)",-1.405310946013656,false,Chris Grier,Chris Grier
+1162,2016-04-30,MIA,out,pick,"2016 R7 #227 (Stephen Weatherly)",-1.4053109460136561,false,Chris Grier,Chris Grier
 1162,2016-04-30,MIA,out,pick,"2016 R6 #196 (Blake Countess)",-1.0559683202877803,false,Chris Grier,Chris Grier
-1162,2016-04-30,MIN,in,pick,"2016 R7 #227 (Stephen Weatherly)",1.405310946013656,false,Rick Spielman,Rick Spielman
+1162,2016-04-30,MIN,in,pick,"2016 R7 #227 (Stephen Weatherly)",1.4053109460136561,false,Rick Spielman,Rick Spielman
 1162,2016-04-30,MIN,in,pick,"2016 R6 #196 (Blake Countess)",1.0559683202877803,false,Rick Spielman,Rick Spielman
 1162,2016-04-30,MIN,out,pick,"2016 R6 #186 (Jakeem Grant)",-1.1826830184409856,false,Rick Spielman,Rick Spielman
 1163,2016-04-30,NYJ,in,pick,"2016 R5 #158 (Brandon Shell)",1.48557899577703,false,Mike Maccagnan,Mike Maccagnan
@@ -4889,8 +4889,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1184,2016-10-25,NE,out,pick,"2017 R5 #163 (Matt Milano)",-1.0779970744612413,false,Bill Belichick,Bill Belichick
 1185,2016-10-25,DET,in,pick,"2017 R6 #215 (Brad Kaaya)",0.4860705200751496,false,Bob Quinn,Bob Quinn
 1185,2016-10-25,DET,out,player,Kyle Van Noy,-4.175643400055942,false,Bob Quinn,Bob Quinn
-1185,2016-10-25,DET,out,pick,"2017 R7 #239 (Noah Brown)",-0.2789246499701402,false,Bob Quinn,Bob Quinn
-1185,2016-10-25,NE,in,pick,"2017 R7 #239 (Noah Brown)",0.2789246499701402,false,Bill Belichick,Bill Belichick
+1185,2016-10-25,DET,out,pick,"2017 R7 #239 (Noah Brown)",-0.27892464997014016,false,Bob Quinn,Bob Quinn
+1185,2016-10-25,NE,in,pick,"2017 R7 #239 (Noah Brown)",0.27892464997014016,false,Bill Belichick,Bill Belichick
 1185,2016-10-25,NE,in,player,Kyle Van Noy,4.175643400055942,false,Bill Belichick,Bill Belichick
 1185,2016-10-25,NE,out,pick,"2017 R6 #215 (Brad Kaaya)",-0.4860705200751496,false,Bill Belichick,Bill Belichick
 1186,2016-10-31,CLE,in,player,Jamie Collins,2.351962039439323,false,Sashi Brown,Sashi Brown
@@ -4917,10 +4917,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1190,2017-03-09,JAX,out,pick,2018 R?,-0.0,false,David Caldwell,David Caldwell
 1190,2017-03-09,MIA,in,pick,2018 R?,0.0,false,Chris Grier,Chris Grier
 1190,2017-03-09,MIA,out,player,Branden Albert,-0.0,false,Chris Grier,Chris Grier
-1191,2017-03-09,JAX,in,pick,"2017 R7 #240 (Marquez Williams)",0.5538804046040712,false,David Caldwell,David Caldwell
+1191,2017-03-09,JAX,in,pick,"2017 R7 #240 (Marquez Williams)",0.5538804046040713,false,David Caldwell,David Caldwell
 1191,2017-03-09,JAX,out,player,Julius Thomas,-0.7647769790727371,false,David Caldwell,David Caldwell
 1191,2017-03-09,MIA,in,player,Julius Thomas,0.7647769790727371,false,Chris Grier,Chris Grier
-1191,2017-03-09,MIA,out,pick,"2017 R7 #240 (Marquez Williams)",-0.5538804046040712,false,Chris Grier,Chris Grier
+1191,2017-03-09,MIA,out,pick,"2017 R7 #240 (Marquez Williams)",-0.5538804046040713,false,Chris Grier,Chris Grier
 1192,2017-03-09,CLE,in,pick,"2017 R6 #188 (Elijah McGuire)",2.2970140548189275,false,Sashi Brown,Sashi Brown
 1192,2017-03-09,CLE,in,player,Brock Osweiler,0.0,false,Sashi Brown,Sashi Brown
 1192,2017-03-09,CLE,in,pick,"2018 R2 #35 (Nick Chubb)",4.385533177919027,false,Sashi Brown,Sashi Brown
@@ -4961,11 +4961,11 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1196,2017-04-27,KC,out,pick,"2018 R1 #22 (Rashaan Evans)",-4.822388117821419,false,John Dorsey,John Dorsey
 1196,2017-04-27,KC,out,pick,"2017 R3 #91 (John Johnson)",-2.36303402341801,false,John Dorsey,John Dorsey
 1196,2017-04-27,KC,out,pick,"2017 R1 #27 (Tre'Davious White)",-3.987830243601501,false,John Dorsey,John Dorsey
-1197,2017-04-27,CLE,in,pick,"2018 R1 #4 (Denzel Ward)",5.739215281855436,false,Sashi Brown,Sashi Brown
+1197,2017-04-27,CLE,in,pick,"2018 R1 #4 (Denzel Ward)",5.7392152818554365,false,Sashi Brown,Sashi Brown
 1197,2017-04-27,CLE,in,pick,"2017 R1 #25 (Jabrill Peppers)",4.441405539880798,false,Sashi Brown,Sashi Brown
 1197,2017-04-27,CLE,out,pick,"2017 R1 #12 (Deshaun Watson)",-5.929013965831403,false,Sashi Brown,Sashi Brown
 1197,2017-04-27,HOU,in,pick,"2017 R1 #12 (Deshaun Watson)",5.929013965831403,false,Rick Smith,Rick Smith
-1197,2017-04-27,HOU,out,pick,"2018 R1 #4 (Denzel Ward)",-5.739215281855436,false,Rick Smith,Rick Smith
+1197,2017-04-27,HOU,out,pick,"2018 R1 #4 (Denzel Ward)",-5.7392152818554365,false,Rick Smith,Rick Smith
 1197,2017-04-27,HOU,out,pick,"2017 R1 #25 (Jabrill Peppers)",-4.441405539880798,false,Rick Smith,Rick Smith
 1198,2017-04-27,ATL,in,pick,"2017 R1 #26 (Takkarist McKinley)",4.88579805621171,false,Thomas Dimitroff,Thomas Dimitroff
 1198,2017-04-27,ATL,out,pick,"2017 R3 #95 (Lano Hill)",-2.7640787809399305,false,Thomas Dimitroff,Thomas Dimitroff
@@ -5151,8 +5151,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1224,2017-04-29,PHI,out,pick,"2017 R5 #164 (Isaac Asiata)",-1.5773272863809245,false,Howie Roseman,Howie Roseman
 1225,2017-04-29,DEN,in,pick,"2017 R5 #172 (Isaiah McKenzie)",0.9370122961507922,false,John Elway,John Elway
 1225,2017-04-29,DEN,out,pick,"2017 R5 #175 (DeAngelo Yancey)",-0.8780078495459188,false,John Elway,John Elway
-1225,2017-04-29,DEN,out,pick,"2017 R7 #238 (Devante Mays)",-0.5407746844183757,false,John Elway,John Elway
-1225,2017-04-29,GB,in,pick,"2017 R7 #238 (Devante Mays)",0.5407746844183757,false,Ted Thompson,Ted Thompson
+1225,2017-04-29,DEN,out,pick,"2017 R7 #238 (Devante Mays)",-0.5407746844183758,false,John Elway,John Elway
+1225,2017-04-29,GB,in,pick,"2017 R7 #238 (Devante Mays)",0.5407746844183758,false,Ted Thompson,Ted Thompson
 1225,2017-04-29,GB,in,pick,"2017 R5 #175 (DeAngelo Yancey)",0.8780078495459188,false,Ted Thompson,Ted Thompson
 1225,2017-04-29,GB,out,pick,"2017 R5 #172 (Isaiah McKenzie)",-0.9370122961507922,false,Ted Thompson,Ted Thompson
 1226,2017-04-29,DAL,in,pick,"2017 R6 #191 (Xavier Woods)",1.5019733186083244,false,Jerry Jones,Jerry Jones
@@ -5185,17 +5185,17 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1230,2017-04-29,LV,in,pick,"2017 R7 #231 (Jylan Ware)",0.806735719703898,false,Reggie McKenzie,Reggie McKenzie
 1230,2017-04-29,LV,in,pick,"2017 R7 #221 (Shalom Luani)",0.8476967222569448,false,Reggie McKenzie,Reggie McKenzie
 1230,2017-04-29,LV,out,pick,"2017 R6 #208 (Rudy Ford)",-0.4835011342205349,false,Reggie McKenzie,Reggie McKenzie
-1231,2017-04-29,DAL,in,pick,"2017 R7 #239 (Noah Brown)",0.2789246499701402,false,Jerry Jones,Jerry Jones
+1231,2017-04-29,DAL,in,pick,"2017 R7 #239 (Noah Brown)",0.27892464997014016,false,Jerry Jones,Jerry Jones
 1231,2017-04-29,DAL,in,pick,"2017 R6 #216 (Marquez White)",0.4733053877826084,false,Jerry Jones,Jerry Jones
 1231,2017-04-29,DAL,out,pick,"2017 R6 #211 (Conor McDermott)",-0.5368685953600386,false,Jerry Jones,Jerry Jones
 1231,2017-04-29,NE,in,pick,"2017 R6 #211 (Conor McDermott)",0.5368685953600386,false,Bill Belichick,Bill Belichick
-1231,2017-04-29,NE,out,pick,"2017 R7 #239 (Noah Brown)",-0.2789246499701402,false,Bill Belichick,Bill Belichick
+1231,2017-04-29,NE,out,pick,"2017 R7 #239 (Noah Brown)",-0.27892464997014016,false,Bill Belichick,Bill Belichick
 1231,2017-04-29,NE,out,pick,"2017 R6 #216 (Marquez White)",-0.4733053877826084,false,Bill Belichick,Bill Belichick
 1232,2017-04-29,MIA,in,pick,"2018 R7 #223 (Jullian Taylor)",1.0724550259714527,false,Chris Grier,Chris Grier
-1232,2017-04-29,MIA,in,pick,"2017 R7 #237 (Isaiah Ford)",0.4260123827307487,false,Chris Grier,Chris Grier
+1232,2017-04-29,MIA,in,pick,"2017 R7 #237 (Isaiah Ford)",0.42601238273074876,false,Chris Grier,Chris Grier
 1232,2017-04-29,MIA,out,pick,"2017 R7 #223 (Stevie Tu'ikolovatu)",-0.9521371415362138,false,Chris Grier,Chris Grier
 1232,2017-04-29,TB,in,pick,"2017 R7 #223 (Stevie Tu'ikolovatu)",0.9521371415362138,false,Jason Licht,Jason Licht
-1232,2017-04-29,TB,out,pick,"2017 R7 #237 (Isaiah Ford)",-0.4260123827307487,false,Jason Licht,Jason Licht
+1232,2017-04-29,TB,out,pick,"2017 R7 #237 (Isaiah Ford)",-0.42601238273074876,false,Jason Licht,Jason Licht
 1232,2017-04-29,TB,out,pick,"2018 R7 #223 (Jullian Taylor)",-1.0724550259714527,false,Jason Licht,Jason Licht
 1233,2017-06-01,CLE,in,player,Calvin Pryor,0.0,false,Sashi Brown,Sashi Brown
 1233,2017-06-01,CLE,out,player,DeMario Davis,-2.5030743507527933,false,Sashi Brown,Sashi Brown
@@ -5335,17 +5335,17 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1242,2017-10-26,CHI,out,pick,2018 R?,-0.0,false,Ryan Pace,Ryan Pace
 1242,2017-10-26,LAC,in,pick,2018 R?,0.0,false,Tom Telesco,Tom Telesco
 1242,2017-10-26,LAC,out,player,Dontrelle Inman,-0.5268587270805306,false,Tom Telesco,Tom Telesco
-1243,2017-10-28,BUF,in,pick,"2018 R5 #166 (Wyatt Teller)",1.4197721817859659,false,Doug Whaley,Doug Whaley
+1243,2017-10-28,BUF,in,pick,"2018 R5 #166 (Wyatt Teller)",1.4197721817859656,false,Doug Whaley,Doug Whaley
 1243,2017-10-28,BUF,out,player,Marcell Dareus,-1.72457159336801,false,Doug Whaley,Doug Whaley
 1243,2017-10-28,JAX,in,player,Marcell Dareus,1.72457159336801,false,David Caldwell,David Caldwell
-1243,2017-10-28,JAX,out,pick,"2018 R5 #166 (Wyatt Teller)",-1.4197721817859659,false,David Caldwell,David Caldwell
+1243,2017-10-28,JAX,out,pick,"2018 R5 #166 (Wyatt Teller)",-1.4197721817859656,false,David Caldwell,David Caldwell
 1244,2017-10-31,HOU,in,pick,"2018 R3 #80 (Martinas Rankin)",3.805014735439329,false,Rick Smith,Rick Smith
-1244,2017-10-31,HOU,in,pick,"2019 R2 #54 (Lonnie Johnson)",3.453943771665838,false,Rick Smith,Rick Smith
+1244,2017-10-31,HOU,in,pick,"2019 R2 #54 (Lonnie Johnson)",3.4539437716658377,false,Rick Smith,Rick Smith
 1244,2017-10-31,HOU,out,player,Duane Brown,-4.196229210184638,false,Rick Smith,Rick Smith
 1244,2017-10-31,HOU,out,pick,"2018 R5 #141 (Shaquem Griffin)",-2.1634784326168495,false,Rick Smith,Rick Smith
 1244,2017-10-31,SEA,in,player,Duane Brown,4.196229210184638,false,John Schneider,Pete Carroll
 1244,2017-10-31,SEA,in,pick,"2018 R5 #141 (Shaquem Griffin)",2.1634784326168495,false,John Schneider,Pete Carroll
-1244,2017-10-31,SEA,out,pick,"2019 R2 #54 (Lonnie Johnson)",-3.453943771665838,false,John Schneider,Pete Carroll
+1244,2017-10-31,SEA,out,pick,"2019 R2 #54 (Lonnie Johnson)",-3.4539437716658377,false,John Schneider,Pete Carroll
 1244,2017-10-31,SEA,out,pick,"2018 R3 #80 (Martinas Rankin)",-3.805014735439329,false,John Schneider,Pete Carroll
 1245,2017-10-31,NE,in,pick,"2018 R2 #43 (Kerryon Johnson)",4.1201392742975225,false,Bill Belichick,Bill Belichick
 1245,2017-10-31,NE,out,player,Jimmy Garoppolo,-3.934630262416881,false,Bill Belichick,Bill Belichick
@@ -5367,8 +5367,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1249,2017-10-31,SF,out,player,Rashard Robinson,-0.28894239152186163,false,John Lynch,John Lynch
 1247,2018-03-14,KC,in,player,Kendall Fuller,1.8257227433863226,false,Brett Veach,Brett Veach
 1247,2018-03-14,KC,in,pick,"2018 R3 #78 (Malik Jefferson)",4.037002859645927,false,Brett Veach,Brett Veach
-1247,2018-03-14,KC,out,player,Alex Smith,-1.7140624271606966,false,Brett Veach,Brett Veach
-1247,2018-03-14,WAS,in,player,Alex Smith,1.7140624271606966,false,Bruce Allen,Bruce Allen
+1247,2018-03-14,KC,out,player,Alex Smith,-1.7140624271606963,false,Brett Veach,Brett Veach
+1247,2018-03-14,WAS,in,player,Alex Smith,1.7140624271606963,false,Bruce Allen,Bruce Allen
 1247,2018-03-14,WAS,out,player,Kendall Fuller,-1.8257227433863226,false,Bruce Allen,Bruce Allen
 1247,2018-03-14,WAS,out,pick,"2018 R3 #78 (Malik Jefferson)",-4.037002859645927,false,Bruce Allen,Bruce Allen
 1271,2018-03-14,KC,in,pick,"2019 R2 #63 (Juan Thornhill)",2.6705761114524744,false,Brett Veach,Brett Veach
@@ -5439,15 +5439,15 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1280,2018-03-14,NE,in,player,Danny Shelton,1.4395713202714333,false,Bill Belichick,Bill Belichick
 1280,2018-03-14,NE,in,pick,"2018 R5 #159 (Daurice Fountain)",1.5138292420644328,false,Bill Belichick,Bill Belichick
 1280,2018-03-14,NE,out,pick,"2019 R3 #95 (Oshane Ximines)",-2.8346892093617897,false,Bill Belichick,Bill Belichick
-1281,2018-03-14,BUF,in,pick,"2018 R1 #12 (Vita Vea)",6.690230841353626,false,Brandon Beane,Brandon Beane
+1281,2018-03-14,BUF,in,pick,"2018 R1 #12 (Vita Vea)",6.690230841353625,false,Brandon Beane,Brandon Beane
 1281,2018-03-14,BUF,in,pick,"2018 R6 #187 (Ray-Ray McCloud)",0.8206755352954649,false,Brandon Beane,Brandon Beane
-1281,2018-03-14,BUF,out,pick,"2018 R5 #158 (Andrew Brown)",-1.506012947508027,false,Brandon Beane,Brandon Beane
+1281,2018-03-14,BUF,out,pick,"2018 R5 #158 (Andrew Brown)",-1.5060129475080268,false,Brandon Beane,Brandon Beane
 1281,2018-03-14,BUF,out,pick,"2018 R1 #21 (Billy Price)",-5.1453138648555194,false,Brandon Beane,Brandon Beane
 1281,2018-03-14,BUF,out,player,Cordy Glenn,-1.2485000283005774,false,Brandon Beane,Brandon Beane
-1281,2018-03-14,CIN,in,pick,"2018 R5 #158 (Andrew Brown)",1.506012947508027,false,Duke Tobin,Mike Brown
+1281,2018-03-14,CIN,in,pick,"2018 R5 #158 (Andrew Brown)",1.5060129475080268,false,Duke Tobin,Mike Brown
 1281,2018-03-14,CIN,in,player,Cordy Glenn,1.2485000283005774,false,Duke Tobin,Mike Brown
 1281,2018-03-14,CIN,in,pick,"2018 R1 #21 (Billy Price)",5.1453138648555194,false,Duke Tobin,Mike Brown
-1281,2018-03-14,CIN,out,pick,"2018 R1 #12 (Vita Vea)",-6.690230841353626,false,Duke Tobin,Mike Brown
+1281,2018-03-14,CIN,out,pick,"2018 R1 #12 (Vita Vea)",-6.690230841353625,false,Duke Tobin,Mike Brown
 1281,2018-03-14,CIN,out,pick,"2018 R6 #187 (Ray-Ray McCloud)",-0.8206755352954649,false,Duke Tobin,Mike Brown
 1282,2018-03-14,DEN,in,pick,"2019 R5 #156 (Justin Hollins)",1.4829106795214682,false,John Elway,John Elway
 1282,2018-03-14,DEN,out,player,Trevor Siemian,-0.34112867337861924,false,John Elway,John Elway
@@ -5507,10 +5507,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1287,2018-03-29,WAS,out,pick,"2018 R5 #149 (Michael Dickson)",-2.0979515821551344,false,Bruce Allen,Bruce Allen
 1350,2018-04-04,LA,in,pick,"2018 R4 #136 (Marquis Haynes)",1.5803539253381051,false,Les Snead,Les Snead
 1350,2018-04-04,LA,in,player,Brandin Cooks,2.0745691501196024,false,Les Snead,Les Snead
-1350,2018-04-04,LA,out,pick,"2018 R1 #23 (Isaiah Wynn)",-4.57366034990892,false,Les Snead,Les Snead
+1350,2018-04-04,LA,out,pick,"2018 R1 #23 (Isaiah Wynn)",-4.573660349908919,false,Les Snead,Les Snead
 1350,2018-04-04,LA,out,pick,"2018 R6 #198 (Kahlil McKenzie)",-1.153600676424692,false,Les Snead,Les Snead
 1350,2018-04-04,NE,in,pick,"2018 R6 #198 (Kahlil McKenzie)",1.153600676424692,false,Bill Belichick,Bill Belichick
-1350,2018-04-04,NE,in,pick,"2018 R1 #23 (Isaiah Wynn)",4.57366034990892,false,Bill Belichick,Bill Belichick
+1350,2018-04-04,NE,in,pick,"2018 R1 #23 (Isaiah Wynn)",4.573660349908919,false,Bill Belichick,Bill Belichick
 1350,2018-04-04,NE,out,pick,"2018 R4 #136 (Marquis Haynes)",-1.5803539253381051,false,Bill Belichick,Bill Belichick
 1350,2018-04-04,NE,out,player,Brandin Cooks,-2.0745691501196024,false,Bill Belichick,Bill Belichick
 1327,2018-04-23,DEN,in,pick,"2019 R7 #220 (Cullen Gillaspia)",0.6347860964695201,false,John Elway,John Elway
@@ -5520,17 +5520,17 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1288,2018-04-26,BUF,in,pick,"2018 R1 #7 (Josh Allen)",6.44898913390147,false,Brandon Beane,Brandon Beane
 1288,2018-04-26,BUF,out,pick,"2018 R2 #56 (Duke Dawson)",-3.325052445487169,false,Brandon Beane,Brandon Beane
 1288,2018-04-26,BUF,out,pick,"2018 R2 #53 (M.J. Stewart)",-3.3582278981750417,false,Brandon Beane,Brandon Beane
-1288,2018-04-26,BUF,out,pick,"2018 R1 #12 (Vita Vea)",-6.690230841353626,false,Brandon Beane,Brandon Beane
+1288,2018-04-26,BUF,out,pick,"2018 R1 #12 (Vita Vea)",-6.690230841353625,false,Brandon Beane,Brandon Beane
 1288,2018-04-26,TB,in,pick,"2018 R2 #53 (M.J. Stewart)",3.3582278981750417,false,Jason Licht,Jason Licht
-1288,2018-04-26,TB,in,pick,"2018 R1 #12 (Vita Vea)",6.690230841353626,false,Jason Licht,Jason Licht
+1288,2018-04-26,TB,in,pick,"2018 R1 #12 (Vita Vea)",6.690230841353625,false,Jason Licht,Jason Licht
 1288,2018-04-26,TB,in,pick,"2018 R2 #56 (Duke Dawson)",3.325052445487169,false,Jason Licht,Jason Licht
 1288,2018-04-26,TB,out,pick,"2018 R1 #7 (Josh Allen)",-6.44898913390147,false,Jason Licht,Jason Licht
 1289,2018-04-26,ARI,in,pick,"2018 R1 #10 (Josh Rosen)",7.4024625444120025,false,Steve Keim,Steve Keim
-1289,2018-04-26,ARI,out,pick,"2018 R3 #79 (Rasheem Green)",-3.588828069485706,false,Steve Keim,Steve Keim
+1289,2018-04-26,ARI,out,pick,"2018 R3 #79 (Rasheem Green)",-3.5888280694857055,false,Steve Keim,Steve Keim
 1289,2018-04-26,ARI,out,pick,"2018 R5 #152 (Dane Cruikshank)",-2.2310334122023066,false,Steve Keim,Steve Keim
 1289,2018-04-26,ARI,out,pick,"2018 R1 #15 (Kolton Miller)",-5.589191290625191,false,Steve Keim,Steve Keim
 1289,2018-04-26,LV,in,pick,"2018 R1 #15 (Kolton Miller)",5.589191290625191,false,Reggie McKenzie,Jon Gruden
-1289,2018-04-26,LV,in,pick,"2018 R3 #79 (Rasheem Green)",3.588828069485706,false,Reggie McKenzie,Jon Gruden
+1289,2018-04-26,LV,in,pick,"2018 R3 #79 (Rasheem Green)",3.5888280694857055,false,Reggie McKenzie,Jon Gruden
 1289,2018-04-26,LV,in,pick,"2018 R5 #152 (Dane Cruikshank)",2.2310334122023066,false,Reggie McKenzie,Jon Gruden
 1289,2018-04-26,LV,out,pick,"2018 R1 #10 (Josh Rosen)",-7.4024625444120025,false,Reggie McKenzie,Jon Gruden
 1290,2018-04-26,GB,in,pick,"2018 R1 #27 (Rashaad Penny)",3.919200941556522,false,Brian Gutekunst,Brian Gutekunst
@@ -5560,8 +5560,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1292,2018-04-26,SEA,out,pick,"2018 R7 #248 (Kendall Donnerson)",-1.6053782489272874,false,John Schneider,Pete Carroll
 1292,2018-04-26,SEA,out,pick,"2018 R1 #18 (Jaire Alexander)",-6.056643676819835,false,John Schneider,Pete Carroll
 1293,2018-04-26,LV,in,player,Martavis Bryant,0.34969531388456093,false,Reggie McKenzie,Jon Gruden
-1293,2018-04-26,LV,out,pick,"2018 R3 #79 (Rasheem Green)",-3.588828069485706,false,Reggie McKenzie,Jon Gruden
-1293,2018-04-26,PIT,in,pick,"2018 R3 #79 (Rasheem Green)",3.588828069485706,false,Kevin Colbert,Kevin Colbert
+1293,2018-04-26,LV,out,pick,"2018 R3 #79 (Rasheem Green)",-3.5888280694857055,false,Reggie McKenzie,Jon Gruden
+1293,2018-04-26,PIT,in,pick,"2018 R3 #79 (Rasheem Green)",3.5888280694857055,false,Kevin Colbert,Kevin Colbert
 1293,2018-04-26,PIT,out,player,Martavis Bryant,-0.34969531388456093,false,Kevin Colbert,Kevin Colbert
 1294,2018-04-26,BAL,in,pick,"2018 R4 #125 (Avonte Maddox)",2.7838285729619003,false,Ozzie Newsome,Ozzie Newsome
 1294,2018-04-26,BAL,in,pick,"2018 R1 #25 (Hayden Hurst)",3.9639034008591065,false,Ozzie Newsome,Ozzie Newsome
@@ -5575,8 +5575,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1295,2018-04-26,BAL,in,pick,"2018 R1 #32 (Lamar Jackson)",3.6060973888343937,false,Ozzie Newsome,Ozzie Newsome
 1295,2018-04-26,BAL,out,pick,"2018 R2 #52 (Kemoko Turay)",-3.318036069087228,false,Ozzie Newsome,Ozzie Newsome
 1295,2018-04-26,BAL,out,pick,"2018 R4 #125 (Avonte Maddox)",-2.7838285729619003,false,Ozzie Newsome,Ozzie Newsome
-1295,2018-04-26,BAL,out,pick,"2019 R2 #53 (Miles Sanders)",-3.1995034301967666,false,Ozzie Newsome,Ozzie Newsome
-1295,2018-04-26,PHI,in,pick,"2019 R2 #53 (Miles Sanders)",3.1995034301967666,false,Howie Roseman,Howie Roseman
+1295,2018-04-26,BAL,out,pick,"2019 R2 #53 (Miles Sanders)",-3.1995034301967658,false,Ozzie Newsome,Ozzie Newsome
+1295,2018-04-26,PHI,in,pick,"2019 R2 #53 (Miles Sanders)",3.1995034301967658,false,Howie Roseman,Howie Roseman
 1295,2018-04-26,PHI,in,pick,"2018 R4 #125 (Avonte Maddox)",2.7838285729619003,false,Howie Roseman,Howie Roseman
 1295,2018-04-26,PHI,in,pick,"2018 R2 #52 (Kemoko Turay)",3.318036069087228,false,Howie Roseman,Howie Roseman
 1295,2018-04-26,PHI,out,pick,"2018 R1 #32 (Lamar Jackson)",-3.6060973888343937,false,Howie Roseman,Howie Roseman
@@ -5655,9 +5655,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1306,2018-04-27,KC,out,pick,"2018 R3 #86 (Mark Andrews)",-3.0017542976791685,false,Brett Veach,Brett Veach
 1307,2018-04-27,PIT,in,pick,"2018 R3 #76 (Mason Rudolph)",4.0801218654573255,false,Kevin Colbert,Kevin Colbert
 1307,2018-04-27,PIT,out,pick,"2018 R7 #220 (Alex McGough)",-0.8255836774427378,false,Kevin Colbert,Kevin Colbert
-1307,2018-04-27,PIT,out,pick,"2018 R3 #79 (Rasheem Green)",-3.588828069485706,false,Kevin Colbert,Kevin Colbert
+1307,2018-04-27,PIT,out,pick,"2018 R3 #79 (Rasheem Green)",-3.5888280694857055,false,Kevin Colbert,Kevin Colbert
 1307,2018-04-27,SEA,in,pick,"2018 R7 #220 (Alex McGough)",0.8255836774427378,false,John Schneider,Pete Carroll
-1307,2018-04-27,SEA,in,pick,"2018 R3 #79 (Rasheem Green)",3.588828069485706,false,John Schneider,Pete Carroll
+1307,2018-04-27,SEA,in,pick,"2018 R3 #79 (Rasheem Green)",3.5888280694857055,false,John Schneider,Pete Carroll
 1307,2018-04-27,SEA,out,pick,"2018 R3 #76 (Mason Rudolph)",-4.0801218654573255,false,John Schneider,Pete Carroll
 1308,2018-04-27,LA,in,pick,"2018 R6 #217 (Keishawn Bierria)",0.7573449889307308,false,Les Snead,Les Snead
 1308,2018-04-27,LA,in,pick,"2018 R3 #89 (Joseph Noteboom)",3.114954525087086,false,Les Snead,Les Snead
@@ -5706,11 +5706,11 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1315,2018-04-28,SEA,out,pick,"2018 R5 #156 (Troy Fumagalli)",-1.4317991599370252,false,John Schneider,Pete Carroll
 1315,2018-04-28,SEA,out,pick,"2018 R7 #226 (David Williams)",-1.3390427755577274,false,John Schneider,Pete Carroll
 1316,2018-04-28,BAL,in,pick,"2018 R6 #215 (Bradley Bozeman)",0.47407739281505773,false,Ozzie Newsome,Ozzie Newsome
-1316,2018-04-28,BAL,in,pick,"2018 R5 #162 (Jordan Lasley)",1.7865633447520983,false,Ozzie Newsome,Ozzie Newsome
+1316,2018-04-28,BAL,in,pick,"2018 R5 #162 (Jordan Lasley)",1.786563344752098,false,Ozzie Newsome,Ozzie Newsome
 1316,2018-04-28,BAL,out,pick,"2018 R5 #152 (Dane Cruikshank)",-2.2310334122023066,false,Ozzie Newsome,Ozzie Newsome
 1316,2018-04-28,TEN,in,pick,"2018 R5 #152 (Dane Cruikshank)",2.2310334122023066,false,Jon Robinson,Jon Robinson
 1316,2018-04-28,TEN,out,pick,"2018 R6 #215 (Bradley Bozeman)",-0.47407739281505773,false,Jon Robinson,Jon Robinson
-1316,2018-04-28,TEN,out,pick,"2018 R5 #162 (Jordan Lasley)",-1.7865633447520983,false,Jon Robinson,Jon Robinson
+1316,2018-04-28,TEN,out,pick,"2018 R5 #162 (Jordan Lasley)",-1.786563344752098,false,Jon Robinson,Jon Robinson
 1317,2018-04-28,DAL,in,player,Tavon Austin,0.8111208684321929,false,Jerry Jones,Jerry Jones
 1317,2018-04-28,DAL,out,pick,"2018 R6 #192 (Jamil Demby)",-1.11649331268101,false,Jerry Jones,Jerry Jones
 1317,2018-04-28,LA,in,pick,"2018 R6 #192 (Jamil Demby)",1.11649331268101,false,Les Snead,Les Snead
@@ -5981,10 +5981,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1360,2019-03-13,DEN,out,pick,"2019 R4 #113 (Justice Hill)",-2.6011241649004364,false,John Elway,John Elway
 1362,2019-03-18,MIA,in,pick,"2020 R4 #135 (Kevin Dotson)",1.780405202341064,false,Chris Grier,Chris Grier
 1362,2019-03-18,MIA,in,pick,"2019 R7 #233 (Chler Cox)",0.5690475293879239,false,Chris Grier,Chris Grier
-1362,2019-03-18,MIA,out,pick,"2019 R6 #188 (David Long)",-1.0550754562091682,false,Chris Grier,Chris Grier
+1362,2019-03-18,MIA,out,pick,"2019 R6 #188 (David Long)",-1.0550754562091684,false,Chris Grier,Chris Grier
 1362,2019-03-18,MIA,out,player,Ryan Tannehill,-4.141898737141391,false,Chris Grier,Chris Grier
 1362,2019-03-18,TEN,in,player,Ryan Tannehill,4.141898737141391,false,Jon Robinson,Jon Robinson
-1362,2019-03-18,TEN,in,pick,"2019 R6 #188 (David Long)",1.0550754562091682,false,Jon Robinson,Jon Robinson
+1362,2019-03-18,TEN,in,pick,"2019 R6 #188 (David Long)",1.0550754562091684,false,Jon Robinson,Jon Robinson
 1362,2019-03-18,TEN,out,pick,"2020 R4 #135 (Kevin Dotson)",-1.780405202341064,false,Jon Robinson,Jon Robinson
 1362,2019-03-18,TEN,out,pick,"2019 R7 #233 (Chler Cox)",-0.5690475293879239,false,Jon Robinson,Jon Robinson
 1363,2019-03-29,DAL,in,player,Robert Quinn,0.9531773632627253,false,Jerry Jones,Jerry Jones
@@ -6001,27 +6001,27 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1365,2019-04-02,KC,out,player,Eric Murray,-0.56266248263752,false,Brett Veach,Brett Veach
 1366,2019-04-23,KC,in,player,Frank Clark,3.970757645612748,false,Brett Veach,Brett Veach
 1366,2019-04-23,KC,in,pick,"2019 R3 #84 (Khalen Saunders)",2.330615381046792,false,Brett Veach,Brett Veach
-1366,2019-04-23,KC,out,pick,"2019 R3 #92 (Chuma Edoga)",-3.001919455769926,false,Brett Veach,Brett Veach
+1366,2019-04-23,KC,out,pick,"2019 R3 #92 (Chuma Edoga)",-3.0019194557699262,false,Brett Veach,Brett Veach
 1366,2019-04-23,KC,out,pick,"2020 R2 #64 (Jeremy Chinn)",-3.059802811661919,false,Brett Veach,Brett Veach
 1366,2019-04-23,KC,out,pick,"2019 R1 #29 (L.J. Collier)",-4.108786464049427,false,Brett Veach,Brett Veach
-1366,2019-04-23,SEA,in,pick,"2019 R3 #92 (Chuma Edoga)",3.001919455769926,false,John Schneider,Pete Carroll
+1366,2019-04-23,SEA,in,pick,"2019 R3 #92 (Chuma Edoga)",3.0019194557699262,false,John Schneider,Pete Carroll
 1366,2019-04-23,SEA,in,pick,"2020 R2 #64 (Jeremy Chinn)",3.059802811661919,false,John Schneider,Pete Carroll
 1366,2019-04-23,SEA,in,pick,"2019 R1 #29 (L.J. Collier)",4.108786464049427,false,John Schneider,Pete Carroll
 1366,2019-04-23,SEA,out,pick,"2019 R3 #84 (Khalen Saunders)",-2.330615381046792,false,John Schneider,Pete Carroll
 1366,2019-04-23,SEA,out,player,Frank Clark,-3.970757645612748,false,John Schneider,Pete Carroll
-1367,2019-04-25,DEN,in,pick,"2019 R2 #52 (Drew Sample)",2.948838026430576,false,John Elway,John Elway
+1367,2019-04-25,DEN,in,pick,"2019 R2 #52 (Drew Sample)",2.9488380264305754,false,John Elway,John Elway
 1367,2019-04-25,DEN,in,pick,"2019 R1 #20 (Noah Fant)",5.578441369742538,false,John Elway,John Elway
 1367,2019-04-25,DEN,in,pick,"2020 R3 #83 (Lloyd Cushenberry)",2.0738675724285076,false,John Elway,John Elway
 1367,2019-04-25,DEN,out,pick,"2019 R1 #10 (Devin Bush)",-5.513128394045393,false,John Elway,John Elway
 1367,2019-04-25,PIT,in,pick,"2019 R1 #10 (Devin Bush)",5.513128394045393,false,Kevin Colbert,Kevin Colbert
 1367,2019-04-25,PIT,out,pick,"2019 R1 #20 (Noah Fant)",-5.578441369742538,false,Kevin Colbert,Kevin Colbert
 1367,2019-04-25,PIT,out,pick,"2020 R3 #83 (Lloyd Cushenberry)",-2.0738675724285076,false,Kevin Colbert,Kevin Colbert
-1367,2019-04-25,PIT,out,pick,"2019 R2 #52 (Drew Sample)",-2.948838026430576,false,Kevin Colbert,Kevin Colbert
+1367,2019-04-25,PIT,out,pick,"2019 R2 #52 (Drew Sample)",-2.9488380264305754,false,Kevin Colbert,Kevin Colbert
 1368,2019-04-25,GB,in,pick,"2019 R1 #21 (Darnell Savage)",5.211251404693604,false,Brian Gutekunst,Brian Gutekunst
 1368,2019-04-25,GB,out,pick,"2019 R4 #118 (Hjalte Froholdt)",-2.008004924350963,false,Brian Gutekunst,Brian Gutekunst
-1368,2019-04-25,GB,out,pick,"2019 R4 #114 (Dru Samia)",-2.4663632163416045,false,Brian Gutekunst,Brian Gutekunst
+1368,2019-04-25,GB,out,pick,"2019 R4 #114 (Dru Samia)",-2.466363216341605,false,Brian Gutekunst,Brian Gutekunst
 1368,2019-04-25,GB,out,pick,"2019 R1 #30 (Deandre Baker)",-4.181791539941284,false,Brian Gutekunst,Brian Gutekunst
-1368,2019-04-25,SEA,in,pick,"2019 R4 #114 (Dru Samia)",2.4663632163416045,false,John Schneider,Pete Carroll
+1368,2019-04-25,SEA,in,pick,"2019 R4 #114 (Dru Samia)",2.466363216341605,false,John Schneider,Pete Carroll
 1368,2019-04-25,SEA,in,pick,"2019 R4 #118 (Hjalte Froholdt)",2.008004924350963,false,John Schneider,Pete Carroll
 1368,2019-04-25,SEA,in,pick,"2019 R1 #30 (Deandre Baker)",4.181791539941284,false,John Schneider,Pete Carroll
 1368,2019-04-25,SEA,out,pick,"2019 R1 #21 (Darnell Savage)",-5.211251404693604,false,John Schneider,Pete Carroll
@@ -6077,13 +6077,13 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1375,2019-04-26,LV,in,pick,"2019 R2 #40 (Trayvon Mullen)",3.280447617895206,false,Mike Mayock,Jon Gruden
 1375,2019-04-26,LV,in,pick,"2019 R5 #158 (Michael Jackson)",1.7696767456434463,false,Mike Mayock,Jon Gruden
 1375,2019-04-26,LV,out,pick,"2019 R2 #38 (Cody Ford)",-3.5052804774933723,false,Mike Mayock,Jon Gruden
-1376,2019-04-26,CIN,in,pick,"2019 R2 #52 (Drew Sample)",2.948838026430576,false,Duke Tobin,Mike Brown
+1376,2019-04-26,CIN,in,pick,"2019 R2 #52 (Drew Sample)",2.9488380264305754,false,Duke Tobin,Mike Brown
 1376,2019-04-26,CIN,in,pick,"2019 R4 #125 (Renell Wren)",1.5938324865304654,false,Duke Tobin,Mike Brown
 1376,2019-04-26,CIN,in,pick,"2019 R6 #182 (Trayveon Williams)",0.989255485808337,false,Duke Tobin,Mike Brown
 1376,2019-04-26,CIN,out,pick,"2019 R2 #42 (Drew Lock)",-3.2697963562299157,false,Duke Tobin,Mike Brown
 1376,2019-04-26,DEN,in,pick,"2019 R2 #42 (Drew Lock)",3.2697963562299157,false,John Elway,John Elway
 1376,2019-04-26,DEN,out,pick,"2019 R6 #182 (Trayveon Williams)",-0.989255485808337,false,John Elway,John Elway
-1376,2019-04-26,DEN,out,pick,"2019 R2 #52 (Drew Sample)",-2.948838026430576,false,John Elway,John Elway
+1376,2019-04-26,DEN,out,pick,"2019 R2 #52 (Drew Sample)",-2.9488380264305754,false,John Elway,John Elway
 1376,2019-04-26,DEN,out,pick,"2019 R4 #125 (Renell Wren)",-1.5938324865304654,false,John Elway,John Elway
 1377,2019-04-26,LA,in,pick,"2019 R2 #56 (Mecole Hardman)",3.0369730409596465,false,Les Snead,Les Snead
 1377,2019-04-26,LA,in,pick,"2019 R3 #101 (Yodny Cajuste)",3.2503218851025433,false,Les Snead,Les Snead
@@ -6141,18 +6141,18 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1384,2019-04-26,MIN,in,pick,"2019 R3 #88 (Cody Barton)",2.5610608613323422,false,Rick Spielman,Rick Spielman
 1384,2019-04-26,MIN,in,pick,"2019 R6 #204 (Travis Homer)",0.7202272513475664,false,Rick Spielman,Rick Spielman
 1384,2019-04-26,MIN,out,pick,"2019 R3 #81 (Will Harris)",-2.417961635685589,false,Rick Spielman,Rick Spielman
-1385,2019-04-26,MIN,in,pick,"2019 R3 #92 (Chuma Edoga)",3.001919455769926,false,Rick Spielman,Rick Spielman
+1385,2019-04-26,MIN,in,pick,"2019 R3 #92 (Chuma Edoga)",3.0019194557699262,false,Rick Spielman,Rick Spielman
 1385,2019-04-26,MIN,in,pick,"2019 R5 #159 (Byron Cowart)",1.6157186095247267,false,Rick Spielman,Rick Spielman
 1385,2019-04-26,MIN,out,pick,"2019 R6 #209 (Demarcus Christmas)",-1.313615987271674,false,Rick Spielman,Rick Spielman
 1385,2019-04-26,MIN,out,pick,"2019 R3 #88 (Cody Barton)",-2.5610608613323422,false,Rick Spielman,Rick Spielman
 1385,2019-04-26,SEA,in,pick,"2019 R3 #88 (Cody Barton)",2.5610608613323422,false,John Schneider,Pete Carroll
 1385,2019-04-26,SEA,in,pick,"2019 R6 #209 (Demarcus Christmas)",1.313615987271674,false,John Schneider,Pete Carroll
 1385,2019-04-26,SEA,out,pick,"2019 R5 #159 (Byron Cowart)",-1.6157186095247267,false,John Schneider,Pete Carroll
-1385,2019-04-26,SEA,out,pick,"2019 R3 #92 (Chuma Edoga)",-3.001919455769926,false,John Schneider,Pete Carroll
+1385,2019-04-26,SEA,out,pick,"2019 R3 #92 (Chuma Edoga)",-3.0019194557699262,false,John Schneider,Pete Carroll
 1386,2019-04-26,MIN,in,pick,"2019 R3 #93 (Miles Boykin)",3.1151934213641845,false,Rick Spielman,Rick Spielman
 1386,2019-04-26,MIN,in,pick,"2019 R7 #217 (Kris Boyd)",0.932333474224532,false,Rick Spielman,Rick Spielman
-1386,2019-04-26,MIN,out,pick,"2019 R3 #92 (Chuma Edoga)",-3.001919455769926,false,Rick Spielman,Rick Spielman
-1386,2019-04-26,NYJ,in,pick,"2019 R3 #92 (Chuma Edoga)",3.001919455769926,false,Mike Maccagnan,Mike Maccagnan
+1386,2019-04-26,MIN,out,pick,"2019 R3 #92 (Chuma Edoga)",-3.0019194557699262,false,Rick Spielman,Rick Spielman
+1386,2019-04-26,NYJ,in,pick,"2019 R3 #92 (Chuma Edoga)",3.0019194557699262,false,Mike Maccagnan,Mike Maccagnan
 1386,2019-04-26,NYJ,out,pick,"2019 R3 #93 (Miles Boykin)",-3.1151934213641845,false,Mike Maccagnan,Mike Maccagnan
 1386,2019-04-26,NYJ,out,pick,"2019 R7 #217 (Kris Boyd)",-0.932333474224532,false,Mike Maccagnan,Mike Maccagnan
 1387,2019-04-26,BAL,in,pick,"2019 R3 #93 (Miles Boykin)",3.1151934213641845,false,Eric DeCosta,Eric DeCosta
@@ -6207,12 +6207,12 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1392,2019-04-27,DET,in,pick,"2019 R6 #186 (Ty Johnson)",1.192464784792351,false,Bob Quinn,Bob Quinn
 1392,2019-04-27,DET,in,pick,"2019 R4 #117 (Austin Bryant)",1.8728762635684297,false,Bob Quinn,Bob Quinn
 1392,2019-04-27,DET,out,pick,"2019 R4 #111 (Kendall Sheffield)",-3.91926721920904,false,Bob Quinn,Bob Quinn
-1393,2019-04-27,MIN,in,pick,"2019 R4 #114 (Dru Samia)",2.4663632163416045,false,Rick Spielman,Rick Spielman
+1393,2019-04-27,MIN,in,pick,"2019 R4 #114 (Dru Samia)",2.466363216341605,false,Rick Spielman,Rick Spielman
 1393,2019-04-27,MIN,out,pick,"2019 R4 #120 (Gary Jennings)",-1.7463663878524958,false,Rick Spielman,Rick Spielman
 1393,2019-04-27,MIN,out,pick,"2019 R6 #204 (Travis Homer)",-0.7202272513475664,false,Rick Spielman,Rick Spielman
 1393,2019-04-27,SEA,in,pick,"2019 R6 #204 (Travis Homer)",0.7202272513475664,false,John Schneider,Pete Carroll
 1393,2019-04-27,SEA,in,pick,"2019 R4 #120 (Gary Jennings)",1.7463663878524958,false,John Schneider,Pete Carroll
-1393,2019-04-27,SEA,out,pick,"2019 R4 #114 (Dru Samia)",-2.4663632163416045,false,John Schneider,Pete Carroll
+1393,2019-04-27,SEA,out,pick,"2019 R4 #114 (Dru Samia)",-2.466363216341605,false,John Schneider,Pete Carroll
 1394,2019-04-27,NYJ,in,pick,"2019 R5 #157 (Blake Cashman)",1.5641449418685687,false,Mike Maccagnan,Mike Maccagnan
 1394,2019-04-27,NYJ,in,pick,"2019 R4 #121 (Trevon Wesco)",1.696056676882937,false,Mike Maccagnan,Mike Maccagnan
 1394,2019-04-27,NYJ,out,pick,"2019 R5 #168 (D'Andre Walker)",-2.2823262651689933,false,Mike Maccagnan,Mike Maccagnan
@@ -6267,8 +6267,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1401,2019-04-27,PHI,out,pick,"2019 R5 #163 (Jake Bailey)",-1.4521038364231451,false,Howie Roseman,Howie Roseman
 1402,2019-04-27,CAR,in,pick,"2019 R7 #237 (Terry Godwin)",0.6575236896382964,false,Marty Hurney,Marty Hurney
 1402,2019-04-27,CAR,in,pick,"2019 R6 #212 (Dennis Daley)",1.1402187927358567,false,Marty Hurney,Marty Hurney
-1402,2019-04-27,CAR,out,pick,"2019 R6 #187 (Juwann Winfree)",-1.3305921930712403,false,Marty Hurney,Marty Hurney
-1402,2019-04-27,DEN,in,pick,"2019 R6 #187 (Juwann Winfree)",1.3305921930712403,false,John Elway,John Elway
+1402,2019-04-27,CAR,out,pick,"2019 R6 #187 (Juwann Winfree)",-1.3305921930712405,false,Marty Hurney,Marty Hurney
+1402,2019-04-27,DEN,in,pick,"2019 R6 #187 (Juwann Winfree)",1.3305921930712405,false,John Elway,John Elway
 1402,2019-04-27,DEN,out,pick,"2019 R7 #237 (Terry Godwin)",-0.6575236896382964,false,John Elway,John Elway
 1402,2019-04-27,DEN,out,pick,"2019 R6 #212 (Dennis Daley)",-1.1402187927358567,false,John Elway,John Elway
 1403,2019-04-27,IND,in,pick,"2019 R7 #246 (Javon Patterson)",1.0066228306716805,false,Chris Ballard,Chris Ballard
@@ -6655,8 +6655,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1485,2020-04-23,TB,out,pick,"2020 R4 #117 (D.J. Wonnum)",-1.5044627436194444,false,Jason Licht,Jason Licht
 1486,2020-04-24,CLE,in,pick,"2020 R2 #44 (Grant Delpit)",3.7550414875677753,false,Andrew Berry,Andrew Berry
 1486,2020-04-24,CLE,in,pick,"2020 R5 #160 (Nick Harris)",1.1597436331298905,false,Andrew Berry,Andrew Berry
-1486,2020-04-24,CLE,out,pick,"2020 R2 #41 (Jonathan Taylor)",-3.5991024644695764,false,Andrew Berry,Andrew Berry
-1486,2020-04-24,IND,in,pick,"2020 R2 #41 (Jonathan Taylor)",3.5991024644695764,false,Chris Ballard,Chris Ballard
+1486,2020-04-24,CLE,out,pick,"2020 R2 #41 (Jonathan Taylor)",-3.599102464469576,false,Andrew Berry,Andrew Berry
+1486,2020-04-24,IND,in,pick,"2020 R2 #41 (Jonathan Taylor)",3.599102464469576,false,Chris Ballard,Chris Ballard
 1486,2020-04-24,IND,out,pick,"2020 R2 #44 (Grant Delpit)",-3.7550414875677753,false,Chris Ballard,Chris Ballard
 1486,2020-04-24,IND,out,pick,"2020 R5 #160 (Nick Harris)",-1.1597436331298905,false,Chris Ballard,Chris Ballard
 1487,2020-04-24,NYJ,in,pick,"2020 R3 #101 (Dalton Keene)",2.139437364690486,false,Joe Douglas,Joe Douglas
@@ -6698,14 +6698,14 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1491,2020-04-24,IND,out,pick,"2020 R3 #75 (Jonah Jackson)",-2.404461967032831,false,Chris Ballard,Chris Ballard
 1491,2020-04-24,IND,out,pick,"2020 R6 #197 (John Penisini)",-1.6366251665924294,false,Chris Ballard,Chris Ballard
 1492,2020-04-24,LV,in,pick,"2020 R3 #100 (Tanner Muse)",2.0708075115558127,false,Mike Mayock,Jon Gruden
-1492,2020-04-24,LV,in,pick,"2020 R4 #139 (Amik Robertson)",2.263407384426291,false,Mike Mayock,Jon Gruden
+1492,2020-04-24,LV,in,pick,"2020 R4 #139 (Amik Robertson)",2.2634073844262907,false,Mike Mayock,Jon Gruden
 1492,2020-04-24,LV,in,pick,"2020 R5 #172 (Jason Huntley)",2.097334515965245,false,Mike Mayock,Jon Gruden
 1492,2020-04-24,LV,out,pick,"2020 R3 #91 (Devin Asiasi)",-2.2634186310615108,false,Mike Mayock,Jon Gruden
 1492,2020-04-24,LV,out,pick,"2020 R5 #159 (Justin Rohrwasser)",-1.5604505576102847,false,Mike Mayock,Jon Gruden
 1492,2020-04-24,NE,in,pick,"2020 R5 #159 (Justin Rohrwasser)",1.5604505576102847,false,Bill Belichick,Bill Belichick
 1492,2020-04-24,NE,in,pick,"2020 R3 #91 (Devin Asiasi)",2.2634186310615108,false,Bill Belichick,Bill Belichick
 1492,2020-04-24,NE,out,pick,"2020 R3 #100 (Tanner Muse)",-2.0708075115558127,false,Bill Belichick,Bill Belichick
-1492,2020-04-24,NE,out,pick,"2020 R4 #139 (Amik Robertson)",-2.263407384426291,false,Bill Belichick,Bill Belichick
+1492,2020-04-24,NE,out,pick,"2020 R4 #139 (Amik Robertson)",-2.2634073844262907,false,Bill Belichick,Bill Belichick
 1492,2020-04-24,NE,out,pick,"2020 R5 #172 (Jason Huntley)",-2.097334515965245,false,Bill Belichick,Bill Belichick
 1493,2020-04-24,NE,in,pick,"2020 R3 #101 (Dalton Keene)",2.139437364690486,false,Bill Belichick,Bill Belichick
 1493,2020-04-24,NE,out,pick,"2020 R4 #129 (Cameron Clark)",-2.0006227172889006,false,Bill Belichick,Bill Belichick
@@ -7115,9 +7115,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1560,2021-04-29,NYJ,out,pick,"2021 R1 #23 (Christian Darrisaw)",-2.8712388149811403,false,Joe Douglas,Joe Douglas
 1562,2021-04-30,ATL,in,pick,"2021 R4 #114 (Drew Dalman)",2.3836777109820813,false,Terry Fontenot,Terry Fontenot
 1562,2021-04-30,ATL,in,pick,"2021 R2 #40 (Richie Grant)",3.221496299503576,false,Terry Fontenot,Terry Fontenot
-1562,2021-04-30,ATL,out,pick,"2021 R6 #219 (Seth Williams)",-1.120828895520218,false,Terry Fontenot,Terry Fontenot
+1562,2021-04-30,ATL,out,pick,"2021 R6 #219 (Seth Williams)",-1.1208288955202177,false,Terry Fontenot,Terry Fontenot
 1562,2021-04-30,ATL,out,pick,"2021 R2 #35 (Javonte Williams)",-3.774664231461978,false,Terry Fontenot,Terry Fontenot
-1562,2021-04-30,DEN,in,pick,"2021 R6 #219 (Seth Williams)",1.120828895520218,false,George Paton,George Paton
+1562,2021-04-30,DEN,in,pick,"2021 R6 #219 (Seth Williams)",1.1208288955202177,false,George Paton,George Paton
 1562,2021-04-30,DEN,in,pick,"2021 R2 #35 (Javonte Williams)",3.774664231461978,false,George Paton,George Paton
 1562,2021-04-30,DEN,out,pick,"2021 R4 #114 (Drew Dalman)",-2.3836777109820813,false,George Paton,George Paton
 1562,2021-04-30,DEN,out,pick,"2021 R2 #40 (Richie Grant)",-3.221496299503576,false,George Paton,George Paton
@@ -7317,10 +7317,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1592,2021-07-29,GB,out,pick,"2022 R6 #205",-1.1464773942150375,false,Brian Gutekunst,Brian Gutekunst
 1592,2021-07-29,HOU,in,pick,"2022 R6 #205",1.1464773942150375,false,Nick Caserio,Nick Caserio
 1592,2021-07-29,HOU,out,player,Randall Cobb,-1.0534713808113634,false,Nick Caserio,Nick Caserio
-1593,2021-08-14,JAX,in,pick,"2022 R6 #198",0.9555566538345204,false,Trent Baalke,Trent Baalke
+1593,2021-08-14,JAX,in,pick,"2022 R6 #198",0.9555566538345205,false,Trent Baalke,Trent Baalke
 1593,2021-08-14,JAX,out,player,Joe Schobert,-1.069982559691394,false,Trent Baalke,Trent Baalke
 1593,2021-08-14,PIT,in,player,Joe Schobert,1.069982559691394,false,Kevin Colbert,Kevin Colbert
-1593,2021-08-14,PIT,out,pick,"2022 R6 #198",-0.9555566538345204,false,Kevin Colbert,Kevin Colbert
+1593,2021-08-14,PIT,out,pick,"2022 R6 #198",-0.9555566538345205,false,Kevin Colbert,Kevin Colbert
 1594,2021-08-16,HOU,in,pick,"2023 R6 #203",1.260737231979838,false,Nick Caserio,Nick Caserio
 1594,2021-08-16,HOU,out,player,Keion Crossen,-0.3530027761304989,false,Nick Caserio,Nick Caserio
 1594,2021-08-16,NYG,in,player,Keion Crossen,0.3530027761304989,false,Dave Gettleman,Dave Gettleman
@@ -7363,10 +7363,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1602,2021-08-27,CAR,out,pick,2022 R7,-1.1512552452701537,false,Scott Fitterer,Scott Fitterer
 1602,2021-08-27,NYG,in,pick,2022 R7,1.1512552452701537,false,Dave Gettleman,Dave Gettleman
 1602,2021-08-27,NYG,out,player,Ryan Santoso,-0.06193420601566766,false,Dave Gettleman,Dave Gettleman
-1603,2021-08-28,JAX,in,pick,"2022 R6 #197",1.3355586681859304,false,Trent Baalke,Trent Baalke
+1603,2021-08-28,JAX,in,pick,"2022 R6 #197",1.3355586681859306,false,Trent Baalke,Trent Baalke
 1603,2021-08-28,JAX,out,player,Gardner Minshew,-0.7936001757531886,false,Trent Baalke,Trent Baalke
 1603,2021-08-28,PHI,in,player,Gardner Minshew,0.7936001757531886,false,Howie Roseman,Howie Roseman
-1603,2021-08-28,PHI,out,pick,"2022 R6 #197",-1.3355586681859304,false,Howie Roseman,Howie Roseman
+1603,2021-08-28,PHI,out,pick,"2022 R6 #197",-1.3355586681859306,false,Howie Roseman,Howie Roseman
 1604,2021-08-28,BAL,in,pick,"2022 R6 #196",1.340367236855611,false,Eric DeCosta,Eric DeCosta
 1604,2021-08-28,BAL,out,player,Greg Mancz,-0.41333069458674077,false,Eric DeCosta,Eric DeCosta
 1604,2021-08-28,BAL,out,pick,"2022 R7 #224",-1.2454054201012081,false,Eric DeCosta,Eric DeCosta
@@ -7419,9 +7419,9 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1612,2021-08-31,NYG,out,pick,"2022 R4 #110",-2.261688548336222,false,Dave Gettleman,Dave Gettleman
 1613,2021-08-31,DEN,in,player,Jonas Griffith,1.5017518058523334,false,George Paton,George Paton
 1613,2021-08-31,DEN,in,pick,"2022 R7 #250",1.3003787898929844,false,George Paton,George Paton
-1613,2021-08-31,DEN,out,pick,"2022 R6 #187",-1.4500771131444,false,George Paton,George Paton
+1613,2021-08-31,DEN,out,pick,"2022 R6 #187",-1.4500771131444001,false,George Paton,George Paton
 1613,2021-08-31,DEN,out,pick,"2023 R7 #222",-1.267134310692317,false,George Paton,George Paton
-1613,2021-08-31,SF,in,pick,"2022 R6 #187",1.4500771131444,false,John Lynch,John Lynch
+1613,2021-08-31,SF,in,pick,"2022 R6 #187",1.4500771131444001,false,John Lynch,John Lynch
 1613,2021-08-31,SF,in,pick,"2023 R7 #222",1.267134310692317,false,John Lynch,John Lynch
 1613,2021-08-31,SF,out,pick,"2022 R7 #250",-1.3003787898929844,false,John Lynch,John Lynch
 1613,2021-08-31,SF,out,player,Jonas Griffith,-1.5017518058523334,false,John Lynch,John Lynch
@@ -7514,7 +7514,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1630,2022-03-08,DEN,in,pick,"2022 R4 #116",1.9423596845737434,false,George Paton,George Paton
 1630,2022-03-08,DEN,in,player,Russell Wilson,1.8424897070991864,false,George Paton,George Paton
 1630,2022-03-08,DEN,out,pick,"2023 R2 #37",-2.7469648616758757,false,George Paton,George Paton
-1630,2022-03-08,DEN,out,player,Drew Lock,-1.5616652933974355,false,George Paton,George Paton
+1630,2022-03-08,DEN,out,player,Drew Lock,-1.5616652933974358,false,George Paton,George Paton
 1630,2022-03-08,DEN,out,player,Shelby Harris,-0.8766843123094954,false,George Paton,George Paton
 1630,2022-03-08,DEN,out,player,Noah Fant,-2.086302055687983,false,George Paton,George Paton
 1630,2022-03-08,DEN,out,pick,"2022 R2 #40",-2.78318064656512,false,George Paton,George Paton
@@ -7527,7 +7527,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1630,2022-03-08,SEA,in,pick,"2023 R1 #5",3.644321555539696,false,John Schneider,Pete Carroll
 1630,2022-03-08,SEA,in,pick,"2022 R5 #145",2.322816008598442,false,John Schneider,Pete Carroll
 1630,2022-03-08,SEA,in,player,Noah Fant,2.086302055687983,false,John Schneider,Pete Carroll
-1630,2022-03-08,SEA,in,player,Drew Lock,1.5616652933974355,false,John Schneider,Pete Carroll
+1630,2022-03-08,SEA,in,player,Drew Lock,1.5616652933974358,false,John Schneider,Pete Carroll
 1630,2022-03-08,SEA,in,player,Shelby Harris,0.8766843123094954,false,John Schneider,Pete Carroll
 1630,2022-03-08,SEA,out,player,Russell Wilson,-1.8424897070991864,false,John Schneider,Pete Carroll
 1630,2022-03-08,SEA,out,pick,"2022 R4 #116",-1.9423596845737434,false,John Schneider,Pete Carroll
@@ -7608,7 +7608,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1642,2022-03-21,IND,in,player,Matt Ryan,0.8825281344440391,false,Chris Ballard,Chris Ballard
 1642,2022-03-21,IND,out,pick,"2022 R3 #82",-2.4761129665423507,false,Chris Ballard,Chris Ballard
 1643,2022-03-23,KC,in,pick,"2022 R1 #29 (Cole Strange)",3.587039519809082,false,Brett Veach,Brett Veach
-1643,2022-03-23,KC,in,pick,"2022 R4 #121",1.4310560568563104,false,Brett Veach,Brett Veach
+1643,2022-03-23,KC,in,pick,"2022 R4 #121",1.4310560568563107,false,Brett Veach,Brett Veach
 1643,2022-03-23,KC,in,pick,"2022 R2 #50",3.114794390067433,false,Brett Veach,Brett Veach
 1643,2022-03-23,KC,in,pick,"2023 R6 #178",1.8114608825767968,false,Brett Veach,Brett Veach
 1643,2022-03-23,KC,in,pick,"2023 R4 #122",1.655206957194836,false,Brett Veach,Brett Veach
@@ -7616,7 +7616,7 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1643,2022-03-23,MIA,in,player,Tyreek Hill,3.3220321240344766,false,Chris Grier,Chris Grier
 1643,2022-03-23,MIA,out,pick,"2022 R1 #29 (Cole Strange)",-3.587039519809082,false,Chris Grier,Chris Grier
 1643,2022-03-23,MIA,out,pick,"2022 R2 #50",-3.114794390067433,false,Chris Grier,Chris Grier
-1643,2022-03-23,MIA,out,pick,"2022 R4 #121",-1.4310560568563104,false,Chris Grier,Chris Grier
+1643,2022-03-23,MIA,out,pick,"2022 R4 #121",-1.4310560568563107,false,Chris Grier,Chris Grier
 1643,2022-03-23,MIA,out,pick,"2023 R6 #178",-1.8114608825767968,false,Chris Grier,Chris Grier
 1643,2022-03-23,MIA,out,pick,"2023 R4 #122",-1.655206957194836,false,Chris Grier,Chris Grier
 1644,2022-04-02,MIA,in,pick,"2023 R3 #77",2.4993495018201286,false,Chris Grier,Chris Grier
@@ -7628,13 +7628,13 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1645,2022-04-04,NO,in,pick,"2022 R1 #19 (Trevor Penning)",3.4359114234108623,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,NO,in,pick,"2022 R6 #194",1.5343761792798298,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,NO,in,pick,"2022 R1 #19 (Jahan Dotson)",3.4359114234108623,false,Mickey Loomis,Mickey Loomis
-1645,2022-04-04,NO,out,pick,"2022 R7 #237",-1.1542450723832267,false,Mickey Loomis,Mickey Loomis
+1645,2022-04-04,NO,out,pick,"2022 R7 #237",-1.154245072383227,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,NO,out,pick,"2023 R1 #10",-3.1902701106783424,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,NO,out,pick,"2022 R1 #18 (Treylon Burks)",-3.5901560655001035,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,NO,out,pick,"2022 R3 #101",-2.095023898418981,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,NO,out,pick,"2024 R2 #50",-1.9375399639694084,false,Mickey Loomis,Mickey Loomis
 1645,2022-04-04,PHI,in,pick,"2022 R1 #18 (Treylon Burks)",3.5901560655001035,false,Howie Roseman,Howie Roseman
-1645,2022-04-04,PHI,in,pick,"2022 R7 #237",1.1542450723832267,false,Howie Roseman,Howie Roseman
+1645,2022-04-04,PHI,in,pick,"2022 R7 #237",1.154245072383227,false,Howie Roseman,Howie Roseman
 1645,2022-04-04,PHI,in,pick,"2022 R3 #101",2.095023898418981,false,Howie Roseman,Howie Roseman
 1645,2022-04-04,PHI,in,pick,"2024 R2 #50",1.9375399639694084,false,Howie Roseman,Howie Roseman
 1645,2022-04-04,PHI,in,pick,"2023 R1 #10",3.1902701106783424,false,Howie Roseman,Howie Roseman
@@ -7690,10 +7690,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1652,2022-04-28,KC,in,pick,"2022 R1 #21 (Trent McDuffie)",3.1876522375724505,false,Brett Veach,Brett Veach
 1652,2022-04-28,KC,out,pick,"2022 R1 #29 (Cole Strange)",-3.587039519809082,false,Brett Veach,Brett Veach
 1652,2022-04-28,KC,out,pick,"2022 R3 #94",-2.618083179888773,false,Brett Veach,Brett Veach
-1652,2022-04-28,KC,out,pick,"2022 R4 #121",-1.4310560568563104,false,Brett Veach,Brett Veach
+1652,2022-04-28,KC,out,pick,"2022 R4 #121",-1.4310560568563107,false,Brett Veach,Brett Veach
 1652,2022-04-28,NE,in,pick,"2022 R3 #94",2.618083179888773,false,Bill Belichick,Bill Belichick
 1652,2022-04-28,NE,in,pick,"2022 R1 #29 (Cole Strange)",3.587039519809082,false,Bill Belichick,Bill Belichick
-1652,2022-04-28,NE,in,pick,"2022 R4 #121",1.4310560568563104,false,Bill Belichick,Bill Belichick
+1652,2022-04-28,NE,in,pick,"2022 R4 #121",1.4310560568563107,false,Bill Belichick,Bill Belichick
 1652,2022-04-28,NE,out,pick,"2022 R1 #21 (Trent McDuffie)",-3.1876522375724505,false,Bill Belichick,Bill Belichick
 1653,2022-04-28,BAL,in,pick,"2022 R1 #25 (Tyler Linderbaum)",3.632078368185278,false,Eric DeCosta,Eric DeCosta
 1653,2022-04-28,BAL,in,pick,"2022 R4 #130",2.1875056672698965,false,Eric DeCosta,Eric DeCosta
@@ -7842,10 +7842,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1673,2022-04-30,SEA,in,pick,"2022 R5 #158 (Tyreke Smith)",2.0051833576527334,false,John Schneider,Pete Carroll
 1673,2022-04-30,SEA,out,pick,"2022 R5 #145 (Darian Kinnard)",-2.322816008598442,false,John Schneider,Pete Carroll
 1674,2022-04-30,JAX,in,pick,"2022 R5 #154 (Snoop Conner)",2.065348237786394,false,Trent Baalke,Trent Baalke
-1674,2022-04-30,JAX,out,pick,"2022 R6 #198 (Grant Calcaterra)",-0.9555566538345204,false,Trent Baalke,Trent Baalke
-1674,2022-04-30,JAX,out,pick,"2022 R6 #198 (Malcolm Rodriguez)",-0.9555566538345204,false,Trent Baalke,Trent Baalke
-1674,2022-04-30,PHI,in,pick,"2022 R6 #198 (Malcolm Rodriguez)",0.9555566538345204,false,Howie Roseman,Howie Roseman
-1674,2022-04-30,PHI,in,pick,"2022 R6 #198 (Grant Calcaterra)",0.9555566538345204,false,Howie Roseman,Howie Roseman
+1674,2022-04-30,JAX,out,pick,"2022 R6 #198 (Grant Calcaterra)",-0.9555566538345205,false,Trent Baalke,Trent Baalke
+1674,2022-04-30,JAX,out,pick,"2022 R6 #198 (Malcolm Rodriguez)",-0.9555566538345205,false,Trent Baalke,Trent Baalke
+1674,2022-04-30,PHI,in,pick,"2022 R6 #198 (Malcolm Rodriguez)",0.9555566538345205,false,Howie Roseman,Howie Roseman
+1674,2022-04-30,PHI,in,pick,"2022 R6 #198 (Grant Calcaterra)",0.9555566538345205,false,Howie Roseman,Howie Roseman
 1674,2022-04-30,PHI,out,pick,"2022 R5 #154 (Snoop Conner)",-2.065348237786394,false,Howie Roseman,Howie Roseman
 1675,2022-04-30,CHI,in,pick,"2022 R5 #166 (Tycen Anderson)",2.037903928206568,false,Ryan Poles,Ryan Poles
 1675,2022-04-30,CHI,in,pick,"2022 R6 #207 (Doug Kramer)",1.1759016507937294,false,Ryan Poles,Ryan Poles
@@ -7877,11 +7877,11 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1679,2022-04-30,GB,in,pick,"2022 R5 #179 (Kingsley Enagbare)",1.2181463668181476,false,Brian Gutekunst,Brian Gutekunst
 1679,2022-04-30,GB,in,pick,"2022 R7 #234 (Jonathan Ford)",1.1492009252977313,false,Brian Gutekunst,Brian Gutekunst
 1679,2022-04-30,GB,out,pick,"2022 R5 #171 (Luke Wattenberg)",-1.7153459407520348,false,Brian Gutekunst,Brian Gutekunst
-1680,2022-04-30,DET,in,pick,"2022 R7 #237 (Chase Lucas)",1.1542450723832267,false,Brad Holmes,Brad Holmes
+1680,2022-04-30,DET,in,pick,"2022 R7 #237 (Chase Lucas)",1.154245072383227,false,Brad Holmes,Brad Holmes
 1680,2022-04-30,DET,in,pick,"2022 R6 #188 (Malcolm Rodriguez)",1.2795604427088738,false,Brad Holmes,Brad Holmes
 1680,2022-04-30,DET,out,pick,"2022 R6 #181 (Kyron Johnson)",-1.272235751445905,false,Brad Holmes,Brad Holmes
 1680,2022-04-30,PHI,in,pick,"2022 R6 #181 (Kyron Johnson)",1.272235751445905,false,Howie Roseman,Howie Roseman
-1680,2022-04-30,PHI,out,pick,"2022 R7 #237 (Chase Lucas)",-1.1542450723832267,false,Howie Roseman,Howie Roseman
+1680,2022-04-30,PHI,out,pick,"2022 R7 #237 (Chase Lucas)",-1.154245072383227,false,Howie Roseman,Howie Roseman
 1680,2022-04-30,PHI,out,pick,"2022 R6 #188 (Malcolm Rodriguez)",-1.2795604427088738,false,Howie Roseman,Howie Roseman
 1681,2022-04-30,LA,in,pick,"2022 R7 #261 (Daniel Hardy)",1.4492485498716017,false,Les Snead,Les Snead
 1681,2022-04-30,LA,in,pick,"2022 R7 #261 (AJ Arcuri)",1.4492485498716017,false,Les Snead,Les Snead
@@ -8060,11 +8060,11 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1713,2022-11-01,DET,in,pick,"2024 R3 #73",1.8327476101979452,false,Brad Holmes,Brad Holmes
 1713,2022-11-01,DET,in,pick,"2023 R2 #55",3.1077591958990585,false,Brad Holmes,Brad Holmes
 1713,2022-11-01,DET,out,player,T.J. Hockenson,-3.8537983294829905,false,Brad Holmes,Brad Holmes
-1713,2022-11-01,DET,out,pick,"2023 R4 #119",-1.5253579082727813,false,Brad Holmes,Brad Holmes
+1713,2022-11-01,DET,out,pick,"2023 R4 #119",-1.5253579082727817,false,Brad Holmes,Brad Holmes
 1713,2022-11-01,DET,out,pick,"2024 R4 #129",-1.6631309056275339,false,Brad Holmes,Brad Holmes
 1713,2022-11-01,MIN,in,pick,"2024 R4 #129",1.6631309056275339,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
 1713,2022-11-01,MIN,in,player,T.J. Hockenson,3.8537983294829905,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
-1713,2022-11-01,MIN,in,pick,"2023 R4 #119",1.5253579082727813,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
+1713,2022-11-01,MIN,in,pick,"2023 R4 #119",1.5253579082727817,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
 1713,2022-11-01,MIN,out,pick,"2023 R2 #55",-3.1077591958990585,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
 1713,2022-11-01,MIN,out,pick,"2024 R3 #73",-1.8327476101979452,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
 1714,2022-11-01,CHI,in,player,Chase Claypool,0.4820566232342349,false,Ryan Poles,Ryan Poles
@@ -8074,10 +8074,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1715,2022-11-01,DEN,in,player,Chase Edmonds,0.2376860333278365,false,George Paton,George Paton
 1715,2022-11-01,DEN,in,pick,"2024 R4 #121",1.8464597198714798,false,George Paton,George Paton
 1715,2022-11-01,DEN,in,pick,"2023 R1 #29",2.9608831952007115,false,George Paton,George Paton
-1715,2022-11-01,DEN,out,player,Bradley Chubb,-2.4627957625810613,false,George Paton,George Paton
+1715,2022-11-01,DEN,out,player,Bradley Chubb,-2.462795762581061,false,George Paton,George Paton
 1715,2022-11-01,DEN,out,pick,2025 R5,-0.9420313803954947,false,George Paton,George Paton
 1715,2022-11-01,MIA,in,pick,2025 R5,0.9420313803954947,false,Chris Grier,Chris Grier
-1715,2022-11-01,MIA,in,player,Bradley Chubb,2.4627957625810613,false,Chris Grier,Chris Grier
+1715,2022-11-01,MIA,in,player,Bradley Chubb,2.462795762581061,false,Chris Grier,Chris Grier
 1715,2022-11-01,MIA,out,player,Chase Edmonds,-0.2376860333278365,false,Chris Grier,Chris Grier
 1715,2022-11-01,MIA,out,pick,"2024 R4 #121",-1.8464597198714798,false,Chris Grier,Chris Grier
 1715,2022-11-01,MIA,out,pick,"2023 R1 #29",-2.9608831952007115,false,Chris Grier,Chris Grier
@@ -8373,11 +8373,11 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1759,2023-04-28,DET,out,pick,"2023 R5 #168",-1.6843159930156941,false,Brad Holmes,Brad Holmes
 1759,2023-04-28,DET,out,pick,"2023 R5 #168",-1.6843159930156941,false,Brad Holmes,Brad Holmes
 1759,2023-04-28,DET,out,pick,"2023 R4 #122",-1.655206957194836,false,Brad Holmes,Brad Holmes
-1760,2023-04-29,CHI,in,pick,"2023 R4 #115",1.7179378973420392,false,Ryan Poles,Ryan Poles
+1760,2023-04-29,CHI,in,pick,"2023 R4 #115",1.7179378973420396,false,Ryan Poles,Ryan Poles
 1760,2023-04-29,CHI,in,pick,"2023 R5 #165",1.8586233369876226,false,Ryan Poles,Ryan Poles
 1760,2023-04-29,CHI,out,pick,"2023 R4 #103",-1.6176325652779162,false,Ryan Poles,Ryan Poles
 1760,2023-04-29,NO,in,pick,"2023 R4 #103",1.6176325652779162,false,Mickey Loomis,Mickey Loomis
-1760,2023-04-29,NO,out,pick,"2023 R4 #115",-1.7179378973420392,false,Mickey Loomis,Mickey Loomis
+1760,2023-04-29,NO,out,pick,"2023 R4 #115",-1.7179378973420396,false,Mickey Loomis,Mickey Loomis
 1760,2023-04-29,NO,out,pick,"2023 R5 #165",-1.8586233369876226,false,Mickey Loomis,Mickey Loomis
 1761,2023-04-29,HOU,in,pick,"2023 R4 #109",1.7245433600901314,false,Nick Caserio,Nick Caserio
 1761,2023-04-29,HOU,in,pick,"2023 R5 #174",1.7822322918904083,false,Nick Caserio,Nick Caserio
@@ -8397,12 +8397,12 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 1763,2023-04-29,NYJ,in,pick,"2023 R6 #184",1.5950965820005372,false,Joe Douglas,Joe Douglas
 1763,2023-04-29,NYJ,in,pick,"2023 R4 #120",1.8287909241059896,false,Joe Douglas,Joe Douglas
 1763,2023-04-29,NYJ,out,pick,"2023 R4 #112",-1.6604090475705524,false,Joe Douglas,Joe Douglas
-1764,2023-04-29,KC,in,pick,"2023 R4 #119",1.5253579082727813,false,Brett Veach,Brett Veach
+1764,2023-04-29,KC,in,pick,"2023 R4 #119",1.5253579082727817,false,Brett Veach,Brett Veach
 1764,2023-04-29,KC,out,pick,"2023 R4 #134",-1.000110024565813,false,Brett Veach,Brett Veach
 1764,2023-04-29,KC,out,pick,"2024 R5 #167",-0.9197027383530046,false,Brett Veach,Brett Veach
 1764,2023-04-29,MIN,in,pick,"2023 R4 #134",1.000110024565813,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
 1764,2023-04-29,MIN,in,pick,"2024 R5 #167",0.9197027383530046,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
-1764,2023-04-29,MIN,out,pick,"2023 R4 #119",-1.5253579082727813,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
+1764,2023-04-29,MIN,out,pick,"2023 R4 #119",-1.5253579082727817,false,Kwesi Adofo-Mensah,Kwesi Adofo-Mensah
 1765,2023-04-29,JAX,in,pick,"2023 R7 #227",1.4273941384434694,false,Trent Baalke,Trent Baalke
 1765,2023-04-29,JAX,in,pick,"2024 R4 #116",1.7779735771882805,false,Trent Baalke,Trent Baalke
 1765,2023-04-29,JAX,out,pick,"2023 R4 #127",-1.5914141507568837,false,Trent Baalke,Trent Baalke

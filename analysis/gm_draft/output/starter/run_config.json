@@ -14,5 +14,9 @@
   "measure": "starter",
   "position_normalize": true,
   "plays_cap": 1.5,
-  "draft_only": false
+  "draft_only": false,
+  "position_value": "none",
+  "market_first_season": 2017,
+  "market_last_season": 2025,
+  "expected_by": "slot"
 }

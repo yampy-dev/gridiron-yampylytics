@@ -6,6 +6,7 @@ Usage (from the repo root):
     uv run python analysis/gm_draft/run.py --measure roster         # v1 roster seasons → output/roster/
     uv run python analysis/gm_draft/run.py --measure av             # Approximate Value (draft-only) → output/av/
     uv run python analysis/gm_draft/run.py --measure skill_epa      # EPA above backup (QB/RB/WR/TE) → output/skill_epa/
+    uv run python analysis/gm_draft/run.py --position-value market  # weighted by salary → output/plays_market/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
 
@@ -23,6 +24,7 @@ REPO_ROOT = ANALYSIS_DIR.parents[1]
 DRAFT_ONLY_MEASURES = ('av', 'av_career', 'skill_epa')  # No per-team value after a trade, so trades are left out
 DEFAULT_STATUSES = ['ACT', 'RES', 'INA', 'PUP']  # Active, reserve/IR, game-day inactive, PUP
 DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players, so look wider for comparables
+MARKET_SEASONS = (2017, 2025)  # Contract history is complete from 2017; these seasons set the position weights
 
 
 def parse_args() -> argparse.Namespace:
@@ -41,6 +43,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         '--no-position-normalize', action='store_true',
         help="depth/plays: compare to the average starter at any position instead of at the player's position",
+    )
+    parser.add_argument(
+        '--position-value', choices=['none', 'market', 'market_sqrt'], default='none',
+        help="Weight each season by the position's veteran salary market (market), its square root (market_sqrt), "
+             "or not at all (none). Not for AV, which has no per-season rows.",
+    )
+    parser.add_argument(
+        '--expected-by', choices=['slot', 'slot_position'], default=None,
+        help="Expected value from nearby picks (slot), or also adjusted for how the pick's position usually does "
+             "in that round (slot_position). Default: slot_position with --position-value, else slot.",
     )
     parser.add_argument('--plays-cap', type=float, default=1.5, help="plays: max value for a single game")
     parser.add_argument('--label', default=None, help="Output folder name under output/ (default: the measure)")
@@ -69,6 +81,11 @@ def run_analysis(args: argparse.Namespace) -> Path:
     con.execute("SET threads = 1")  # Fixed summation order, so unchanged inputs give byte-identical outputs
     last_season = args.last_season or con.sql("SELECT max(season) FROM nflverse.rosters_weekly").fetchone()[0]
     statuses = DEFAULT_STATUSES + (['DEV'] if args.include_practice_squad else [])
+    if args.position_value != 'none' and args.measure in ('av', 'av_career'):
+        raise ValueError("--position-value needs per-season values, which AV doesn't have")
+    default_expected_by = 'slot' if args.position_value == 'none' else 'slot_position'
+    expected_suffix = '' if args.expected_by in (None, default_expected_by) else f'_{args.expected_by}'
+    args.expected_by = args.expected_by or default_expected_by
     if args.pick_window is None:
         args.pick_window = DEFAULT_PICK_WINDOW.get(args.measure, 6)
     settings = {
@@ -76,9 +93,12 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'pick_window': args.pick_window, 'draft_year_window': args.draft_year_window,
         'min_weeks': args.min_weeks, 'counted_statuses': statuses, 'measure': args.measure,
         'position_normalize': not args.no_position_normalize, 'plays_cap': args.plays_cap,
-        'draft_only': args.measure in DRAFT_ONLY_MEASURES,
+        'draft_only': args.measure in DRAFT_ONLY_MEASURES, 'position_value': args.position_value,
+        'market_first_season': MARKET_SEASONS[0], 'market_last_season': MARKET_SEASONS[1],
+        'expected_by': args.expected_by,
     }
-    args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '')
+    value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
+    args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
     for sql_file in sorted((ANALYSIS_DIR / 'sql').glob('*.sql')):
@@ -100,6 +120,14 @@ def run_analysis(args: argparse.Namespace) -> Path:
     if args.measure in ('depth', 'plays'):  # The learned weights, so they can be audited
         weights_export = "SELECT grp, lvl, round(weight, 3) AS weight FROM depth_weights ORDER BY grp, lvl"
         con.sql(weights_export).write_csv(str(output_dir / 'depth_weights.csv'))
+    if args.position_value != 'none':  # The salary-based position weights, so they can be audited
+        market_export = """
+            SELECT grp, cap_pct, round(market_weight, 3) AS market_weight
+                 , round(market_sqrt_weight, 3) AS market_sqrt_weight
+            FROM position_market
+            ORDER BY market_weight DESC
+        """
+        con.sql(market_export).write_csv(str(output_dir / 'position_weights.csv'))
     run_config = json.dumps({'label': args.label, **settings}, indent=2) + '\n'
     (output_dir / 'run_config.json').write_text(run_config, encoding='utf-8')
     print_summary(con)

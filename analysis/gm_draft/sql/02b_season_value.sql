@@ -4,7 +4,9 @@
 --   depth   (02a): depth level x how much that level plays at his position
 --   plays   (02a): actual snaps vs a typical starter at his position (2013+), depth before that
 --   skill_epa (02a_skill_epa): EPA above a backup, scaled by position (QB/RB/WR/TE picks only)
+-- Then multiplied by his position's market weight (02a_position_value; 1 when position_value = none).
 CREATE OR REPLACE TEMP TABLE player_season_value AS
+WITH base AS (
 SELECT season, franchise, yamplayer_id, gsis_id, 1.0 AS value
 FROM counted_roster_seasons
 WHERE getvariable('measure') = 'roster'
@@ -28,7 +30,14 @@ WHERE getvariable('measure') = 'plays'
 UNION ALL
 SELECT season, franchise, yamplayer_id, gsis_id, value
 FROM skill_epa_seasons
-WHERE getvariable('measure') = 'skill_epa';
+WHERE getvariable('measure') = 'skill_epa'
+)
+SELECT b.season, b.franchise, b.yamplayer_id, b.gsis_id, b.value * coalesce(ppw.weight, career.weight, 1.0) AS value
+FROM base AS b
+LEFT JOIN player_position_weight AS ppw
+    ON ppw.season = b.season AND ppw.franchise = b.franchise AND ppw.yamplayer_id = b.yamplayer_id
+LEFT JOIN player_position_weight AS career
+    ON career.season IS NULL AND career.yamplayer_id = b.yamplayer_id;
 
 -- Value per pick per season with the drafting franchise.
 -- season_offset 0 = rookie season. Matched on yamplayer_id, falling back to gsis_id.

@@ -8,7 +8,15 @@
 -- before 2016) and recency both cancel out. Mean seasons_over_expected is ~0 for every class.
 --
 -- Seasons include time with a team the drafting franchise traded the player to (see 03).
--- seasons_expected doubles as the pick's value when the pick itself is traded (see 05).
+-- seasons_expected_slot (slot only) is the pick's value when the pick itself is traded (see 05).
+--
+-- expected_by = 'slot_position' (default with salary weights): the slot expectation is scaled by
+-- how that position usually does at that point in the draft, so a pick is judged against its own
+-- position. Without it, salary weights reward drafting a QB more than drafting a good one: picks
+-- are compared with neighbors who are mostly cheaper positions, and bad starting QBs still play a
+-- lot. position_factor = actual / slot-expected for every other pick of that position group and
+-- round band, pooled across all classes (the pick itself is left out). Groups with fewer than
+-- 30 picks in a round band use the position's all-rounds factor.
 CREATE OR REPLACE TEMP TABLE pick_outcomes AS
 WITH picks_eval AS (
     SELECT
@@ -56,18 +64,46 @@ WITH picks_eval AS (
     FROM pick_seasons
     GROUP BY pick_id
 )
+, slot_results AS (
+    SELECT
+          pe.pick_id
+        , coalesce(position_group(pe.position), 'OTHER') AS grp
+        , CASE WHEN pe.round <= 3 THEN pe.round::VARCHAR WHEN pe.round <= 5 THEN '4-5' ELSE '6+' END AS round_band
+        , coalesce(a.seasons_with_team, 0) AS actual
+        , e.seasons_expected AS expected
+    FROM picks_eval AS pe
+    LEFT JOIN actual AS a
+        ON a.pick_id = pe.pick_id
+    JOIN expected AS e
+        ON e.pick_id = pe.pick_id
+)
+, position_factor AS (
+    SELECT
+          pick_id
+        , CASE
+            WHEN getvariable('expected_by') = 'slot' THEN 1.0
+            WHEN count(*) OVER band >= 30 THEN (sum(actual) OVER band - actual) / nullif(sum(expected) OVER band - expected, 0)
+            ELSE (sum(actual) OVER pos - actual) / nullif(sum(expected) OVER pos - expected, 0)
+          END AS factor
+    FROM slot_results
+    WINDOW band AS (PARTITION BY grp, round_band), pos AS (PARTITION BY grp)
+)
 SELECT
       pe.*
     , coalesce(a.seasons_with_team, 0) AS seasons_with_team
-    , e.seasons_expected
-    , coalesce(a.seasons_with_team, 0) - e.seasons_expected AS seasons_over_expected
-    , e.seasons_variance
+    , e.seasons_expected AS seasons_expected_slot
+    , round(coalesce(pf.factor, 1.0), 3) AS position_factor
+    , e.seasons_expected * coalesce(pf.factor, 1.0) AS seasons_expected
+    , coalesce(a.seasons_with_team, 0) - e.seasons_expected * coalesce(pf.factor, 1.0) AS seasons_over_expected
+    , e.seasons_variance * coalesce(pf.factor, 1.0) ^ 2 AS seasons_variance
     , e.comparable_picks
 FROM picks_eval AS pe
 LEFT JOIN actual AS a
     ON a.pick_id = pe.pick_id
 LEFT JOIN expected AS e
-    ON e.pick_id = pe.pick_id;
+    ON e.pick_id = pe.pick_id
+LEFT JOIN position_factor AS pf
+    ON pf.pick_id = pe.pick_id;
 
 -- Draft capital per pick under every value chart (long format, so charts are swappable).
 -- Picks past the end of a chart get that chart's last listed value.

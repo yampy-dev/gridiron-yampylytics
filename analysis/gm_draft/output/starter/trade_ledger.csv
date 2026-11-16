@@ -2325,8 +2325,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 311,2009-04-13,GB,out,player,J.J. Jansen,-17.61111111111111,false,Ted Thompson,Ted Thompson
 312,2009-04-20,BUF,in,pick,"2009 R4 #121 (Shawn Nelson)",0.3981481481481482,false,Russ Brandon,Russ Brandon
 312,2009-04-20,BUF,in,pick,"2009 R1 #28 (Eric Wood)",4.240876906318082,false,Russ Brandon,Russ Brandon
-312,2009-04-20,BUF,out,player,Jason Peters,-9.666666666666668,false,Russ Brandon,Russ Brandon
-312,2009-04-20,PHI,in,player,Jason Peters,9.666666666666668,false,Tom Heckert,Andy Reid
+312,2009-04-20,BUF,out,player,Jason Peters,-9.666666666666666,false,Russ Brandon,Russ Brandon
+312,2009-04-20,PHI,in,player,Jason Peters,9.666666666666666,false,Tom Heckert,Andy Reid
 312,2009-04-20,PHI,out,pick,"2009 R4 #121 (Shawn Nelson)",-0.3981481481481482,false,Tom Heckert,Andy Reid
 312,2009-04-20,PHI,out,pick,"2009 R1 #28 (Eric Wood)",-4.240876906318082,false,Tom Heckert,Andy Reid
 313,2009-04-23,ATL,in,player,Tony Gonzalez,5.0,false,Thomas Dimitroff,Thomas Dimitroff
@@ -3125,8 +3125,8 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 451,2010-10-05,MIN,out,player,Jayme Mitchell,-1.0,false,Rick Spielman,Rick Spielman
 452,2010-10-05,BUF,in,pick,"2012 R5 #147 (Tank Carder)",0.4733796296296296,false,Russ Brandon,Russ Brandon
 452,2010-10-05,BUF,in,pick,"2011 R4 #122 (Chris Hairston)",0.7980324074074074,false,Russ Brandon,Russ Brandon
-452,2010-10-05,BUF,out,player,Marshawn Lynch,-5.388888888888889,false,Russ Brandon,Russ Brandon
-452,2010-10-05,SEA,in,player,Marshawn Lynch,5.388888888888889,false,John Schneider,Pete Carroll
+452,2010-10-05,BUF,out,player,Marshawn Lynch,-5.388888888888888,false,Russ Brandon,Russ Brandon
+452,2010-10-05,SEA,in,player,Marshawn Lynch,5.388888888888888,false,John Schneider,Pete Carroll
 452,2010-10-05,SEA,out,pick,"2011 R4 #122 (Chris Hairston)",-0.7980324074074074,false,John Schneider,Pete Carroll
 452,2010-10-05,SEA,out,pick,"2012 R5 #147 (Tank Carder)",-0.4733796296296296,false,John Schneider,Pete Carroll
 453,2010-10-06,MIN,in,pick,"2012 R7 #223 (Travis Lewis)",0.6018518518518517,false,Rick Spielman,Rick Spielman
@@ -3349,10 +3349,10 @@ trade_id,trade_date,franchise,direction,asset_type,asset,value,future_pick,gm_ti
 486,2011-07-29,NE,in,player,Chad Johnson,0.0,false,Bill Belichick,Bill Belichick
 486,2011-07-29,NE,out,pick,"2012 R5 #166 (Marvin Jones)",-1.5202546296296298,false,Bill Belichick,Bill Belichick
 486,2011-07-29,NE,out,pick,"2013 R6 #197 (Cobi Hamilton)",-0.5706018518518519,false,Bill Belichick,Bill Belichick
-488,2011-07-31,CLE,in,player,John Greco,4.166666666666667,false,Tom Heckert,Tom Heckert
+488,2011-07-31,CLE,in,player,John Greco,4.166666666666666,false,Tom Heckert,Tom Heckert
 488,2011-07-31,CLE,out,pick,2012 R?,-0.0,false,Tom Heckert,Tom Heckert
 488,2011-07-31,LA,in,pick,2012 R?,0.0,false,Billy Devaney,Billy Devaney
-488,2011-07-31,LA,out,player,John Greco,-4.166666666666667,false,Billy Devaney,Billy Devaney
+488,2011-07-31,LA,out,player,John Greco,-4.166666666666666,false,Billy Devaney,Billy Devaney
 489,2011-08-01,ARI,in,pick,"2012 R6 #177 (Justin Bethel)",1.48771105664488,false,Rod Graves,Rod Graves
 489,2011-08-01,ARI,in,player,Vonnie Holliday,0.0,false,Rod Graves,Rod Graves
 489,2011-08-01,ARI,out,player,Tim Hightower,-0.4444444444444444,false,Rod Graves,Rod Graves

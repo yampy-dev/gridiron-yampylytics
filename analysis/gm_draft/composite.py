@@ -3,9 +3,11 @@
 Usage (from the repo root, after the measures it reads have been run):
     uv run python analysis/gm_draft/composite.py
     uv run python analysis/gm_draft/composite.py --weights playing_time=1,production=1,efficiency=0.5,trades=1
+    uv run python analysis/gm_draft/composite.py --plays-version plays_market   # salary-weighted
 
 Lenses (each scored per draft run, from that measure's output/<measure>/ files):
     playing_time  plays: draft picks only (seasons of play over expected)
+                  --plays-version picks which plays run feeds playing_time and trades (e.g. plays_market)
     production    av: AV with the drafting team over expected (draft-only)
     efficiency    skill_epa: EPA above a backup over expected, skill picks only (draft-only)
     trades        plays: trade results (seasons received minus given up)
@@ -44,7 +46,9 @@ def parse_args() -> argparse.Namespace:
                         help="Lens weights as name=value pairs")
     parser.add_argument('--credit-type', default='final_say', choices=['final_say', 'gm_title'])
     parser.add_argument('--min-drafts', type=int, default=4, help="Only GMs with at least this many drafts")
-    parser.add_argument('--label', default='composite', help="Output folder name under output/")
+    parser.add_argument('--plays-version', default='plays',
+                        help="Output folder of the plays run used for playing_time and trades (e.g. plays_market)")
+    parser.add_argument('--label', default=None, help="Output folder under output/ (default: composite[_version])")
     return parser.parse_args()
 
 
@@ -63,16 +67,17 @@ def parse_weights(weights_text: str) -> dict[str, float]:
     return weights
 
 
-def trade_standard_errors(credit_type: str) -> pd.Series:
+def trade_standard_errors(credit_type: str, plays_version: str) -> pd.Series:
     """Estimate each GM's trade-score uncertainty from how much his individual trades vary.
 
     Treats a GM's trades as independent draws: standard error of the total = sqrt(n) x the spread
     of his per-trade results. GMs with a single trade use the league-wide per-trade spread.
 
     :param credit_type: 'final_say' or 'gm_title'
+    :param plays_version: Output folder of the plays run
     :return: Standard error of trade_net per executive
     """
-    ledger = pd.read_csv(ANALYSIS_DIR / 'output' / 'plays' / 'trade_ledger.csv')
+    ledger = pd.read_csv(ANALYSIS_DIR / 'output' / plays_version / 'trade_ledger.csv')
     per_trade = ledger.groupby([credit_type, 'trade_id'])['value'].sum().rename('net').reset_index()
     league_spread = per_trade['net'].std()
     stats = per_trade.groupby(credit_type)['net'].agg(['count', 'std'])
@@ -80,15 +85,17 @@ def trade_standard_errors(credit_type: str) -> pd.Series:
     return (stats['count'] ** 0.5 * spread).rename('trade_se')
 
 
-def load_lens(lens: str, credit_type: str, trade_se: pd.Series) -> pd.DataFrame:
+def load_lens(lens: str, credit_type: str, trade_se: pd.Series, plays_version: str) -> pd.DataFrame:
     """Load one lens: per-draft score and its standard error for each executive.
 
     :param lens: Lens name (key of LENSES)
     :param credit_type: 'final_say' or 'gm_title'
     :param trade_se: Trade standard errors from trade_standard_errors
+    :param plays_version: Output folder of the plays run, used in place of 'plays'
     :return: DataFrame indexed by executive with score and se (both per draft)
     """
     measure, column, is_trades = LENSES[lens]
+    measure = plays_version if measure == 'plays' else measure
     scores = pd.read_csv(ANALYSIS_DIR / 'output' / measure / 'gm_scores.csv')
     scores = scores[(scores['credit_type'] == credit_type) & (scores['chart'] == 'fitzgerald_spielberger')]
     scores = scores.set_index('executive')
@@ -144,12 +151,13 @@ def build_composite(args: argparse.Namespace) -> pd.DataFrame:
     :return: One row per executive
     """
     weights = parse_weights(args.weights)
-    trade_se = trade_standard_errors(args.credit_type)
-    info = pd.read_csv(ANALYSIS_DIR / 'output' / 'plays' / 'gm_scores.csv')
+    trade_se = trade_standard_errors(args.credit_type, args.plays_version)
+    info = pd.read_csv(ANALYSIS_DIR / 'output' / args.plays_version / 'gm_scores.csv')
     info = info[(info['credit_type'] == args.credit_type) & (info['chart'] == 'fitzgerald_spielberger')]
     info_columns = ['teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']
     info = info[info['drafts'] >= args.min_drafts].set_index('executive')[info_columns]
-    lens_raw = {lens: load_lens(lens, args.credit_type, trade_se).reindex(info.index) for lens in LENSES}
+    lens_raw = {lens: load_lens(lens, args.credit_type, trade_se, args.plays_version) for lens in LENSES}
+    lens_raw = {lens: data.reindex(info.index) for lens, data in lens_raw.items()}
     lens_z = {lens: standardize(data.dropna()).reindex(info.index) for lens, data in lens_raw.items()}
     table = info.copy()
     for lens in LENSES:
@@ -190,10 +198,12 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     settings = parse_args()
     composite = build_composite(settings)
-    output_dir = ANALYSIS_DIR / 'output' / settings.label
+    default_label = 'composite' if settings.plays_version == 'plays' else f'composite_{settings.plays_version}'
+    output_dir = ANALYSIS_DIR / 'output' / (settings.label or default_label)
     output_dir.mkdir(parents=True, exist_ok=True)
     composite.to_csv(output_dir / 'composite.csv', index=False)
     config_text = f"weights={settings.weights}\ncredit_type={settings.credit_type}\nmin_drafts={settings.min_drafts}\n"
+    config_text += f"plays_version={settings.plays_version}\n"
     (output_dir / 'composite_config.txt').write_text(config_text, encoding='utf-8')
     print_summary(composite)
     print(f"\nResults: {output_dir / 'composite.csv'}")

@@ -1,7 +1,7 @@
 -- Trade ledger: every asset that moved, valued in seasons, signed from each team's side.
 -- Currency is the chosen measure (roster seasons or starter seasons), the same unit as the draft score.
 --
---   Picks (both sides): the slot's expected seasons (seasons_expected from 04), whoever used it.
+--   Picks (both sides): the slot's expected seasons (seasons_expected_slot from 04), whoever used it.
 --       Picks never matched to a number get their round's average for that class.
 --       Picks for drafts after last_season are worth 0 so far (they haven't produced anything yet).
 --   Players (both sides): the seasons he actually spent with the new team, from the trade season
@@ -12,7 +12,7 @@
 --       credit when a successor trades him; see 03. Same-GM draft-and-trade cancels out.)
 CREATE OR REPLACE TEMP TABLE trade_ledger AS
 WITH round_par AS (
-    SELECT draft_year, round, avg(seasons_expected) AS round_expected
+    SELECT draft_year, round, avg(seasons_expected_slot) AS round_expected
     FROM pick_outcomes
     GROUP BY draft_year, round
 )
@@ -26,11 +26,11 @@ WITH round_par AS (
             || coalesce(' #' || tr.pick_number, '') || coalesce(' (' || tr.pfr_name || ')', '') AS asset
         , CASE
             WHEN tr.pick_season > getvariable('last_season') THEN 0
-            ELSE coalesce(po.seasons_expected, rp.round_expected, 0)
+            ELSE coalesce(po.seasons_expected_slot, rp.round_expected, 0)
           END AS value_in
         , CASE
             WHEN tr.pick_season > getvariable('last_season') THEN 0
-            ELSE coalesce(po.seasons_expected, rp.round_expected, 0)
+            ELSE coalesce(po.seasons_expected_slot, rp.round_expected, 0)
           END AS value_out
         , tr.pick_season > getvariable('last_season') AS future_pick
     FROM trade_rows AS tr
