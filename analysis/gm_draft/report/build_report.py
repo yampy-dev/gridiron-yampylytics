@@ -43,15 +43,14 @@ def composite_rows(folder: str) -> dict[str, dict]:
     return rows
 
 
-def pick_rows(executives: set[str]) -> list[list]:
-    """Every pick credited to a listed GM, with its over-expected value under each measure.
+def pick_rows() -> list[list]:
+    """Every pick since 2000, with its over-expected value under each measure.
 
-    :param executives: GMs on the leaderboard
     :return: [gm, year, round, pick, team, player, position, plays, market, sqrt, av, skill_epa]
     """
     columns = ['pick_id', CREDIT, 'draft_year', 'round', 'pick', 'franchise', 'player', 'position']
     picks = pd.read_csv(OUTPUT_DIR / 'plays' / 'pick_outcomes.csv')
-    picks = picks[picks[CREDIT].isin(executives)][columns].set_index('pick_id')
+    picks = picks[columns].set_index('pick_id')
     for key, folder in (('plays', 'plays'), ('market', 'plays_market'), ('sqrt', 'plays_market_sqrt'),
                         ('av', 'av'), ('skill_epa', 'skill_epa')):
         outcomes = pd.read_csv(OUTPUT_DIR / folder / 'pick_outcomes.csv').set_index('pick_id')
@@ -60,16 +59,14 @@ def pick_rows(executives: set[str]) -> list[list]:
     return picks.reset_index(drop=True).values.tolist()
 
 
-def trade_rows(executives: set[str]) -> list[list]:
-    """Each trade side made by a listed GM, netted under each plays version.
+def trade_rows() -> list[list]:
+    """Every trade side, netted under each plays version.
 
-    :param executives: GMs on the leaderboard
     :return: [gm, date, team, received, gave, net plays, net market, net sqrt]
     """
     sides = None
     for key, folder in (('plays', 'plays'), ('market', 'plays_market'), ('sqrt', 'plays_market_sqrt')):
         ledger = pd.read_csv(OUTPUT_DIR / folder / 'trade_ledger.csv')
-        ledger = ledger[ledger[CREDIT].isin(executives)]
         net = ledger.groupby(['trade_id', 'franchise'])['value'].sum().round(2).rename(key)
         if sides is None:
             by_direction = ledger.groupby(['trade_id', 'franchise', 'direction'])['asset']
@@ -108,8 +105,7 @@ def build() -> Path:
     composites = {key: composite_rows(folder) for key, (folder, _) in VERSIONS.items()}
     info = pd.read_csv(OUTPUT_DIR / 'composite_plays_market' / 'composite.csv')
     gms = info[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
-    executives = set(info['executive'])
-    data = {'gms': gms, 'versions': composites, 'picks': pick_rows(executives), 'trades': trade_rows(executives)}
+    data = {'gms': gms, 'versions': composites, 'picks': pick_rows(), 'trades': trade_rows()}
     blob = json.dumps(clean(data), separators=(',', ':'), allow_nan=False)
     template = (REPORT_DIR / 'template.html').read_text(encoding='utf-8')
     page_path = REPORT_DIR / 'gm_draft_report.html'

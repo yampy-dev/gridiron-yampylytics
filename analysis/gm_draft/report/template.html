@@ -99,7 +99,21 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .weights span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font: 13px var(--font-data); background: var(--surface); }
 .lens-table { width: auto; background: var(--surface); border: 1px solid var(--line); }
 .lens-table td, .lens-table th { white-space: normal; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel.wide { grid-column: 1 / -1; }
+.panel .sub { font-size: 13px; color: var(--muted); margin: 0; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rank-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font-size: 14px; }
+.rank-list .n { font: 700 17px var(--font-display); color: var(--muted); text-align: right; }
+.rank-list .main { min-width: 0; }
+.rank-list .line1 { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-list .line2 { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-list a { color: inherit; }
+.rank-list .line3 { font-size: 12px; color: var(--muted); }
+.franchise svg { width: 100%; height: auto; display: block; }
 @media (max-width: 980px) {
+  .panels { grid-template-columns: minmax(0, 1fr); }
   .board { grid-template-columns: minmax(0, 1fr); }
   .card { position: static; max-height: none; order: -1; }
 }
@@ -115,6 +129,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   </header>
   <nav class="tabs" aria-label="Sections">
     <a href="#board" id="tab-board">Leaderboard</a>
+    <a href="#hits" id="tab-hits">Hits &amp; busts</a>
     <a href="#methods" id="tab-methods">How it's scored</a>
   </nav>
 
@@ -144,6 +159,21 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
       </div>
       <aside class="card" id="card" aria-live="polite"></aside>
     </div>
+  </div>
+
+  <div id="view-hits" style="display:grid; gap:16px" hidden>
+    <div class="controls">
+      <div class="control"><span>Playing time</span>
+        <div class="seg" id="ctl-hits-version" role="group" aria-label="Playing time version">
+          <button data-v="market">Salary-weighted</button><button data-v="original">Unweighted</button><button data-v="sqrt">Softened</button>
+        </div></div>
+      <div class="control"><span>Positions</span>
+        <div class="seg" id="ctl-hits-pos" role="group" aria-label="Positions">
+          <button data-v="all">All</button><button data-v="noqb">No QBs</button><button data-v="qb">QBs only</button>
+        </div></div>
+    </div>
+    <p class="note" id="hits-note"></p>
+    <div class="panels" id="hits-panels"></div>
   </div>
 
   <div id="view-methods" class="methods" hidden>
@@ -222,6 +252,7 @@ const TRADE_KEY = { market: 6, original: 5, sqrt: 7 };  // index into a trade ro
 const VERSION_LABEL = { market: 'salary-weighted', original: 'unweighted', sqrt: 'softened' };
 const WEIGHTS = [['QB', 3.17], ['DL', 1.39], ['WR', 1.11], ['TE', 1.03], ['OL', 1.02], ['RB', 0.88], ['S', 0.85], ['CB', 0.83], ['LB', 0.65], ['K', 0.40], ['P', 0.28], ['LS', 0.14]];
 const N = D.gms.length;
+const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
@@ -230,7 +261,7 @@ const picksBy = {}; D.picks.forEach((p) => (picksBy[p[0]] ??= []).push(p));
 const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report') || '{}'); } catch { return {}; } })();
-const state = { version: saved.version || 'market', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson' };
+const state = { version: saved.version || 'market', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all' };
 const persist = () => { try { localStorage.setItem('gm-report', JSON.stringify({ version: state.version, kind: state.kind, scope: state.scope })); } catch {} };
 
 function scoreOf(name) { return D.versions[state.version][name][`${state.scope}_${state.kind}`]; }
@@ -244,7 +275,7 @@ function rangeSvg(score, lo, hi, min, max, width = 180) {
 }
 
 function renderControls() {
-  for (const [id, key] of [['ctl-version', 'version'], ['ctl-kind', 'kind'], ['ctl-scope', 'scope']]) {
+  for (const [id, key] of Object.entries(SEG_STATE)) {
     document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[key])));
   }
   document.getElementById('board-note').textContent = `Showing ${state.kind} ${state.scope === 'overall' ? 'drafts + trades' : 'draft-only'} composite, ${VERSION_LABEL[state.version]} playing time. Click a GM for his scouting card. Lens ranks: green = top third, red = bottom third.`;
@@ -341,15 +372,72 @@ function renderCard() {
       <p class="note">Net starter-seasons for his team. Best and worst shown.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
 }
 
-function render() { renderControls(); renderBoard(); renderCard(); persist(); }
+function gmLink(gm) { return gm && gmInfo[gm] ? `<a href="#${slug(gm)}">${esc(gm)}</a>` : esc(gm || 'unknown'); }
+
+function pickItem(p, i, idx) {
+  const v = p[idx];
+  return `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${esc(p[5])} <span class="pos">${esc(p[6])}</span></div>`
+    + `<div class="line2">${p[1]} R${p[2]} #${p[3]} · ${esc(p[4])} · ${gmLink(p[0])}</div></div><span class="num ${v >= 0 ? 'plus' : 'minus'}">${fmt(v, 1)}</span></li>`;
+}
+
+function franchiseChart(rows) {
+  const lim = Math.max(...rows.map((r) => Math.abs(r[1])));
+  const rowH = 20, w = 640, labelW = 44, valW = 52, mid = labelW + (w - labelW - valW) / 2, half = (w - labelW - valW) / 2 - 4;
+  const h = rows.length * rowH + 8;
+  const bars = rows.map(([team, v, n], i) => {
+    const y = 4 + i * rowH, len = Math.abs(v) / lim * half;
+    return `<text x="${labelW - 8}" y="${y + 14}" text-anchor="end">${esc(team)}</text>`
+      + `<rect x="${v >= 0 ? mid : mid - len}" y="${y + 3}" width="${Math.max(len, 1)}" height="${rowH - 7}" rx="2" fill="${v >= 0 ? 'var(--hit)' : 'var(--miss)'}"><title>${esc(team)}: ${fmt(v, 1)} over ${n} picks</title></rect>`
+      + `<text x="${w - 4}" y="${y + 14}" text-anchor="end">${fmt(v, 1)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Franchise draft standings"><line x1="${mid}" x2="${mid}" y1="0" y2="${h}" stroke="var(--line)"/>${bars}</svg>`;
+}
+
+function renderHits() {
+  const idx = PICK_KEY[state.version], tidx = TRADE_KEY[state.version];
+  const posOk = (p) => state.pos === 'all' || (state.pos === 'qb' ? p[6] === 'QB' : p[6] !== 'QB');
+  const valid = D.picks.filter((p) => p[idx] != null && posOk(p));
+  const byValue = [...valid].sort((a, b) => b[idx] - a[idx]);
+  const steals = byValue.filter((p) => p[2] >= 4).slice(0, 10);
+  const drafts = {};
+  valid.forEach((p) => {
+    const k = `${p[4]} ${p[1]}`;
+    drafts[k] ??= { team: p[4], year: p[1], gm: p[0], v: 0, n: 0, picks: [] };
+    drafts[k].v += p[idx]; drafts[k].n += 1; drafts[k].picks.push(p);
+  });
+  const draftList = Object.values(drafts).sort((a, b) => b.v - a.v);
+  const draftItem = (d, i) => {
+    const lead = [...d.picks].sort((a, b) => (d.v >= 0 ? b[idx] - a[idx] : a[idx] - b[idx])).slice(0, 3).map((p) => esc(p[5])).join(', ');
+    return `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${d.year} ${esc(d.team)}</div><div class="line2">${gmLink(d.gm)} · ${d.n} picks</div>`
+      + `<div class="line3">${d.v >= 0 ? 'Led by' : 'Dragged down by'} ${lead}</div></div><span class="num ${d.v >= 0 ? 'plus' : 'minus'}">${fmt(d.v, 1)}</span></li>`;
+  };
+  const trades = D.trades.filter((t) => t[tidx] != null).sort((a, b) => b[tidx] - a[tidx]).slice(0, 10);
+  const tradeItem = (t, i) => `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${String(t[1]).slice(0, 4)} ${esc(t[2])} · ${gmLink(t[0])}</div>`
+    + `<div class="line3">Got: ${esc(t[3]) || '—'}</div><div class="line3">Gave: ${esc(t[4]) || '—'}</div></div><span class="num plus">${fmt(t[tidx], 1)}</span></li>`;
+  const teams = {};
+  valid.forEach((p) => { teams[p[4]] ??= [p[4], 0, 0]; teams[p[4]][1] += p[idx]; teams[p[4]][2] += 1; });
+  const teamRows = Object.values(teams).sort((a, b) => b[1] - a[1]);
+  const posLabel = { all: '', noqb: ', QBs excluded', qb: ', QBs only' }[state.pos];
+  document.getElementById('hits-note').textContent = `Starter-seasons over what the slot usually gives, ${VERSION_LABEL[state.version]}${posLabel}. Every pick since 2000 (${D.picks.length.toLocaleString()}), every GM. The position filter doesn't apply to trades.`;
+  document.getElementById('hits-panels').innerHTML = `
+    <section class="panel"><h2>Best picks</h2><ol class="rank-list">${byValue.slice(0, 15).map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
+    <section class="panel"><h2>Worst picks</h2><ol class="rank-list">${byValue.slice(-15).reverse().map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
+    <section class="panel"><h2>Late-round steals</h2><p class="sub">Round 4 or later.</p><ol class="rank-list">${steals.map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
+    <section class="panel"><h2>Most lopsided trades</h2><p class="sub">The winning side, by net starter-seasons.</p><ol class="rank-list">${trades.map(tradeItem).join('')}</ol></section>
+    <section class="panel"><h2>Best single drafts</h2><p class="sub">One team, one year, all picks added up.</p><ol class="rank-list">${draftList.slice(0, 10).map(draftItem).join('')}</ol></section>
+    <section class="panel"><h2>Worst single drafts</h2><p class="sub">One team, one year, all picks added up.</p><ol class="rank-list">${draftList.slice(-10).reverse().map(draftItem).join('')}</ol></section>
+    <section class="panel wide franchise"><h2>Franchise draft standings, 2000–2026</h2><p class="sub">Every pick a franchise made, added up across all its GMs. Hover a bar for the pick count.</p>${franchiseChart(teamRows)}</section>`;
+}
+
+function render() { renderControls(); renderBoard(); renderCard(); renderHits(); persist(); }
 
 function route() {
   const hash = location.hash.slice(1);
-  const methods = hash === 'methods';
-  document.getElementById('view-board').hidden = methods;
-  document.getElementById('view-methods').hidden = !methods;
-  document.getElementById('tab-board').setAttribute('aria-current', methods ? 'false' : 'page');
-  document.getElementById('tab-methods').setAttribute('aria-current', methods ? 'page' : 'false');
+  const view = hash === 'methods' || hash === 'hits' ? hash : 'board';
+  for (const name of ['board', 'hits', 'methods']) {
+    document.getElementById(`view-${name}`).hidden = view !== name;
+    document.getElementById(`tab-${name}`).setAttribute('aria-current', view === name ? 'page' : 'false');
+  }
   const match = D.gms.find(([name]) => slug(name) === hash);
   if (match) { state.selected = match[0]; render(); }
 }
@@ -363,7 +451,7 @@ function select(name) {
 
 document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  state[{ 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope' }[seg.id]] = b.dataset.v; render();
+  state[SEG_STATE[seg.id]] = b.dataset.v; render();
 }));
 document.getElementById('ctl-search').addEventListener('input', (e) => { state.search = e.target.value; renderBoard(); });
 document.getElementById('board-head').addEventListener('click', (e) => {
