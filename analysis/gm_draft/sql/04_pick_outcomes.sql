@@ -8,6 +8,12 @@
 -- before 2016) and recency both cancel out. Mean seasons_over_expected is ~0 for every class.
 --
 -- Seasons include time with a team the drafting franchise traded the player to (see 03).
+-- Comparable cap: a comparable pick counts for at most the comparable_cap percentile (default 95th)
+-- of picks from its own round and class. One superstar neighbor (Tom Brady at #199 in 2000) would
+-- otherwise inflate what every pick near him was "expected" to do. The pick's own value is never
+-- capped, so Brady still gets full credit; comparable_cap = 1 turns the cap off. Each class is
+-- then rescaled so it still averages 0 over expected (see class_scale).
+--
 -- seasons_expected_slot (slot only) is the pick's value when the pick itself is traded (see 05).
 --
 -- expected_by = 'slot_position' (default with salary weights): the slot expectation is scaled by
@@ -39,18 +45,35 @@ WITH picks_eval AS (
         AND comp.seasons_elapsed >= target.seasons_elapsed
         AND comp.pick_id <> target.pick_id
 )
+, pick_totals AS (
+    SELECT pk.pick_id, pk.draft_year, pk.round, coalesce(sum(ps.value), 0) AS total
+    FROM picks AS pk
+    LEFT JOIN pick_seasons AS ps
+        ON ps.pick_id = pk.pick_id
+    GROUP BY pk.pick_id, pk.draft_year, pk.round
+)
+, value_caps AS (
+    SELECT draft_year, round, quantile_cont(total, getvariable('comparable_cap')) AS cap
+    FROM pick_totals
+    GROUP BY draft_year, round
+)
 , comparable_values AS (
     SELECT
           cp.target_pick_id
         , cp.comp_pick_id
-        , coalesce(sum(ps.value), 0) AS comp_seasons
+        , least(coalesce(sum(ps.value), 0), any_value(vc.cap)) AS comp_seasons
     FROM comparable_pairs AS cp
+    JOIN pick_totals AS pt
+        ON pt.pick_id = cp.comp_pick_id
+    JOIN value_caps AS vc
+        ON vc.draft_year = pt.draft_year
+        AND vc.round = pt.round
     LEFT JOIN pick_seasons AS ps
         ON ps.pick_id = cp.comp_pick_id
         AND ps.season_offset < cp.seasons_elapsed
     GROUP BY cp.target_pick_id, cp.comp_pick_id
 )
-, expected AS (
+, expected_capped AS (
     SELECT
           target_pick_id AS pick_id
         , avg(comp_seasons) AS seasons_expected
@@ -58,6 +81,38 @@ WITH picks_eval AS (
         , count(*) AS comparable_picks
     FROM comparable_values
     GROUP BY target_pick_id
+)
+, class_scale AS (
+    -- Capping lowers expectations, so rescale each class to balance again (every class averages 0).
+    -- The capped surplus (Brady's) is spread over the whole class instead of his 12 neighbors.
+    -- Proportional for measures that can't go negative; an even shift per pick for skill_epa.
+    SELECT
+          pt.draft_year
+        , coalesce(sum(pt.total) / nullif(sum(ec.seasons_expected), 0), 1.0) AS ratio
+        , (sum(pt.total) - sum(ec.seasons_expected)) / count(*) AS shift
+    FROM expected_capped AS ec
+    JOIN pick_totals AS pt
+        ON pt.pick_id = ec.pick_id
+    GROUP BY pt.draft_year
+)
+, expected AS (
+    SELECT
+          ec.pick_id
+        , CASE
+            WHEN getvariable('comparable_cap') >= 1 THEN ec.seasons_expected
+            WHEN getvariable('measure') = 'skill_epa' THEN ec.seasons_expected + cs.shift
+            ELSE ec.seasons_expected * cs.ratio
+          END AS seasons_expected
+        , CASE
+            WHEN getvariable('comparable_cap') >= 1 OR getvariable('measure') = 'skill_epa' THEN ec.seasons_variance
+            ELSE ec.seasons_variance * cs.ratio ^ 2
+          END AS seasons_variance
+        , ec.comparable_picks
+    FROM expected_capped AS ec
+    JOIN pick_totals AS pt
+        ON pt.pick_id = ec.pick_id
+    JOIN class_scale AS cs
+        ON cs.draft_year = pt.draft_year
 )
 , actual AS (
     SELECT pick_id, sum(value) AS seasons_with_team

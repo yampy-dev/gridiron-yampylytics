@@ -65,6 +65,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         '--draft-year-window', type=int, default=0, help="Compare to drafts this many years apart (0 = same class)",
     )
+    parser.add_argument(
+        '--comparable-cap', type=float, default=0.95,
+        help="A comparable pick counts for at most this percentile of its round and class (1 = no cap)",
+    )
     parser.add_argument('--min-weeks', type=int, default=2, help="Weeks on the roster needed for a season to count")
     parser.add_argument('--include-practice-squad', action='store_true', help="Count practice squad (DEV) seasons")
     parser.add_argument('--db', default=str(REPO_ROOT / 'gridiron_yampylytics.db'), help="DuckDB database path")
@@ -95,7 +99,7 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'position_normalize': not args.no_position_normalize, 'plays_cap': args.plays_cap,
         'draft_only': args.measure in DRAFT_ONLY_MEASURES, 'position_value': args.position_value,
         'market_first_season': MARKET_SEASONS[0], 'market_last_season': MARKET_SEASONS[1],
-        'expected_by': args.expected_by,
+        'expected_by': args.expected_by, 'comparable_cap': args.comparable_cap,
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix

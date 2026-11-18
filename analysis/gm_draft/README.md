@@ -185,6 +185,13 @@ number of seasons. Because the comparison is within a class, every class average
 over expected. That cancels out data changes between eras and the fact that
 recent picks have had fewer seasons to produce.
 
+**One star can't inflate his neighbors** (`--comparable-cap`, default 0.95): a comparable pick
+counts for at most the 95th percentile of picks from its round and class. Without it, Tom Brady
+(#199 in 2000) raised what every pick near him was "expected" to do, and JaJuan Seider, a QB taken
+six picks later, scored as one of the worst picks in the data (−10.7; now −2.5). The pick's own
+value is never capped, so Brady keeps full credit. Each class is then rescaled so it still
+averages 0, which spreads Brady's surplus across the whole class. `--comparable-cap 1` turns it off.
+
 With salary weights (below), the expectation is also adjusted for the pick's position
 (`--expected-by slot_position`, the default there; `slot` turns it off).
 
