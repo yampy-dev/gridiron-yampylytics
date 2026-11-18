@@ -130,6 +130,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   <nav class="tabs" aria-label="Sections">
     <a href="#board" id="tab-board">Leaderboard</a>
     <a href="#hits" id="tab-hits">Hits &amp; busts</a>
+    <a href="#honors" id="tab-honors">Pro Bowl haul</a>
     <a href="#methods" id="tab-methods">How it's scored</a>
   </nav>
 
@@ -174,6 +175,17 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     </div>
     <p class="note" id="hits-note"></p>
     <div class="panels" id="hits-panels"></div>
+  </div>
+
+  <div id="view-honors" style="display:grid; gap:16px" hidden>
+    <div class="controls">
+      <div class="control"><span>Honor</span>
+        <div class="seg" id="ctl-honor" role="group" aria-label="Honor">
+          <button data-v="probowls">Pro Bowls</button><button data-v="allpro">First-team All-Pros</button>
+        </div></div>
+    </div>
+    <p class="note" id="honors-note"></p>
+    <div class="panels" id="honors-panels"></div>
   </div>
 
   <div id="view-methods" class="methods" hidden>
@@ -252,7 +264,7 @@ const TRADE_KEY = { market: 6, original: 5, sqrt: 7 };  // index into a trade ro
 const VERSION_LABEL = { market: 'salary-weighted', original: 'unweighted', sqrt: 'softened' };
 const WEIGHTS = [['QB', 3.17], ['DL', 1.39], ['WR', 1.11], ['TE', 1.03], ['OL', 1.02], ['RB', 0.88], ['S', 0.85], ['CB', 0.83], ['LB', 0.65], ['K', 0.40], ['P', 0.28], ['LS', 0.14]];
 const N = D.gms.length;
-const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos' };
+const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
@@ -261,7 +273,7 @@ const picksBy = {}; D.picks.forEach((p) => (picksBy[p[0]] ??= []).push(p));
 const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report') || '{}'); } catch { return {}; } })();
-const state = { version: saved.version || 'market', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all' };
+const state = { version: saved.version || 'market', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls' };
 const persist = () => { try { localStorage.setItem('gm-report', JSON.stringify({ version: state.version, kind: state.kind, scope: state.scope })); } catch {} };
 
 function scoreOf(name) { return D.versions[state.version][name][`${state.scope}_${state.kind}`]; }
@@ -429,12 +441,52 @@ function renderHits() {
     <section class="panel wide franchise"><h2>Franchise draft standings, 2000–2026</h2><p class="sub">Every pick a franchise made, added up across all its GMs. Hover a bar for the pick count.</p>${franchiseChart(teamRows)}</section>`;
 }
 
-function render() { renderControls(); renderBoard(); renderCard(); renderHits(); persist(); }
+function honorBar(per, lo, hi, lim) {
+  const w = 160, mid = w / 2, x = (v) => mid + Math.max(-lim, Math.min(lim, v)) / lim * (mid - 6);
+  const color = lo > 0 ? 'var(--hit)' : hi < 0 ? 'var(--miss)' : 'var(--accent)';
+  return `<svg viewBox="0 0 ${w} 18" aria-hidden="true"><line x1="${mid}" x2="${mid}" y1="1" y2="17" stroke="var(--line)"/>`
+    + `<line x1="${x(lo)}" x2="${x(hi)}" y1="9" y2="9" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<rect x="${Math.min(mid, x(per))}" y="5" width="${Math.abs(x(per) - mid)}" height="8" rx="2" fill="${color}"/></svg>`;
+}
+
+function renderHonors() {
+  const pb = state.honor === 'probowls', off = pb ? 0 : 6, pIdx = pb ? 12 : 13, oIdx = pb ? 14 : 15;
+  const label = pb ? 'Pro Bowls' : 'First-team All-Pros';
+  const rows = D.gms.map(([name]) => [name, D.honors[name]]).filter(([, h]) => h).sort((a, b) => b[1][off + 3] - a[1][off + 3]);
+  const perDraft = (name, v) => v / gmInfo[name].drafts;
+  const lim = Math.max(...rows.map(([name, h]) => Math.max(Math.abs(perDraft(name, h[off + 4])), Math.abs(perDraft(name, h[off + 5])))));
+  const tableRows = rows.map(([name, h], i) => {
+    const g = gmInfo[name];
+    return `<tr tabindex="0" data-gm="${esc(name)}"><td class="r"><span class="rank">${i + 1}</span></td>`
+      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
+      + `<td class="range-cell hide-sm">${honorBar(h[off + 3], perDraft(name, h[off + 4]), perDraft(name, h[off + 5]), lim)}</td>`
+      + `<td class="r num">${fmt(h[off + 3])}</td><td class="r num">${h[off]}</td><td class="r num hide-sm">${h[off + 1].toFixed(1)}</td>`
+      + `<td class="r num hide-sm">${pb ? h[12] : h[13]}</td></tr>`;
+  }).join('');
+  const valid = D.picks.filter((p) => p[oIdx] != null);
+  const decorated = [...valid].sort((a, b) => b[pIdx] - a[pIdx] || b[oIdx] - a[oIdx]).slice(0, 15);
+  const steals = [...valid].filter((p) => p[2] >= 3).sort((a, b) => b[oIdx] - a[oIdx]).slice(0, 10);
+  const honorItem = (p, i) => `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${esc(p[5])} <span class="pos">${esc(p[6])}</span></div>`
+    + `<div class="line2">${p[1]} R${p[2]} #${p[3]} · ${esc(p[4])} · ${gmLink(p[0])}</div></div><span class="num">${p[pIdx]} <span class="pos">(${fmt(p[oIdx], 1)})</span></span></li>`;
+  const teams = {};
+  valid.forEach((p) => { teams[p[4]] ??= [p[4], 0, 0]; teams[p[4]][1] += p[oIdx]; teams[p[4]][2] += 1; });
+  document.getElementById('honors-note').textContent = `GMs who are good at finding ${label.toLowerCase()}, even when the player made it somewhere else. Career counts with any team, compared with picks within 6 slots in the same class, so young classes aren't penalized. Not part of the composite.`;
+  document.getElementById('honors-panels').innerHTML = `
+    <section class="panel wide"><h2>${label} over expected, per draft</h2>
+      <div class="table-scroll"><table><thead><tr><th class="r">Rank</th><th>GM</th><th class="hide-sm">Per draft, 90% range</th><th class="r">Per draft</th><th class="r">${pb ? 'Pro Bowls' : 'All-Pros'}</th><th class="r hide-sm">Expected</th><th class="r hide-sm">Players</th></tr></thead>
+      <tbody id="honors-body">${tableRows}</tbody></table></div>
+      <p class="sub">Players: how many different picks earned at least one. Click a GM for his scouting card.</p></section>
+    <section class="panel"><h2>Most decorated picks</h2><p class="sub">Career total, with over-expected in parentheses.</p><ol class="rank-list">${decorated.map(honorItem).join('')}</ol></section>
+    <section class="panel"><h2>Day 2 and 3 finds</h2><p class="sub">Round 3 or later, by ${label.toLowerCase()} over expected.</p><ol class="rank-list">${steals.map(honorItem).join('')}</ol></section>
+    <section class="panel wide franchise"><h2>Franchise ${label.toLowerCase()} over expected, 2000–2026</h2><p class="sub">Every pick a franchise made, across all its GMs.</p>${franchiseChart(Object.values(teams).sort((a, b) => b[1] - a[1]))}</section>`;
+}
+
+function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderHonors(); persist(); }
 
 function route() {
   const hash = location.hash.slice(1);
-  const view = hash === 'methods' || hash === 'hits' ? hash : 'board';
-  for (const name of ['board', 'hits', 'methods']) {
+  const view = ['methods', 'hits', 'honors'].includes(hash) ? hash : 'board';
+  for (const name of ['board', 'hits', 'honors', 'methods']) {
     document.getElementById(`view-${name}`).hidden = view !== name;
     document.getElementById(`tab-${name}`).setAttribute('aria-current', view === name ? 'page' : 'false');
   }
@@ -461,6 +513,8 @@ document.getElementById('board-head').addEventListener('click', (e) => {
 });
 document.getElementById('board-body').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr) select(tr.dataset.gm); });
 document.getElementById('board-body').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(tr.dataset.gm); } });
+document.getElementById('view-honors').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr) { location.hash = slug(tr.dataset.gm); } });
+document.getElementById('view-honors').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = slug(tr.dataset.gm); } });
 window.addEventListener('hashchange', route);
 document.getElementById('weights').innerHTML = WEIGHTS.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
 render(); route();

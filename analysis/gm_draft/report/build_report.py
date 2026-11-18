@@ -3,8 +3,9 @@
 Usage (from the repo root, after run.py and composite.py):
     uv run python analysis/gm_draft/report/build_report.py
 
-Reads output/ (three composite versions, the plays/av/skill_epa pick outcomes and the plays trade
-ledgers), packs them into one JSON blob and writes report/gm_draft_report.html from template.html.
+Reads output/ (three composite versions, the plays/av/skill_epa pick outcomes, the plays trade
+ledgers and the honors from pro_bowls.py), packs them into one JSON blob and writes
+report/gm_draft_report.html from template.html.
 """
 import json
 import sys
@@ -46,7 +47,8 @@ def composite_rows(folder: str) -> dict[str, dict]:
 def pick_rows() -> list[list]:
     """Every pick since 2000, with its over-expected value under each measure.
 
-    :return: [gm, year, round, pick, team, player, position, plays, market, sqrt, av, skill_epa]
+    :return: [gm, year, round, pick, team, player, position, plays, market, sqrt, av, skill_epa,
+              probowls, allpro, probowls_over, allpro_over]
     """
     columns = ['pick_id', CREDIT, 'draft_year', 'round', 'pick', 'franchise', 'player', 'position']
     picks = pd.read_csv(OUTPUT_DIR / 'plays' / 'pick_outcomes.csv')
@@ -55,6 +57,9 @@ def pick_rows() -> list[list]:
                         ('av', 'av'), ('skill_epa', 'skill_epa')):
         outcomes = pd.read_csv(OUTPUT_DIR / folder / 'pick_outcomes.csv').set_index('pick_id')
         picks[key] = outcomes['seasons_over_expected'].reindex(picks.index).round(2)
+    honors = pd.read_csv(OUTPUT_DIR / 'pro_bowls' / 'pick_honors.csv').set_index('pick_id')
+    for column in ('probowls', 'allpro', 'probowls_over', 'allpro_over'):
+        picks[column] = honors[column].reindex(picks.index).round(2)
     picks = picks.sort_values(['draft_year', 'pick']).astype(object).where(picks.notna(), None)
     return picks.reset_index(drop=True).values.tolist()
 
@@ -78,6 +83,19 @@ def trade_rows() -> list[list]:
         sides[key] = net
     sides = sides.reset_index().sort_values('date')
     return sides[['gm', 'date', 'franchise', 'received', 'gave', 'plays', 'market', 'sqrt']].values.tolist()
+
+
+def honor_rows(executives: list[str]) -> dict[str, list]:
+    """Pro Bowl and All-Pro totals for each leaderboard GM.
+
+    :param executives: GMs on the leaderboard
+    :return: {gm: [pro bowls, expected, over, over per draft, low, high,
+                   all-pros, expected, over, over per draft, low, high, pro bowlers, all-pro players]}
+    """
+    table = pd.read_csv(OUTPUT_DIR / 'pro_bowls' / 'gm_honors.csv').set_index('executive').reindex(executives)
+    fields = [f'{honor}{suffix}' for honor in ('probowls', 'allpro')
+              for suffix in ('', '_expected', '_over', '_over_per_draft', '_ci90_low', '_ci90_high')]
+    return dict(zip(executives, table[[*fields, 'pro_bowlers', 'all_pro_players']].values.tolist()))
 
 
 def clean(value: object) -> object:
@@ -105,7 +123,8 @@ def build() -> Path:
     composites = {key: composite_rows(folder) for key, (folder, _) in VERSIONS.items()}
     info = pd.read_csv(OUTPUT_DIR / 'composite_plays_market' / 'composite.csv')
     gms = info[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
-    data = {'gms': gms, 'versions': composites, 'picks': pick_rows(), 'trades': trade_rows()}
+    data = {'gms': gms, 'versions': composites, 'picks': pick_rows(), 'trades': trade_rows(),
+            'honors': honor_rows(info['executive'].tolist())}
     blob = json.dumps(clean(data), separators=(',', ':'), allow_nan=False)
     template = (REPORT_DIR / 'template.html').read_text(encoding='utf-8')
     page_path = REPORT_DIR / 'gm_draft_report.html'

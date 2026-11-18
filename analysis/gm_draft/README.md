@@ -344,3 +344,20 @@ positional-value lens is the fix: `--plays-version plays_market` (see Positional
   value runs judge each pick against its own position on purpose, since playing time can't tell a
   good QB from a bad one.
 - Free agency, which sits outside draft capital by design.
+
+## Pro Bowls and All-Pros (`pro_bowls.py`)
+
+"GMs who are good at finding Pro Bowlers, even if it wasn't on their team." Not part of the
+composite.
+
+```bash
+uv run python analysis/gm_draft/pro_bowls.py   # → output/pro_bowls/gm_honors.csv, pick_honors.csv
+```
+
+- **Counts:** career Pro Bowls and first-team AP All-Pros per pick, with any team (PFR via nflverse
+  `draft_picks`). There's no year or team for each selection, so a player who made it after leaving
+  still counts for the drafting GM.
+- **Grading:** the same as everything else: each pick is compared with picks within ±6 slots in
+  the same class (excluding itself), so young classes aren't penalized. GM totals and per-draft
+  rates, with a 90% range from comparable-pick variance.
+- **On the report page:** the "Pro Bowl haul" tab.
