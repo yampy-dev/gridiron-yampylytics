@@ -1,0 +1,378 @@
+<title>GM Draft Report Card</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a scouting-department board. Leaderboard on the left, a GM's scouting card pinned on the right; stacks on phones. */
+:root {
+  --bg: #f2f4f1; --surface: #ffffff; --ink: #18211c; --muted: #5a685f; --line: #d5dcd5;
+  --accent: #235e8e; --accent-soft: #e2ecf4; --hit: #2c7a4d; --hit-soft: #dbeee1; --miss: #ad432e; --miss-soft: #f5e0da;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1512; --surface: #161e1a; --ink: #e3e9e5; --muted: #93a29a; --line: #2b3631;
+  --accent: #82b4dd; --accent-soft: #1b2b37; --hit: #6fc492; --hit-soft: #183025; --miss: #e68b74; --miss-soft: #38211b; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f1512; --surface: #161e1a; --ink: #e3e9e5; --muted: #93a29a; --line: #2b3631;
+  --accent: #82b4dd; --accent-soft: #1b2b37; --hit: #6fc492; --hit-soft: #183025; --miss: #e68b74; --miss-soft: #38211b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1; text-transform: uppercase; }
+h2 { font-size: 26px; line-height: 1.1; text-transform: uppercase; }
+h3 { font-size: 18px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.eyebrow { font: 600 12px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.lede { max-width: 68ch; color: var(--muted); margin: 8px 0 0; }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 6px; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, th button:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.control { display: grid; gap: 6px; }
+.control > span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: 500 14px var(--font-body); color: var(--muted); background: none; border: 0; padding: 8px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+input[type="search"] { font: 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; width: 220px; max-width: 100%; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+th button { all: unset; cursor: pointer; }
+th button[data-active="true"] { color: var(--ink); }
+th.r, td.r { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--accent-soft); }
+tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.gm-name { font-weight: 600; }
+.gm-sub { font-size: 12px; color: var(--muted); }
+.rank { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.chip { display: inline-block; min-width: 2.4em; text-align: center; padding: 1px 6px; border-radius: 4px; font: 500 13px var(--font-data); font-variant-numeric: tabular-nums; }
+.chip.top { background: var(--hit-soft); color: var(--hit); }
+.chip.bottom { background: var(--miss-soft); color: var(--miss); }
+.chip.mid { color: var(--muted); }
+svg text { fill: var(--muted); font: 10px var(--font-data); }
+.range-cell svg { display: block; width: 180px; height: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow-y: auto; }
+.card-head { display: grid; gap: 4px; }
+.card-head h2 { font-size: 32px; }
+.verdict { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.verdict .big { font: 700 44px/1 var(--font-display); }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.pill.good { background: var(--hit-soft); color: var(--hit); }
+.pill.bad { background: var(--miss-soft); color: var(--miss); }
+.pill.even { background: var(--accent-soft); color: var(--accent); }
+.lens-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 13px; }
+.lens-row svg { width: 100%; height: 20px; display: block; }
+.section { display: grid; gap: 8px; }
+.pick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.pick-list li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.pick-list .slot { color: var(--muted); font-family: var(--font-data); font-size: 12px; }
+.pick-list .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos { color: var(--muted); font-size: 12px; }
+.plus { color: var(--hit); } .minus { color: var(--miss); }
+.trade { font-size: 13px; display: grid; gap: 2px; padding-block: 6px; border-top: 1px solid var(--line); }
+.trade:first-child { border-top: 0; }
+.trade .top { display: flex; justify-content: space-between; gap: 8px; }
+.trade .assets { color: var(--muted); font-size: 12px; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; }
+.mini-scroll { overflow-x: auto; margin-top: 8px; }
+.mini-scroll table { font-size: 12px; }
+.mini-scroll th, .mini-scroll td { padding: 4px 6px; }
+.classes svg { width: 100%; height: auto; display: block; }
+.methods { display: grid; gap: 28px; max-width: 76ch; }
+.methods section { display: grid; gap: 8px; }
+.methods p, .methods li { margin: 0; }
+.methods ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.weights { display: flex; flex-wrap: wrap; gap: 6px; }
+.weights span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font: 13px var(--font-data); background: var(--surface); }
+.lens-table { width: auto; background: var(--surface); border: 1px solid var(--line); }
+.lens-table td, .lens-table th { white-space: normal; }
+@media (max-width: 980px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .card { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 640px) { .hide-sm { display: none; } .range-cell svg { width: 110px; } }
+@media (prefers-reduced-motion: no-preference) { tbody tr { transition: background .12s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">NFL drafts 2000–2026 · GMs with 4+ drafts</span>
+    <h1>GM Draft Report Card</h1>
+    <p class="lede">What did each GM do with his draft capital? Every pick is graded against picks from nearby slots in the same draft class, and every trade in the same currency. Lenses are blended into one score with a 90% range.</p>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#board" id="tab-board">Leaderboard</a>
+    <a href="#methods" id="tab-methods">How it's scored</a>
+  </nav>
+
+  <div id="view-board" class="board-view" style="display:grid; gap:16px">
+    <div class="controls">
+      <div class="control"><span>Playing time</span>
+        <div class="seg" id="ctl-version" role="group" aria-label="Playing time version">
+          <button data-v="market">Salary-weighted</button><button data-v="original">Unweighted</button><button data-v="sqrt">Softened</button>
+        </div></div>
+      <div class="control"><span>Scores</span>
+        <div class="seg" id="ctl-kind" role="group" aria-label="Score type">
+          <button data-v="shrunk">Shrunk</button><button data-v="raw">Raw</button>
+        </div></div>
+      <div class="control"><span>Includes</span>
+        <div class="seg" id="ctl-scope" role="group" aria-label="What's included">
+          <button data-v="overall">Drafts + trades</button><button data-v="draft">Drafts only</button>
+        </div></div>
+      <label class="control"><span>Find a GM</span><input type="search" id="ctl-search" placeholder="Name or team"></label>
+    </div>
+    <p class="note" id="board-note"></p>
+    <div class="board">
+      <div class="table-scroll">
+        <table>
+          <thead><tr id="board-head"></tr></thead>
+          <tbody id="board-body"></tbody>
+        </table>
+      </div>
+      <aside class="card" id="card" aria-live="polite"></aside>
+    </div>
+  </div>
+
+  <div id="view-methods" class="methods" hidden>
+    <section>
+      <h2>The question</h2>
+      <p>A GM's job is to turn draft picks into players who play football. So every pick is measured by what the player gave his team, compared with what picks from the same part of the draft usually give.</p>
+    </section>
+    <section>
+      <h2>Who gets credit</h2>
+      <p>Each team's draft is credited to whoever had the final say, which isn't always the person with the GM title. Bill Belichick, Pete Carroll, Al Davis and Jerry Jones get credit for their teams' drafts. A handful of unclear cases (the early-2000s Rams, for example) are judgment calls, recorded so they can be changed and re-run.</p>
+    </section>
+    <section>
+      <h2>How a pick is graded</h2>
+      <ul>
+        <li><strong>Value:</strong> each season with the drafting team counts, plus seasons with a team he was traded to, so a GM isn't blamed when a successor trades his good player away.</li>
+        <li><strong>Expected:</strong> the average for picks within 6 slots <em>in the same draft class</em>, over the same number of seasons. Comparing within a class cancels out data changes between eras and the fact that recent picks have had less time.</li>
+        <li><strong>Over expected</strong> is value minus expected. Every class averages about zero.</li>
+        <li><strong>Draft-day swaps</strong> (Eli Manning and Philip Rivers) are credited to the team that ended up with the player.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Trades</h2>
+      <p>Trades use the same currency. A pick is worth what its slot usually gives. A player is worth what he actually gave his new team. Both sides of every trade add up to zero. Trade data starts in 2002, so 2000–01 drafts are graded on picks only.</p>
+    </section>
+    <section>
+      <h2>The four lenses</h2>
+      <div class="table-scroll" style="width:fit-content; max-width:100%">
+      <table class="lens-table">
+        <thead><tr><th>Lens</th><th>One season is worth</th><th>Weight</th></tr></thead>
+        <tbody>
+          <tr><td>Playing time</td><td>Snaps compared with a typical starter at his position (1.0 = a full starter season). Depth charts before 2013.</td><td class="num">1</td></tr>
+          <tr><td>Production</td><td>Pro Football Reference's Approximate Value with the drafting team.</td><td class="num">1</td></tr>
+          <tr><td>Efficiency</td><td>EPA above what a backup would produce on the same plays. QB, RB, WR and TE picks only, so half weight.</td><td class="num">0.5</td></tr>
+          <tr><td>Trades</td><td>Playing time received minus playing time given up.</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Each lens is turned into standard deviations from the average GM, then blended. The ranks in the leaderboard are out of 86.</p>
+    </section>
+    <section>
+      <h2>Playing-time versions</h2>
+      <ul>
+        <li><strong>Unweighted:</strong> a season from a long snapper counts the same as a season from a quarterback.</li>
+        <li><strong>Salary-weighted</strong> (default): each season is weighted by what the league pays a starter at that position (average cap share of the top veteran contracts, 2017–25). Each pick is also judged against its own position, so taking a QB isn't rewarded by itself; a QB bust costs about three times a linebacker bust.</li>
+        <li><strong>Softened:</strong> the square root of the salary weights, so quarterbacks matter less.</li>
+      </ul>
+      <div class="weights" id="weights"></div>
+    </section>
+    <section>
+      <h2>Shrunk or raw</h2>
+      <p>Raw scores are the lens scores as they come. Shrunk scores pull each GM toward average by how noisy his record is, using the same rule for everyone: fewer picks means more pull. That keeps a GM with two lucky picks from outranking a long track record.</p>
+    </section>
+    <section>
+      <h2>Ranges</h2>
+      <p>The bar in each row is a 90% range built from how much comparable picks vary. It assumes the lenses' errors move together, since they share the same picks, so the ranges lean wide. A bar entirely right of zero (green) is clearly above average; entirely left (red), clearly below. Most GMs overlap zero.</p>
+    </section>
+    <section>
+      <h2>What it can't see</h2>
+      <ul>
+        <li><strong>Playing time isn't quality.</strong> A bad starter racks up snaps. Stafford for Goff scores as a big loss for the Rams, though it won them a Super Bowl.</li>
+        <li><strong>Production has the same blind spot.</strong> Approximate Value for linemen and most defenders is mostly games started on a good team.</li>
+        <li><strong>Efficiency sees skill players only.</strong> A GM whose hits were skill players and whose misses were on defense looks better there than he should (Ryan Grigson).</li>
+        <li><strong>Obvious picks count as skill.</strong> Taking Andrew Luck first overall gets the same credit as finding a player nobody else saw.</li>
+        <li><strong>Free agency</strong> is outside the question by design.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const LENSES = [['playing_time', 'Play time'], ['production', 'Production'], ['efficiency', 'Efficiency'], ['trades', 'Trades']];
+const PICK_KEY = { market: 8, original: 7, sqrt: 9 };   // index into a pick row
+const TRADE_KEY = { market: 6, original: 5, sqrt: 7 };  // index into a trade row
+const VERSION_LABEL = { market: 'salary-weighted', original: 'unweighted', sqrt: 'softened' };
+const WEIGHTS = [['QB', 3.17], ['DL', 1.39], ['WR', 1.11], ['TE', 1.03], ['OL', 1.02], ['RB', 0.88], ['S', 0.85], ['CB', 0.83], ['LB', 0.65], ['K', 0.40], ['P', 0.28], ['LS', 0.14]];
+const N = D.gms.length;
+const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
+const gmInfo = Object.fromEntries(D.gms.map(([name, teams, first, last, drafts, picks, trades]) => [name, { name, teams, first, last, drafts, picks, trades }]));
+const picksBy = {}; D.picks.forEach((p) => (picksBy[p[0]] ??= []).push(p));
+const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
+
+const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report') || '{}'); } catch { return {}; } })();
+const state = { version: saved.version || 'market', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson' };
+const persist = () => { try { localStorage.setItem('gm-report', JSON.stringify({ version: state.version, kind: state.kind, scope: state.scope })); } catch {} };
+
+function scoreOf(name) { return D.versions[state.version][name][`${state.scope}_${state.kind}`]; }
+function tier(rank) { return rank == null ? 'mid' : rank <= N / 3 ? 'top' : rank > 2 * N / 3 ? 'bottom' : 'mid'; }
+function rangeSvg(score, lo, hi, min, max, width = 180) {
+  const x = (v) => 6 + (v - min) / (max - min) * (width - 12);
+  const color = lo > 0 ? 'var(--hit)' : hi < 0 ? 'var(--miss)' : 'var(--accent)';
+  return `<svg viewBox="0 0 ${width} 18" aria-hidden="true"><line x1="${x(0)}" x2="${x(0)}" y1="1" y2="17" stroke="var(--line)" stroke-width="1"/>`
+    + `<line x1="${x(lo)}" x2="${x(hi)}" y1="9" y2="9" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<circle cx="${x(score)}" cy="9" r="4" fill="${color}"/></svg>`;
+}
+
+function renderControls() {
+  for (const [id, key] of [['ctl-version', 'version'], ['ctl-kind', 'kind'], ['ctl-scope', 'scope']]) {
+    document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[key])));
+  }
+  document.getElementById('board-note').textContent = `Showing ${state.kind} ${state.scope === 'overall' ? 'drafts + trades' : 'draft-only'} composite, ${VERSION_LABEL[state.version]} playing time. Click a GM for his scouting card. Lens ranks: green = top third, red = bottom third.`;
+}
+
+const COLUMNS = [
+  ['rank', 'Rank', 'r'], ['name', 'GM', ''], ['range', '90% range', 'hide-sm'], ['score', 'Score', 'r'],
+  ['playing_time', 'Play time', 'r'], ['production', 'Prod.', 'r hide-sm'], ['efficiency', 'Eff.', 'r hide-sm'], ['trades', 'Trades', 'r'], ['spread', 'Spread', 'r hide-sm'],
+];
+function renderBoard() {
+  const scores = D.gms.map(([name]) => scoreOf(name));
+  const min = Math.min(0, ...scores.map((s) => s[1])), max = Math.max(0, ...scores.map((s) => s[2]));
+  const ver = D.versions[state.version];
+  const q = state.search.trim().toLowerCase();
+  let rows = D.gms.map(([name]) => name).filter((name) => !q || name.toLowerCase().includes(q) || gmInfo[name].teams.toLowerCase().includes(q));
+  const key = (name) => {
+    if (state.sort === 'name') return name.split(' ').slice(-1)[0];
+    if (state.sort === 'rank' || state.sort === 'score' || state.sort === 'range') return scoreOf(name)[3];
+    if (state.sort === 'spread') return -(ver[name].spread ?? -1);
+    return ver[name].lens[state.sort][2] ?? 999;
+  };
+  rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * state.dir);
+  document.getElementById('board-head').innerHTML = COLUMNS.map(([k, label, cls]) =>
+    `<th class="${cls}"><button data-sort="${k}" data-active="${state.sort === k}">${label}${state.sort === k ? (state.dir > 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('');
+  document.getElementById('board-body').innerHTML = rows.map((name) => {
+    const g = gmInfo[name], s = scoreOf(name), v = ver[name];
+    const chips = LENSES.map(([lens], i) => { const r = v.lens[lens][2]; return `<td class="${COLUMNS[4 + i][2]}"><span class="chip ${tier(r)}">${r ?? '–'}</span></td>`; }).join('');
+    return `<tr tabindex="0" data-gm="${esc(name)}" aria-selected="${name === state.selected}">`
+      + `<td class="r"><span class="rank">${s[3]}</span></td>`
+      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
+      + `<td class="range-cell hide-sm">${rangeSvg(s[0], s[1], s[2], min, max)}</td>`
+      + `<td class="r num">${fmt(s[0])}</td>${chips}<td class="r num hide-sm">${v.spread ?? '–'}</td></tr>`;
+  }).join('') || `<tr><td colspan="9">No GM matches “${esc(state.search)}”.</td></tr>`;
+}
+
+function lensBar(z, ci) {
+  if (z == null) return '<svg viewBox="0 0 200 20" aria-hidden="true"><text x="100" y="14" text-anchor="middle">no skill picks</text></svg>';
+  const x = (v) => 100 + Math.max(-3, Math.min(3, v)) / 3 * 92;
+  const color = z - ci > 0 ? 'var(--hit)' : z + ci < 0 ? 'var(--miss)' : 'var(--accent)';
+  return `<svg viewBox="0 0 200 20" aria-hidden="true"><line x1="100" x2="100" y1="2" y2="18" stroke="var(--line)"/>`
+    + `<line x1="${x(z - ci)}" x2="${x(z + ci)}" y1="10" y2="10" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<rect x="${Math.min(x(0), x(z))}" y="6" width="${Math.abs(x(z) - x(0))}" height="8" rx="2" fill="${color}"/></svg>`;
+}
+
+function classChart(picks, idx) {
+  const byYear = {};
+  picks.forEach((p) => { byYear[p[1]] = (byYear[p[1]] || 0) + (p[idx] || 0); });
+  const years = Object.keys(byYear).map(Number).sort((a, b) => a - b);
+  const vals = years.map((y) => byYear[y]);
+  const lim = Math.max(1, ...vals.map(Math.abs));
+  const w = 360, h = 150, mid = 70, bw = Math.min(26, (w - 20) / years.length - 4);
+  const step = (w - 20) / years.length;
+  const bars = years.map((y, i) => {
+    const v = byYear[y], bh = Math.abs(v) / lim * 56, x = 10 + i * step + (step - bw) / 2;
+    const fill = v >= 0 ? 'var(--hit)' : 'var(--miss)';
+    const label = years.length <= 14 || i % 2 === 0 ? `<text x="${x + bw / 2}" y="${h - 4}" text-anchor="middle">'${String(y).slice(2)}</text>` : '';
+    const val = `<text x="${x + bw / 2}" y="${v >= 0 ? mid - bh - 3 : mid + bh + 10}" text-anchor="middle">${fmt(v, 1)}</text>`;
+    return `<rect x="${x}" y="${v >= 0 ? mid - bh : mid}" width="${bw}" height="${Math.max(bh, 1)}" rx="2" fill="${fill}"><title>${y}: ${fmt(v, 1)}</title></rect>${years.length <= 10 ? val : ''}${label}`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Seasons over expected by draft class"><line x1="6" x2="${w - 6}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>${bars}</svg>`;
+}
+
+function pickLine(p, idx) {
+  const v = p[idx];
+  return `<li><span class="slot">${p[1]} R${p[2]} #${p[3]}</span><span class="who">${esc(p[5])} <span class="pos">${esc(p[6])}</span></span><span class="num ${v >= 0 ? 'plus' : 'minus'}">${fmt(v, 1)}</span></li>`;
+}
+
+function renderCard() {
+  const name = state.selected, g = gmInfo[name], v = D.versions[state.version][name], s = scoreOf(name);
+  const pidx = PICK_KEY[state.version], tidx = TRADE_KEY[state.version];
+  const picks = picksBy[name] || [], trades = tradesBy[name] || [];
+  const ranked = picks.filter((p) => p[pidx] != null).sort((a, b) => b[pidx] - a[pidx]);
+  const verdict = s[1] > 0 ? ['good', 'Clearly above average'] : s[2] < 0 ? ['bad', 'Clearly below average'] : ['even', 'Range overlaps average'];
+  const tradeSorted = trades.filter((t) => t[tidx] != null).sort((a, b) => b[tidx] - a[tidx]);
+  const tradeHtml = (t) => `<div class="trade"><div class="top"><span>${t[1]} · ${esc(t[2])}</span><span class="num ${t[tidx] >= 0 ? 'plus' : 'minus'}">${fmt(t[tidx], 1)}</span></div>`
+    + `<div class="assets">Got: ${esc(t[3]) || '—'}</div><div class="assets">Gave: ${esc(t[4]) || '—'}</div></div>`;
+  const allPicks = picks.map((p) => `<tr><td class="num">${p[1]}</td><td class="num">${p[3]}</td><td>${esc(p[5])}</td><td>${esc(p[6])}</td><td>${esc(p[4])}</td>`
+    + `<td class="r num ${p[pidx] >= 0 ? 'plus' : 'minus'}">${fmt(p[pidx], 1)}</td><td class="r num">${fmt(p[10], 1)}</td><td class="r num">${p[11] == null ? '' : fmt(p[11], 1)}</td></tr>`).join('');
+  document.getElementById('card').innerHTML = `
+    <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
+      <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
+    <div class="verdict"><span class="big">#${s[3]}</span><span class="gm-sub">of ${N}</span><span class="num">${fmt(s[0])} (${fmt(s[1])} to ${fmt(s[2])})</span><span class="pill ${verdict[0]}">${verdict[1]}</span></div>
+    <div class="section"><h3>Lenses</h3>
+      ${LENSES.map(([lens, label]) => { const [z, ci, r] = v.lens[lens]; return `<div class="lens-row"><span>${label}</span>${lensBar(z, ci)}<span class="chip ${tier(r)}">${r ?? '–'}</span></div>`; }).join('')}
+      <p class="note">Bars: standard deviations from the average GM, with 90% range. Draft lenses disagree by ${v.spread ?? '–'} ranks.</p></div>
+    <div class="section classes"><h3>Class by class</h3>${classChart(picks, pidx)}<p class="note">Starter-seasons over expected per draft class (${VERSION_LABEL[state.version]}).</p></div>
+    <div class="section"><h3>Best picks</h3><ul class="pick-list">${ranked.slice(0, 5).map((p) => pickLine(p, pidx)).join('')}</ul></div>
+    <div class="section"><h3>Worst picks</h3><ul class="pick-list">${ranked.slice(-5).reverse().map((p) => pickLine(p, pidx)).join('')}</ul>
+      <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Play time</th><th class="r">AV</th><th class="r">Skill EPA</th></tr></thead><tbody>${allPicks}</tbody></table></div>
+      <p class="note">All values over expected. AV: Approximate Value over expected. Skill EPA: QB/RB/WR/TE only.</p></details></div>
+    <div class="section"><h3>Trades</h3>${trades.length ? `
+      <div>${tradeSorted.slice(0, 2).map(tradeHtml).join('')}${tradeSorted.length > 3 ? tradeSorted.slice(-2).map(tradeHtml).join('') : tradeSorted.slice(2).map(tradeHtml).join('')}</div>
+      ${tradeSorted.length > 4 ? `<details><summary>All ${tradeSorted.length} trades</summary><div>${tradeSorted.map(tradeHtml).join('')}</div></details>` : ''}
+      <p class="note">Net starter-seasons for his team. Best and worst shown.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
+}
+
+function render() { renderControls(); renderBoard(); renderCard(); persist(); }
+
+function route() {
+  const hash = location.hash.slice(1);
+  const methods = hash === 'methods';
+  document.getElementById('view-board').hidden = methods;
+  document.getElementById('view-methods').hidden = !methods;
+  document.getElementById('tab-board').setAttribute('aria-current', methods ? 'false' : 'page');
+  document.getElementById('tab-methods').setAttribute('aria-current', methods ? 'page' : 'false');
+  const match = D.gms.find(([name]) => slug(name) === hash);
+  if (match) { state.selected = match[0]; render(); }
+}
+
+function select(name) {
+  state.selected = name;
+  history.replaceState(null, '', '#' + slug(name));
+  render();
+  if (window.matchMedia('(max-width: 980px)').matches) document.getElementById('card').scrollIntoView({ block: 'start' });
+}
+
+document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state[{ 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope' }[seg.id]] = b.dataset.v; render();
+}));
+document.getElementById('ctl-search').addEventListener('input', (e) => { state.search = e.target.value; renderBoard(); });
+document.getElementById('board-head').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.sort === 'score' || b.dataset.sort === 'range' ? 'rank' : b.dataset.sort;
+  state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderBoard();
+});
+document.getElementById('board-body').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr) select(tr.dataset.gm); });
+document.getElementById('board-body').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(tr.dataset.gm); } });
+window.addEventListener('hashchange', route);
+document.getElementById('weights').innerHTML = WEIGHTS.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
+render(); route();
+</script>
