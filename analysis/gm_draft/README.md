@@ -19,6 +19,28 @@ from the same draft slots usually do, and did their trades bring back more than 
 and special-teams players earn partial credit, and heavy-usage players (a bell-cow RB, an
 every-down DL) can go above 1.
 
+## At a glance
+
+- **Who gets credit:** `data/reference/draft_gms.csv` names two people per team-draft (2000–2026):
+  `gm_title` (who held the title) and `final_say` (who actually ran the draft, e.g. Belichick,
+  Al Davis). Hand corrections, each tagged sourced / memory / judgment, are in
+  `draft_gm_overrides.csv`.
+- **How a pick is graded:** its value with the team (and any team it traded him to) minus what
+  picks within ±6 slots **in the same class** usually gave over the same seasons. Every class
+  averages ~0, so data eras and recency cancel out.
+- **Trades:** one currency. Picks are worth their slot's expected value, players what they gave the
+  new team. Every trade sums to zero. Trade data starts in 2002.
+- **GM score:** draft over expected + trade net, per draft run, with a 90% range from how much
+  comparable picks vary.
+- **Positional value** (`--position-value market`): seasons weighted by the position's veteran
+  salary market (QB 3.17 … LS 0.14), and each pick judged against its own position so drafting a
+  QB isn't rewarded by itself. Output: `plays_market`.
+- **Composite** (`composite.py`): playing time, production (AV), efficiency (skill EPA, half weight)
+  and trades, each standardized, blended raw and shrunk, with ranges and a lens-agreement spread.
+  Main version: `output/composite_plays_market/`.
+- **Biggest caveats:** playing time isn't quality (Stafford-for-Goff scores as a loss); AV is mostly
+  playing time too; efficiency sees only skill picks; obvious picks (Luck at #1) count as skill.
+
 ## Run it
 
 ```bash
