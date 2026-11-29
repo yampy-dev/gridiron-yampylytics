@@ -27,7 +27,6 @@ edition,season,franchise,full_name,position,overall,age
 2002,2001,,Anthony Brown,RT,65,27.0
 2002,2001,SEA,Eric King,RG,65,25.0
 2002,2001,,Kivuusama Mays,MLB,64,25.0
-2002,2001,,Doug Johnson,QB,64,27.0
 2002,2001,,Jamie Asher,TE,64,27.0
 2002,2001,,Darnell McDonald,WR,64,24.0
 2002,2001,BUF,Randall Cummins,C,63,23.0
@@ -109,7 +108,6 @@ edition,season,franchise,full_name,position,overall,age
 2002,2001,IND,John Merandi,C,50,23.0
 2002,2001,PHI,John Romero,RG,50,23.0
 2002,2001,,Mike Gisler,C,50,31.0
-2002,2001,NE,Greg Robinson-Randall,RT,50,22.0
 2002,2001,,Eric Smedley,SS,49,27.0
 2002,2001,,Marion Forbes,SS,49,28.0
 2002,2001,,Scott Greene,FB,48,28.0
@@ -135,15 +133,11 @@ edition,season,franchise,full_name,position,overall,age
 2002,2001,,Casey Weldon,QB,39,31.0
 2002,2001,,Wally Richardson,QB,38,26.0
 2002,2001,,Lance Scott,C,33,27.0
-2003,2002,PIT,Marvin Smith,RT,82,
-2003,2002,CIN,Darney Scott,WR,75,
-2003,2002,DET,Brendan Stai,RG,74,
 2003,2002,NYG,William Peterson,CB,70,
 2003,2002,NE,Antoine Womack,HB,69,
 2003,2002,HOU,Max Lane,RT,67,
 2003,2002,HOU,Clif Groce,FB,65,
 2003,2002,NO,John Romero,C,64,
-2003,2002,BUF,Eric Flowers,RE,62,
 2003,2002,GB,Herbet Goodman,HB,62,
 2003,2002,HOU,Allen Alridge,MLB,62,
 2003,2002,JAX,Tim Marabito,DT,62,
@@ -154,14 +148,12 @@ edition,season,franchise,full_name,position,overall,age
 2003,2002,SEA,Damon Hodge,WR,58,
 2003,2002,BUF,Jarrett Ferguson,FB,57,
 2003,2002,TB,Byron Hanspard,HB,57,
-2003,2002,CLE,Marquis Smith,ROLB,55,
 2003,2002,NYJ,Matt Farmer,WR,55,
 2003,2002,LAC,Al Fontenot,LE,55,
 2003,2002,LA,Kualana Noa,LG,55,
 2003,2002,BUF,Lief Larsen,DT,54,
 2003,2002,TEN,Juqua Thomas,LE,54,
 2003,2002,NO,Jeff Lewis,QB,53,
-2003,2002,DAL,Oatrick Dennis,CB,52,
 2003,2002,LA,Francis St. Paul,WR,52,
 2003,2002,CHI,Bryan Fletcher,TE,51,
 2003,2002,MIA,Zak Kustok,QB,51,
@@ -205,7 +197,6 @@ edition,season,franchise,full_name,position,overall,age
 2004,2003,,P.Jeffers,WR,66,30.0
 2004,2003,,S.Dawkins,WR,66,32.0
 2004,2003,PIT,Calvin Collins,RG,66,28.0
-2004,2003,SEA,Marcus Bell,LOLB,66,26.0
 2004,2003,ATL,C.#21,CB,66,22.0
 2004,2003,MIA,L.#77,LT,66,22.0
 2004,2003,LAC,L.#74,LT,66,23.0
@@ -255,7 +246,6 @@ edition,season,franchise,full_name,position,overall,age
 2004,2003,,Jim Druckenmiller,QB,59,30.0
 2004,2003,TEN,R.#74,RG,59,24.0
 2004,2003,PIT,Tim Levcik,QB,59,23.0
-2004,2003,DAL,John Nix,DT,59,24.0
 2004,2003,TB,L.#75,LG,59,23.0
 2004,2003,,Z.Quaccia,C,58,24.0
 2004,2003,TB,C.#22,CB,58,22.0
@@ -282,7 +272,6 @@ edition,season,franchise,full_name,position,overall,age
 2004,2003,IND,Hans Olsen,LG,55,26.0
 2004,2003,LAC,Dahrran Diedreck,HB,55,23.0
 2004,2003,,M.Cody,WR,54,31.0
-2004,2003,,D.Johnson,DT,54,26.0
 2004,2003,TEN,Juqua Thomas,LE,54,25.0
 2004,2003,NE,Ken Kocher,DT,54,23.0
 2004,2003,DAL,Woody Dantzler,FS,54,23.0
@@ -313,12 +302,12 @@ edition,season,franchise,full_name,position,overall,age
 2004,2003,,S.Bellisari,FS,47,23.0
 2004,2003,,D.O'Leary,TE,44,25.0
 2004,2003,JAX,Jay Humphrey,RT,44,27.0
+2004,2003,,B.Scott,MLB,43,24.0
 2004,2003,,C.Gizzi,MLB,39,28.0
 2004,2003,,Giovanni Carmazzi,QB,38,26.0
 2005,2004,MIA,Ricky Williams,HB,94,
 2005,2004,NYG,William Peterson,CB,86,
 2005,2004,KC,Donald Willis,RG,85,
-2005,2004,NE,Rodney Bailey,RE,82,
 2005,2004,DAL,RT #79,RT,75,
 2005,2004,CIN,FS #40,FS,73,
 2005,2004,SEA,LG #75,LG,70,
@@ -377,9 +366,7 @@ edition,season,franchise,full_name,position,overall,age
 2005,2004,SF,Antuan Simmons,CB,56,
 2005,2004,IND,Rex Richards,LG,52,
 06,2005,NYG,William Peterson,CB,86,
-06,2005,GB,Nick Luchey,FB,85,
 06,2005,JAX,Chris Fuamatu-Ma',FB,77,
-06,2005,NE,Rodney Bailey,DT,76,
 06,2005,DEN,Maurice Clarett,HB,73,
 06,2005,CAR,Bryan Knight,ROLB,70,
 06,2005,NE,Victor Leyva,LT,70,
@@ -433,19 +420,15 @@ edition,season,franchise,full_name,position,overall,age
 08,2007,JAX,Mike Walker,WR,74,
 08,2007,CHI,Chris Leak,QB,72,
 08,2007,PHI,Juqua Thomas,RE,72,
-08,2007,LV,Darnell Bing,SS,70,
 08,2007,DET,Darnell Sanders,TE,69,
 08,2007,WAS,Dallas Sartz,ROLB,66,
 08,2007,BAL,Andrew Powell,DT,64,
 08,2007,CAR,Chris Horn,WR,64,
 08,2007,NO,Anton Palepoi,LE,59,
 08,2007,MIA,Ryan Flinn,P,58,
-09,2008,BUF,Will James,CB,77,
 09,2008,DET,Corey Hulsey,C,71,
-09,2008,JAX,Mike Walker,WR,71,
 09,2008,NYJ,Artrell Hawkins,FS,71,
 09,2008,SF,Qasim Mitchell,LT,71,
-09,2008,NYJ,Darnell Bing,SS,70,
 09,2008,KC,Johnny Dingle,RE,68,
 09,2008,MIA,David Kircus,WR,68,
 09,2008,LAC,Brian Bonner,SS,67,
@@ -454,12 +437,10 @@ edition,season,franchise,full_name,position,overall,age
 10,2009,PIT,Jeremy Parquet,LG,72,24.0
 10,2009,DET,Damion Cook,LG,70,27.0
 10,2009,TB,Anthony Alabi,LT,67,28.0
-10,2009,JAX,Will James,CB,65,30.0
 10,2009,ATL,Aaron Kelly,WR,64,23.0
 10,2009,DEN,Lonnie Paxton,C,62,25.0
 10,2009,TB,Donte Nicholson,SS,62,24.0
 10,2009,DEN,Nic Clemons,RE,61,26.0
-10,2009,JAX,Mike Walker,WR,59,24.0
 10,2009,PHI,Tank Daniels,LOLB,59,28.0
 10,2009,DAL,Tim Anderson,DT,58,27.0
 10,2009,IND,Michael Okwo,LOLB,57,24.0
@@ -480,16 +461,12 @@ edition,season,franchise,full_name,position,overall,age
 11,2010,LV,Joey Thomas,CB,56,26.0
 11,2010,MIN,James Johnson,WR,55,
 11,2010,NYJ,Rodrique Wright,RE,47,26.0
-12,2011,BUF,Kevin Williams,DT,93,
-12,2011,LV,Zach Miller,TE,89,
-12,2011,NYG,Steve Smith,WR,84,
+12,2011,NYG,Michael Johnson,SS,75,
 12,2011,PHI,Rashad Jeanty,LOLB,74,
 12,2011,WAS,Macho Harris,SS,72,
 12,2011,LAC,Buster Davis,WR,71,
-12,2011,ATL,Thomas Johnson,DT,70,
 12,2011,CHI,Tank Tyler,DT,70,
 12,2011,BAL,Brandon Jones,WR,67,
-12,2011,LA,Chris Massey,FB,66,
 12,2011,CHI,Matt Gutierrez,QB,65,
 12,2011,IND,Cassius Vaughn,SS,64,
 12,2011,NE,L.J. Smith,TE,64,
@@ -517,7 +494,6 @@ edition,season,franchise,full_name,position,overall,age
 12,2011,LV,Glenn Pakulak,P,52,
 12,2011,NYJ,Brandon Long,LOLB,49,
 12,2011,NO,Jason Kyle,LOLB,46,
-13,2012,NE,Will Allen,CB,76,
 13,2012,IND,George Foster,RT,75,
 13,2012,ATL,Lofa Tatupu,MLB,75,
 13,2012,ATL,Vince Manuwai,RG,74,
@@ -527,7 +503,6 @@ edition,season,franchise,full_name,position,overall,age
 13,2012,CAR,Jyles Tucker,RE,71,
 13,2012,PIT,Troy Smith,QB,71,
 13,2012,JAX,Naufahu Tahi,FB,70,
-13,2012,JAX,Zach Miller,TE,69,
 13,2012,BUF,Scott McKillop,MLB,68,
 13,2012,CLE,Stanley Daniels,LG,68,
 13,2012,,Rennie Curran,ROLB,66,
@@ -576,7 +551,6 @@ edition,season,franchise,full_name,position,overall,age
 13,2012,LA,Mike Campbell,WR,59,
 13,2012,HOU,Rennie Moore Jr.,RE,59,
 13,2012,ARI,Chris Stewart,RG,58,
-13,2012,KC,Caleb Campbell,MLB,58,
 13,2012,DAL,Baraka Atkins,LOLB,58,
 13,2012,NYG,Janzen Jackson,CB,58,
 13,2012,ARI,Brandon Williams,ROLB,57,
@@ -606,8 +580,6 @@ edition,season,franchise,full_name,position,overall,age
 25 (2014),2013,MIN,Brandon Keith,RT,74,28.0
 25 (2014),2013,KC,Braden Wilson,FB,71,23.0
 25 (2014),2013,NYG,David Caldwell,SS,71,25.0
-25 (2014),2013,NO,Chris Givens,WR,71,24.0
-25 (2014),2013,TB,Zach Miller,TE,70,27.0
 25 (2014),2013,CLE,T.J. Conley,P,67,28.0
 25 (2014),2013,DAL,Brandon Underwood,FS,67,27.0
 25 (2014),2013,DAL,Carlton Mitchell,WR,67,25.0
@@ -653,7 +625,6 @@ edition,season,franchise,full_name,position,overall,age
 25 (2014),2013,PHI,Nick Miller,WR,56,26.0
 25 (2014),2013,BAL,Alex Silvestro,TE,52,24.0
 15,2014,NE,Will Smith,RE,78,
-15,2014,TB,Tim Wright,TE,74,
 15,2014,DEN,Eric Hagg,FS,73,
 15,2014,HOU,Mike Thomas,WR,73,
 15,2014,DEN,Cameron Morrah,TE,70,
@@ -688,7 +659,6 @@ edition,season,franchise,full_name,position,overall,age
 15,2014,CHI,Brandon Hartson,TE,54,
 16,2015,CLE,Phil Taylor,DT,80,
 16,2015,NE,Fred Davis,TE,75,
-16,2015,TB,Tim Wright,TE,74,
 16,2015,KC,Vaughn Martin,LE,72,
 16,2015,NE,Chris Jones,DT,71,
 16,2015,TEN,Jacoby Ford,WR,71,
@@ -702,7 +672,6 @@ edition,season,franchise,full_name,position,overall,age
 16,2015,TB,Dominique Brown,HB,66,
 16,2015,ATL,Ricky Havili-Heimuli,DT,66,
 16,2015,NYG,Robert Malone,P,66,
-16,2015,DET,Michael Williams,RT,66,
 16,2015,PIT,Miles Dieffenbach,RG,66,
 16,2015,CHI,Shane Carden,QB,65,
 16,2015,CIN,Terrelle Pryor,QB,65,
@@ -774,7 +743,6 @@ edition,season,franchise,full_name,position,overall,age
 17,2016,ATL,Shahbaz Ahmed,RG,61,
 17,2016,ATL,Ivan McLennan,ROLB,61,
 17,2016,DET,Isaiah Johnson,SS,61,
-17,2016,NE,Kamu Grugier-Hill,SS,61,
 17,2016,WAS,Mike Wakefield,LOLB,61,
 17,2016,TEN,Lamarcus Brutus,SS,61,
 17,2016,SF,Jered Bell,SS,60,
@@ -850,7 +818,6 @@ edition,season,franchise,full_name,position,overall,age
 19,2018,ARI,Matthew Oplinger,LOLB,63,22.0
 19,2018,SEA,Jacob Pugh,ROLB,63,22.0
 19,2018,ARI,Greg Pyke,LG,63,25.0
-19,2018,LA,Darrell Williams,RT,63,25.0
 19,2018,PIT,Jarvion Franklin,HB,62,22.0
 19,2018,JAX,Darius Jackson,RE,62,23.0
 19,2018,LAC,Nic Shimonek,QB,62,24.0
@@ -879,7 +846,6 @@ edition,season,franchise,full_name,position,overall,age
 19,2018,CLE,Fred Lauina,LG,57,23.0
 19,2018,MIN,Chris Gonzalez,RG,57,23.0
 19,2018,TB,Drew Ferris,TE,38,28.0
-20,2019,BAL,Iman Lewis-Marshall,CB,67,22.0
 20,2019,KC,Boobie Williams,HB,63,23.0
 20,2019,JAX,Tyre Brady,WR,63,24.0
 20,2019,BAL,Kaare Vedvik,P,63,25.0
@@ -896,7 +862,6 @@ edition,season,franchise,full_name,position,overall,age
 20,2019,NYG,Henre' Toliver,CB,54,22.0
 20,2019,LA,Vitas Hrynkiewicz,C,52,23.0
 21,2020,BAL,Bronson Rechsteiner,FB,69,22.0
-21,2020,BAL,Iman Lewis-Marshall,CB,67,23.0
 21,2020,KC,Tyler Newsome,P,65,25.0
 21,2020,KC,Andrew Soroh,SS,64,24.0
 21,2020,MIA,Michael Roberts,TE,63,26.0
@@ -912,9 +877,7 @@ edition,season,franchise,full_name,position,overall,age
 21,2020,BAL,Daishawn Dixon,LG,54,23.0
 21,2020,CAR,Frederick Mauigoa,C,54,22.0
 21,2020,LAC,Ryan Roberts,RT,50,23.0
-22,2021,BAL,Iman Lewis-Marshall,CB,67,24.0
 22,2021,LA,AJ Jackson,RT,57,23.0
-23,2022,BAL,Iman Lewis-Marshall,CB,67,25.0
 23,2022,DAL,Jonathan Garibay,K,67,23.0
 23,2022,JAX,Andrew Mevis,K,65,23.0
 23,2022,IND,CJ Verdell,HB,63,23.0
@@ -936,13 +899,10 @@ edition,season,franchise,full_name,position,overall,age
 23,2022,CIN,Tariqious Tisdale,LE,58,24.0
 23,2022,BAL,Trystan Colon-Castillo,C,57,24.0
 23,2022,IND,Jack Coan,QB,56,23.0
-24,2023,BUF,Boogie Basham Jr,LE,75,25.0
 24,2023,MIA,Michael Turk,P,68,25.0
-24,2023,LA,Tre'Vius Hodges-Tomlinson,CB,67,22.0
 24,2023,MIN,Jack Podlesny,K,66,23.0
 24,2023,SF,Avery Young,FS,65,23.0
 24,2023,JAX,Raymond Vohasek,DT,65,24.0
-24,2023,GB,Anthony Johnson Jr,SS,65,24.0
 24,2023,SF,Khalan Laborn,HB,64,24.0
 24,2023,DEN,Elliott Fry,K,64,28.0
 24,2023,LAC,Pokey Wilson,WR,64,24.0

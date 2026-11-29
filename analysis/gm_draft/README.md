@@ -14,6 +14,7 @@ from the same draft slots usually do, and did their trades bring back more than 
 | `av` | PFR Approximate Value earned with the drafting team (career total) | Did your picks produce, OL included? |
 | `av_career` | Weighted career AV with any team | Did your picks produce anywhere? |
 | `skill_epa` | EPA above a backup, scaled by position (QB/RB/WR/TE picks only) | Were your skill picks good, or just on the field? |
+| `madden` | EA Madden launch rating above replacement at his position (2000–2026, gaps filled and flagged) | Were your picks good players, at every position? |
 
 `plays` and `depth` are in units of **a typical starter at his position = 1.0** per season. Backups
 and special-teams players earn partial credit, and heavy-usage players (a bell-cow RB, an
@@ -327,6 +328,21 @@ Grigson's whole draft score is Luck (+11) and Hilton (+7); his other 36 picks to
 season, the same as a QB, because of position normalization. That mostly shows up in trades
 (Mike Maccagnan's best trade by this measure brought in long snapper Thomas Hennessy). A future
 positional-value lens is the fix: `--plays-version plays_market` (see Positional value).
+
+## Madden (`--measure madden`)
+
+Built in `analysis/madden/` (download, match to yamplayer_id, standardize, fill gaps). Each roster
+season is worth his rating's standard deviations above replacement (10th percentile) at his
+position, floored at 0; graded against same-class picks like everything else, trades included.
+`--position-value market` adds the salary weights; `--madden-rated-only` counts only real ratings
+(filled seasons get replacement level), the check on the gap-filling.
+
+- **Mostly agrees with what we had:** GM-level correlation 0.93 with AV and 0.87 with playing
+  time; playing time + AV explain 84% of it. As a whole lens it largely double-counts.
+- **What it adds:** quality per season. The picks it rates far above their playing time are
+  injury-shortened stars (Jordan Reed, Bob Sanders, Gronkowski, Nick Chubb).
+- **Caveats:** Madden's ratings are EA's opinion, partly built from reputation and past stats;
+  long snappers before ~2011 aren't rated (treated as average); punters' and kickers' ratings swing.
 
 ## Not yet included
 

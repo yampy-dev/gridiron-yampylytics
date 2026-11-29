@@ -1,0 +1,24 @@
+{
+  "label": "madden_rated_only",
+  "first_draft_year": 2000,
+  "last_season": 2026,
+  "pick_window": 6,
+  "draft_year_window": 0,
+  "min_weeks": 2,
+  "counted_statuses": [
+    "ACT",
+    "RES",
+    "INA",
+    "PUP"
+  ],
+  "measure": "madden",
+  "position_normalize": true,
+  "plays_cap": 1.5,
+  "draft_only": false,
+  "position_value": "none",
+  "market_first_season": 2017,
+  "market_last_season": 2025,
+  "expected_by": "slot",
+  "comparable_cap": 0.95,
+  "madden_fill": false
+}

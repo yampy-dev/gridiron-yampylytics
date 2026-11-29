@@ -4,6 +4,7 @@
 --   depth   (02a): depth level x how much that level plays at his position
 --   plays   (02a): actual snaps vs a typical starter at his position (2013+), depth before that
 --   skill_epa (02a_skill_epa): EPA above a backup, scaled by position (QB/RB/WR/TE picks only)
+--   madden  (02a_madden): Madden rating above replacement at his position, per roster season
 -- Then multiplied by his position's market weight (02a_position_value; 1 when position_value = none).
 CREATE OR REPLACE TEMP TABLE player_season_value AS
 WITH base AS (
@@ -31,6 +32,9 @@ UNION ALL
 SELECT season, franchise, yamplayer_id, gsis_id, value
 FROM skill_epa_seasons
 WHERE getvariable('measure') = 'skill_epa'
+UNION ALL
+SELECT season, franchise, yamplayer_id, gsis_id, value
+FROM madden_seasons
 )
 SELECT b.season, b.franchise, b.yamplayer_id, b.gsis_id, b.value * coalesce(ppw.weight, career.weight, 1.0) AS value
 FROM base AS b

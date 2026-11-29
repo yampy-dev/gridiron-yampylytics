@@ -17,6 +17,10 @@ Tiers, each tried only for rows still unmatched:
       position, only when exactly one player fits
     9 same season + team + position group, same last name, any first name (nicknames and name
       changes: Beanie = Chris Wells, Pacman = Adam Jones, Ochocinco = Chad Johnson)
+   10 same season, any team, last name + equivalent first name (Will James = William James);
+      runs right after tier 3
+A player matched by an earlier tier is off the table for the rest of that edition, so namesakes
+don't block each other (two Steve Smiths, two Zach Millers).
 Tier 1 skips the position and age checks (Madden's labels are sometimes stale); tier 2 allows a
 5-year age gap; the broader tiers allow 2.5.
 Birthdate (within ~1.5 years; Madden's are sometimes off by days or a year) or age (within 2.5;
@@ -155,6 +159,12 @@ COMPATIBLE = {
     ("OL", "LS"),
     ("LS", "TE"),
     ("TE", "LS"),
+    ("LS", "RB"),  # Madden often lists long snappers at FB
+    ("RB", "LS"),
+    ("DB", "LB"),  # Safety <-> linebacker conversions
+    ("LB", "DB"),
+    ("TE", "OL"),  # Tight end -> tackle conversions
+    ("OL", "TE"),
 }
 
 
@@ -167,6 +177,16 @@ def normalize(names: pd.Series) -> pd.Series:
     normalized = names.fillna("").astype(str).str.lower().str.replace(r"[.'\u2019`]", "", regex=True)
     normalized = normalized.str.replace("-", " ").str.replace(r"\s+", " ", regex=True).str.strip()
     return normalized.str.replace(r" (jr|sr|ii|iii|iv|v)$", "", regex=True)
+
+
+def suffix_of(names: pd.Series) -> pd.Series:
+    """Generational suffix of each name ('jr', 'iii', ...), or '' if none.
+
+    :param names: Raw names
+    :return: Lowercase suffix without punctuation
+    """
+    cleaned = names.fillna("").astype(str).str.lower().str.replace(".", "", regex=False).str.strip()
+    return cleaned.str.extract(r" (jr|sr|ii|iii|iv|v)$", expand=False).fillna("")
 
 
 def first_key(first: str) -> str:
@@ -231,6 +251,7 @@ def load_people(con: duckdb.DuckDBPyConnection) -> tuple[pd.DataFrame, pd.DataFr
         table["last_key"] = normalize(table["last_name"])
         table["first_canon"] = normalize(table["first_name"]).str.split(" ").str[0].map(first_key)
         table["birth_date"] = pd.to_datetime(table["birth_date"], errors="coerce")
+        table["suffix"] = suffix_of(table["full_name"])
     return rosters, players
 
 
@@ -269,15 +290,41 @@ def age_ok(madden: pd.DataFrame, birth_dates: pd.Series, tolerance: float = 2.5)
 def unique_candidates(candidates: pd.DataFrame) -> pd.DataFrame:
     """Keep Madden rows with exactly one distinct candidate player.
 
+    When a row has several candidates and Madden's name carries a suffix (Anthony Johnson Jr), the
+    candidates with the same suffix are preferred, so a father/son or veteran/rookie pair can split.
+
     :param candidates: (row, yamplayer_id, ...) pairs
     :return: One row per uniquely matched Madden row
     """
+    if {"suffix", "suffix_ours"} <= set(candidates.columns):
+        same_suffix = (candidates["suffix"] != "") & (candidates["suffix"] == candidates["suffix_ours"])
+        has_same = same_suffix.groupby(candidates["row"]).transform("any")
+        candidates = candidates[~has_same | same_suffix]
     counts = candidates.groupby("row")["yamplayer_id"].nunique()
     return candidates[candidates["row"].isin(counts[counts == 1].index)].drop_duplicates("row")
 
 
+def drop_claimed(candidates: pd.DataFrame, claimed: set[tuple[int, str]]) -> pd.DataFrame:
+    """Remove candidates already matched to another row of the same edition by an earlier tier.
+
+    Namesakes otherwise block each other: once the Panthers' Steve Smith is matched exactly, the
+    other Steve Smith is the only one left for Madden's Giants row.
+
+    :param candidates: Candidate pairs with season and yamplayer_id
+    :param claimed: (season, yamplayer_id) pairs already matched
+    :return: Candidates still available
+    """
+    keys = zip(candidates["season"], candidates["yamplayer_id"])
+    return candidates[[key not in claimed for key in keys]]
+
+
 def run_tier(
-    madden: pd.DataFrame, people: pd.DataFrame, on: list[str], tier: int, season_offset: int = 0
+    madden: pd.DataFrame,
+    people: pd.DataFrame,
+    on: list[str],
+    tier: int,
+    claimed: set[tuple[int, str]],
+    season_offset: int = 0,
 ) -> pd.DataFrame:
     """Join unmatched Madden rows to people on the given keys and keep unique, consistent matches.
 
@@ -285,10 +332,11 @@ def run_tier(
     :param people: People rows with the same keys
     :param on: Join keys
     :param tier: Tier number to record
+    :param claimed: (season, yamplayer_id) pairs already matched in earlier tiers
     :param season_offset: Allowed season difference for adjacent-season matching
     :return: Matches as (row, yamplayer_id, tier)
     """
-    candidates = madden.merge(people, on=on, suffixes=("", "_ours"))
+    candidates = drop_claimed(madden.merge(people, on=on, suffixes=("", "_ours")), claimed)
     if season_offset:
         candidates = candidates[(candidates["season"] - candidates["season_ours"]).abs() <= season_offset]
     if "rookie_season" in candidates:
@@ -299,13 +347,18 @@ def run_tier(
         return unique_candidates(candidates)[["row", "yamplayer_id"]].assign(tier=tier)
     if "group" not in on:
         candidates = candidates[[positions_fit(a, b) for a, b in zip(candidates["group"], candidates["group_ours"])]]
-    tolerance = 5.0 if tier == 2 else 2.5  # Some editions' ages are years stale; same team + season is strong
+    tolerance = {2: 5.0, 3: 3.5}.get(tier, 2.5)  # Some editions' ages are years stale; same team or name is strong
     candidates = candidates[age_ok(candidates, candidates["birth_date"], tolerance).to_numpy()]
     return unique_candidates(candidates)[["row", "yamplayer_id"]].assign(tier=tier)
 
 
 def fuzzy_tier(
-    madden: pd.DataFrame, roster_names: pd.DataFrame, on: list[str], tier: int, cutoff: float
+    madden: pd.DataFrame,
+    roster_names: pd.DataFrame,
+    on: list[str],
+    tier: int,
+    cutoff: float,
+    claimed: set[tuple[int, str]],
 ) -> pd.DataFrame:
     """Near-identical spellings: the best candidate must clear the cutoff and be the only one that does.
 
@@ -314,9 +367,10 @@ def fuzzy_tier(
     :param on: Blocking keys (e.g. season + franchise)
     :param tier: Tier number to record
     :param cutoff: Minimum similarity (0-1) of the normalized names
+    :param claimed: (season, yamplayer_id) pairs already matched in earlier tiers
     :return: Matches as (row, yamplayer_id, tier)
     """
-    candidates = madden.merge(roster_names, on=on, suffixes=("", "_ours"))
+    candidates = drop_claimed(madden.merge(roster_names, on=on, suffixes=("", "_ours")), claimed)
     candidates["similarity"] = [
         SequenceMatcher(None, a, b).ratio() for a, b in zip(candidates["name_key"], candidates["name_key_ours"])
     ]
@@ -351,17 +405,27 @@ def match(madden: pd.DataFrame, rosters: pd.DataFrame, players: pd.DataFrame) ->
     madden["last_key"] = madden["last_key"].where(madden["last_key"] != "", parts.str[1:].str.join(" "))
     madden["first_canon"] = parts.str[0].map(first_key)
     madden["group"] = madden["position"].map(group_of)
+    madden["suffix"] = suffix_of(madden["full_name"])
     roster_names = name_keys(rosters).merge(rosters, left_on="person", right_index=True)
     player_names = name_keys(players).merge(players, left_on="person", right_index=True)
     roster_season = roster_names.rename(columns={"season": "season_ours"})
-    columns = ["row", "season", "franchise", "name_key", "last_key", "first_canon", "group", "age"]
+    columns = ["row", "season", "franchise", "name_key", "last_key", "first_canon", "group", "suffix", "age"]
     columns += ["birthdate"] if "birthdate" in madden else []
     keep = [column for column in columns if column in madden]
     matches = []
+    claimed: set[tuple[int, str]] = set()
+    season_of = madden.set_index("row")["season"]
+
+    def record(found: pd.DataFrame) -> None:
+        """Keep a tier's matches and mark those players as taken in their edition."""
+        matches.append(found)
+        claimed.update(zip(season_of.loc[found["row"]], found["yamplayer_id"]))
+
     tiers = [
         (roster_names, ["season", "franchise", "name_key"], 1, 0),
         (rosters, ["season", "franchise", "last_key", "first_canon"], 2, 0),
         (roster_names, ["season", "name_key"], 3, 0),
+        (rosters, ["season", "last_key", "first_canon"], 10, 0),
         (roster_season, ["name_key"], 4, 1),
         (player_names, ["name_key"], 5, 0),
     ]
@@ -374,13 +438,13 @@ def match(madden: pd.DataFrame, rosters: pd.DataFrame, players: pd.DataFrame) ->
                 if c in people and c not in on
             ]
         )
-        if tier == 2:
+        if tier in (2, 10):
             people = people.drop(columns=["name_key"], errors="ignore")
-        matches.append(run_tier(unmatched, people, on, tier, offset))
-    fuzzy_people = roster_names[["season", "franchise", "name_key", "group", "birth_date", "yamplayer_id"]]
-    for on, tier, cutoff in ((["season", "franchise"], 6, 0.85), (["season"], 7, 0.92)):
+        record(run_tier(unmatched, people, on, tier, claimed, offset))
+    fuzzy_people = roster_names[["season", "franchise", "name_key", "group", "suffix", "birth_date", "yamplayer_id"]]
+    for on, tier, cutoff in ((["season", "franchise"], 6, 0.80), (["season"], 7, 0.90)):
         unmatched = madden[~madden["row"].isin([m for frame in matches for m in frame["row"]])][keep]
-        matches.append(fuzzy_tier(unmatched, fuzzy_people.drop_duplicates(), on, tier, cutoff))
+        record(fuzzy_tier(unmatched, fuzzy_people.drop_duplicates(), on, tier, cutoff, claimed))
     initials = roster_names.assign(name_key=roster_names["name_key"].str[0] + " " + roster_names["last_key"])
     initials = initials.rename(columns={"season": "season_ours"})[
         ["season_ours", "name_key", "group", "birth_date", "yamplayer_id"]
@@ -388,11 +452,13 @@ def match(madden: pd.DataFrame, rosters: pd.DataFrame, players: pd.DataFrame) ->
     unmatched = madden[~madden["row"].isin([m for frame in matches for m in frame["row"]])][keep]
     unmatched = unmatched[unmatched["name_key"].str.match(r"^[a-z] ")]  # Only names Madden gives as an initial
     unmatched = unmatched.assign(name_key=unmatched["name_key"].str[0] + " " + unmatched["last_key"])
-    matches.append(run_tier(unmatched, initials.drop_duplicates(), ["name_key"], 8, 1))
+    record(run_tier(unmatched, initials.drop_duplicates(), ["name_key"], 8, claimed, 1))
     unmatched = madden[~madden["row"].isin([m for frame in matches for m in frame["row"]])][keep]
     same_slot = rosters[["season", "franchise", "last_key", "group", "birth_date", "yamplayer_id"]].drop_duplicates()
-    matches.append(
-        run_tier(unmatched.drop(columns=["name_key"]), same_slot, ["season", "franchise", "last_key", "group"], 9)
+    record(
+        run_tier(
+            unmatched.drop(columns=["name_key"]), same_slot, ["season", "franchise", "last_key", "group"], 9, claimed
+        )
     )
     found = pd.concat(matches)
     madden = madden.merge(found, on="row", how="left")
@@ -430,7 +496,7 @@ if __name__ == "__main__":
     summary = result.pivot_table(
         index=["season", "edition"], columns="status", values="row", aggfunc="count", fill_value=0
     )
-    for tier in range(1, 10):
+    for tier in range(1, 11):
         summary[f"tier_{tier}"] = result[result["tier"] == tier].groupby(["season", "edition"]).size()
     summary["match_rate"] = (summary["matched"] / summary[["matched", "unmatched", "review"]].sum(axis=1)).round(4)
     summary.fillna(0).reset_index().to_csv(OUTPUT_DIR / "match_summary.csv", index=False)

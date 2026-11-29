@@ -11,6 +11,8 @@ uv run python analysis/madden/fetch_madden.py --list                  # what eac
 uv run python analysis/madden/fetch_madden.py                         # one-time download → data/madden/raw/
 uv run --with openpyxl --with xlrd python analysis/madden/combine_madden.py   # → data/madden/madden_ratings.csv
 uv run python analysis/madden/match_madden.py                         # → data/madden/madden_matched.csv + output/
+uv run python analysis/madden/madden_values.py                        # → data/madden/madden_player_seasons.csv
+uv run python analysis/gm_draft/run.py --measure madden               # the GM measure (see gm_draft README)
 ```
 
 Raw files and the combined tables are gitignored (`data/madden/`). `sources.csv` logs every
@@ -70,3 +72,27 @@ all-time player table, most certain tier first. A row only matches when exactly 
 - **Coverage of our drafted players' roster seasons: 92.7%** (round 1: 97.5%, round 7: 82%). The gap
   is mostly structural: Madden's launch roster is the August 53-man roster, while ours includes
   in-season signings and IR (Adrian Peterson to Washington in 2018, Marshawn Lynch's 2019 return).
+
+## Standardized values and gap-filling (`madden_values.py`)
+
+- **z:** each overall becomes standard deviations from the average at his position in that edition
+  (fullbacks apart from tailbacks; long snappers graded against snappers, using our player table's
+  position since Madden files them under C, TE or FB). Raw overall drifts across editions and
+  isn't comparable across positions. A percentile version is kept as a check.
+- **Every roster player-season 2000–2026 gets a value**, flagged by how:
+
+| fill_type | Rule | Holdout check (hide 10% of real ratings, refill) |
+|---|---|---|
+| rated | Madden rated him that season | — |
+| hole | Rated before and after: interpolated | 0.92 correlation, mean miss 0.29 SD |
+| edge | One side only (rookie years, 2000, 2024–25): nearest rating + typical yearly change at his experience level | 0.81 correlation, mean miss 0.43 SD |
+| never_rated | Never in any edition: replacement level (10th percentile at his position) | Can't be held out |
+| ls_average | A long snapper never rated: average snapper (older editions don't rate snappers at all) | — |
+
+Guessing the position average misses by 0.80 SD, so both fills carry real information. The
+learned aging curve: about +0.28 SD in year 2, +0.23 in year 3, flat around years 5–6, declining
+after year 8.
+
+- **Drafted players:** 92.8% of their roster seasons are rated directly (round 1: 97.5%, round 7:
+  82%); the rest are filled and flagged. Early editions (Madden 2002–12) are missing 20–97 drafted
+  rookies each, so rookie years are the most common fill.

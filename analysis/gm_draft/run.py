@@ -6,6 +6,7 @@ Usage (from the repo root):
     uv run python analysis/gm_draft/run.py --measure roster         # v1 roster seasons → output/roster/
     uv run python analysis/gm_draft/run.py --measure av             # Approximate Value (draft-only) → output/av/
     uv run python analysis/gm_draft/run.py --measure skill_epa      # EPA above backup (QB/RB/WR/TE) → output/skill_epa/
+    uv run python analysis/gm_draft/run.py --measure madden         # Madden rating above replacement → output/madden/
     uv run python analysis/gm_draft/run.py --position-value market  # weighted by salary → output/plays_market/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
@@ -23,6 +24,7 @@ ANALYSIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = ANALYSIS_DIR.parents[1]
 DRAFT_ONLY_MEASURES = ('av', 'av_career', 'skill_epa')  # No per-team value after a trade, so trades are left out
 DEFAULT_STATUSES = ['ACT', 'RES', 'INA', 'PUP']  # Active, reserve/IR, game-day inactive, PUP
+MADDEN_RATINGS = REPO_ROOT / 'data' / 'madden' / 'madden_player_seasons.csv'
 DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players, so look wider for comparables
 MARKET_SEASONS = (2017, 2025)  # Contract history is complete from 2017; these seasons set the position weights
 
@@ -34,11 +36,13 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
     parser.add_argument(
-        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa'], default='plays',
+        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa', 'madden'],
+        default='plays',
         help="Value per season: snaps vs a typical starter (plays), depth-chart level weights (depth), "
              "starter share (starter), 1 per season on the roster (roster), or PFR Approximate Value with the "
              "drafting team (av) or anywhere (av_career), or EPA above a backup for QB/RB/WR/TE picks "
-             "(skill_epa). AV and skill_epa are draft-only (no trades).",
+             "(skill_epa), or Madden rating above replacement at his position (madden). AV and skill_epa "
+             "are draft-only (no trades).",
     )
     parser.add_argument(
         '--no-position-normalize', action='store_true',
@@ -53,6 +57,10 @@ def parse_args() -> argparse.Namespace:
         '--expected-by', choices=['slot', 'slot_position'], default=None,
         help="Expected value from nearby picks (slot), or also adjusted for how the pick's position usually does "
              "in that round (slot_position). Default: slot_position with --position-value, else slot.",
+    )
+    parser.add_argument(
+        '--madden-rated-only', action='store_true',
+        help="madden: count only real ratings; filled-in seasons get replacement level (a check on the filling)",
     )
     parser.add_argument('--plays-cap', type=float, default=1.5, help="plays: max value for a single game")
     parser.add_argument('--label', default=None, help="Output folder name under output/ (default: the measure)")
@@ -73,6 +81,27 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--include-practice-squad', action='store_true', help="Count practice squad (DEV) seasons")
     parser.add_argument('--db', default=str(REPO_ROOT / 'gridiron_yampylytics.db'), help="DuckDB database path")
     return parser.parse_args()
+
+
+def load_madden(con: duckdb.DuckDBPyConnection, needed: bool) -> None:
+    """Load Madden player-season ratings into madden_ratings (left empty unless the madden measure runs).
+
+    :param con: Analysis connection
+    :param needed: Whether the madden measure is running
+    """
+    if not needed:
+        con.execute("""
+            CREATE OR REPLACE TEMP TABLE madden_ratings
+                (season INTEGER, yamplayer_id VARCHAR, grp VARCHAR, z DOUBLE, fill_type VARCHAR)
+        """)
+        return
+    if not MADDEN_RATINGS.exists():
+        raise FileNotFoundError(f"{MADDEN_RATINGS} not found: build it with analysis/madden/ (see its README)")
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE madden_ratings AS
+        SELECT season::INTEGER AS season, yamplayer_id, "group" AS grp, z::DOUBLE AS z, fill_type
+        FROM read_csv('{MADDEN_RATINGS.as_posix()}')
+    """)
 
 
 def run_analysis(args: argparse.Namespace) -> Path:
@@ -100,11 +129,14 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'draft_only': args.measure in DRAFT_ONLY_MEASURES, 'position_value': args.position_value,
         'market_first_season': MARKET_SEASONS[0], 'market_last_season': MARKET_SEASONS[1],
         'expected_by': args.expected_by, 'comparable_cap': args.comparable_cap,
+        'madden_fill': not args.madden_rated_only,
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
+    value_suffix += '_rated_only' if args.madden_rated_only else ''
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
+    load_madden(con, args.measure == 'madden')
     for sql_file in sorted((ANALYSIS_DIR / 'sql').glob('*.sql')):
         print(f"  running {sql_file.name}")
         con.execute(sql_file.read_text(encoding='utf-8'))
