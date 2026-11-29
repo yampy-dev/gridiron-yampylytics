@@ -112,6 +112,14 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .rank-list a { color: inherit; }
 .rank-list .line3 { font-size: 12px; color: var(--muted); }
 .franchise svg { width: 100%; height: auto; display: block; }
+.quad svg { width: 100%; height: auto; display: block; }
+.quad .dot { cursor: pointer; }
+.quad .dot:hover, .quad .dot:focus-visible { stroke: var(--ink); stroke-width: 2; outline: none; }
+.quad-label { font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.spark svg { width: 84px; height: 22px; display: block; }
+.pill.hr { background: var(--accent-soft); color: var(--accent); }
+.pill.neither { background: var(--miss-soft); color: var(--miss); }
+.pill.both, .pill.steady { background: var(--hit-soft); color: var(--hit); }
 @media (max-width: 980px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
   .board { grid-template-columns: minmax(0, 1fr); }
@@ -131,6 +139,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     <a href="#board" id="tab-board">Leaderboard</a>
     <a href="#hits" id="tab-hits">Hits &amp; busts</a>
     <a href="#honors" id="tab-honors">Pro Bowl haul</a>
+    <a href="#lincoln" id="tab-lincoln">Steady or lucky?</a>
     <a href="#methods" id="tab-methods">How it's scored</a>
   </nav>
 
@@ -192,6 +201,17 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     <div class="panels" id="honors-panels"></div>
   </div>
 
+  <div id="view-lincoln" style="display:grid; gap:16px" hidden>
+    <div class="controls">
+      <div class="control"><span>Pick value</span>
+        <div class="seg" id="ctl-lincoln" role="group" aria-label="Pick value">
+          <button data-v="playing_time">Playing time</button><button data-v="av">AV</button><button data-v="madden">Madden</button>
+        </div></div>
+    </div>
+    <p class="note">"Other than that, Mrs. Lincoln, how was the play?" A few franchise-changing picks can carry a GM who otherwise wastes his capital, and a GM who rarely misses can look ordinary next to one Brady. Typical pick drops each GM's top and bottom 10% of picks; home runs are his three best picks combined. Each pick is measured against its own draft class, classes with three or more seasons only, and short records are pulled toward average.</p>
+    <div class="panels" id="lincoln-panels"></div>
+  </div>
+
   <div id="view-methods" class="methods" hidden>
     <section>
       <h2>The question</h2>
@@ -245,6 +265,10 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
       <p>Madden ratings come from <a href="https://www.maddenratings.net/" target="_blank" rel="noopener">maddenratings.net</a> (2001–2023 and 2026 seasons). Seasons without a rating, like 2024–25 or rookies missing from early editions, are filled from the player's ratings in nearby years.</p>
     </section>
     <section>
+      <h2>Steady or lucky?</h2>
+      <p>The "Steady or lucky?" tab asks whether a GM's record rests on a few franchise-changing picks or on picking well again and again. It measures every pick against its own draft class (value over what the slot usually gives, divided by how spread out that class's results are), so a 2003 pick and a 2021 pick are on the same footing; classes with fewer than three seasons are left out. Typical pick drops each GM's top and bottom 10% of picks and averages the rest. Home runs add up his three best picks. Typical pick and hit rate are pulled toward average by how few picks a GM has, the same as the main scores, with 90% ranges from resampling his picks.</p>
+    </section>
+    <section>
       <h2>Shrunk or raw</h2>
       <p>Raw scores are the lens scores as they come. Shrunk scores pull each GM toward average by how noisy his record is, using the same rule for everyone: fewer picks means more pull. That keeps a GM with two lucky picks from outranking a long track record.</p>
     </section>
@@ -274,7 +298,7 @@ const VERSION_LABEL = { market: 'salary-weighted', original: 'unweighted', sqrt:
 const PROD_LABEL = { av: 'AV', half: 'half AV, half Madden', madden: 'Madden' };
 const WEIGHTS = [['QB', 3.17], ['DL', 1.39], ['WR', 1.11], ['TE', 1.03], ['OL', 1.02], ['RB', 0.88], ['S', 0.85], ['CB', 0.83], ['LB', 0.65], ['K', 0.40], ['P', 0.28], ['LS', 0.14]];
 const N = D.gms.length;
-const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor', 'ctl-prod': 'prod' };
+const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor', 'ctl-prod': 'prod', 'ctl-lincoln': 'lincoln' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
@@ -283,7 +307,7 @@ const picksBy = {}; D.picks.forEach((p) => (picksBy[p[0]] ??= []).push(p));
 const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report') || '{}'); } catch { return {}; } })();
-const state = { version: saved.version || 'market', prod: saved.prod || 'av', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls' };
+const state = { version: saved.version || 'market', prod: saved.prod || 'av', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lincoln: 'playing_time', lsort: 'typical', ldir: 1 };
 const persist = () => { try { localStorage.setItem('gm-report', JSON.stringify({ version: state.version, prod: state.prod, kind: state.kind, scope: state.scope })); } catch {} };
 
 const verKey = () => `${state.version}|${state.prod}`;
@@ -492,12 +516,73 @@ function renderHonors() {
     <section class="panel wide franchise"><h2>Franchise ${label.toLowerCase()} over expected, 2000–2026</h2><p class="sub">Every pick a franchise made, across all its GMs.</p>${franchiseChart(Object.values(teams).sort((a, b) => b[1] - a[1]))}</section>`;
 }
 
-function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderHonors(); persist(); }
+const LINCOLN_LABEL = { both: ['both', 'Both'], steady: ['steady', 'Steady'], 'home-run hitter': ['hr', 'Home-run hitter'], neither: ['neither', 'Neither'] };
+const LF = Object.fromEntries(['gm', 'label', 'full', 'woBest', 'woBoth', 'typ', 'typLo', 'typHi', 'typRank', 'capRank', 'hit', 'hitLo', 'hitHi', 'hitRank', 'top3Share', 'top3', 'best', 'slide', 'picks', 'drafts', 'd0', 'd5', 'd10', 'd15', 'd20', 'd25'].map((k, i) => [k, i]));
+const pct = (x) => x == null ? '–' : `${Math.round(x * 100)}%`;
+
+function quadrant(rows) {
+  const w = 640, h = 380, pad = { l: 46, r: 16, t: 16, b: 40 };
+  const xs = rows.map((r) => r[LF.top3]), ys = rows.map((r) => r[LF.typ]);
+  const med = (a) => [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)];
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+  const sx = (v) => pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r), sy = (v) => h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b);
+  const mx = sx(med(xs)), my = sy(med(ys));
+  const color = { both: 'var(--hit)', steady: 'var(--hit)', 'home-run hitter': 'var(--accent)', neither: 'var(--miss)' };
+  const notable = new Set(rows.filter((r) => r[LF.typRank] <= 3 || r[LF.typRank] >= rows.length - 2 || r[LF.top3] >= [...xs].sort((p, q) => q - p)[2] || Math.abs(r[LF.slide]) >= 30).map((r) => r[LF.gm]));
+  const dots = rows.map((r) => `<circle class="dot" tabindex="0" data-gm="${esc(r[LF.gm])}" cx="${sx(r[LF.top3])}" cy="${sy(r[LF.typ])}" r="${r[LF.gm] === state.selected ? 7 : 5}" fill="${color[r[LF.label]]}" fill-opacity=".75"><title>${esc(r[LF.gm])}: typical pick ${fmt(r[LF.typ])}, home runs ${fmt(r[LF.top3], 1)} (${esc(r[LF.best])})</title></circle>`
+    + (notable.has(r[LF.gm]) ? `<text x="${sx(r[LF.top3]) + 8}" y="${sy(r[LF.typ]) + 3}">${esc(r[LF.gm].split(' ').slice(-1)[0])}</text>` : '')).join('');
+  const corner = (x, y, anchor, text) => `<text class="quad-label" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Typical pick against home runs">`
+    + `<line x1="${mx}" x2="${mx}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${pad.l}" x2="${w - pad.r}" y1="${my}" y2="${my}" stroke="var(--line)" stroke-dasharray="4 4"/>`
+    + corner(w - pad.r, pad.t + 10, 'end', 'Both') + corner(pad.l + 4, pad.t + 10, 'start', 'Steady') + corner(w - pad.r, h - pad.b - 6, 'end', 'Home-run hitter') + corner(pad.l + 4, h - pad.b - 6, 'start', 'Neither')
+    + `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 8}" text-anchor="middle">Home runs: his three best picks combined →</text>`
+    + `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Typical pick →</text>`
+    + dots + '</svg>';
+}
+
+function spark(row, n) {
+  const ranks = [LF.d0, LF.d5, LF.d10, LF.d15, LF.d20, LF.d25].map((i) => row[i]);
+  const x = (i) => 3 + i * 15.6, y = (r) => 3 + (r - 1) / (n - 1) * 16;
+  const color = row[LF.slide] >= 15 ? 'var(--miss)' : row[LF.slide] <= -15 ? 'var(--hit)' : 'var(--accent)';
+  return `<svg viewBox="0 0 84 22" aria-label="Rank from no trimming to 25% trimmed: ${ranks.join(', ')}"><polyline points="${ranks.map((r, i) => `${x(i)},${y(r)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/><circle cx="${x(5)}" cy="${y(ranks[5])}" r="2.5" fill="${color}"/></svg>`;
+}
+
+const LINCOLN_COLUMNS = [
+  ['typical', 'Typical pick', LF.typRank], ['label', 'Type', null], ['full', 'Full', LF.full], ['woBest', 'No best', LF.woBest],
+  ['capped', 'Capped', LF.capRank], ['hit', 'Hit rate', LF.hitRank], ['top3', 'Top-3 share', LF.top3Share], ['dial', 'Trim dial', LF.slide],
+];
+function renderLincoln() {
+  const rows = D.lincoln[state.lincoln], n = rows.length;
+  const col = LINCOLN_COLUMNS.find((c) => c[0] === state.lsort) || LINCOLN_COLUMNS[0];
+  const sorted = [...rows].sort((a, b) => col[2] == null ? String(a[LF.label]).localeCompare(b[LF.label]) * state.ldir : (a[col[2]] - b[col[2]]) * (col[0] === 'top3' || col[0] === 'dial' ? -state.ldir : state.ldir));
+  const lim = Math.max(...rows.map((r) => Math.max(Math.abs(r[LF.typLo]), Math.abs(r[LF.typHi]))));
+  const body = sorted.map((r) => {
+    const g = gmInfo[r[LF.gm]], [cls, text] = LINCOLN_LABEL[r[LF.label]];
+    return `<tr tabindex="0" data-gm="${esc(r[LF.gm])}" aria-selected="${r[LF.gm] === state.selected}"><td><div class="gm-name">${esc(r[LF.gm])}</div><div class="gm-sub">${esc(g ? g.teams : '')} · ${g ? `${g.first}–${g.last}` : ''} · best: ${esc(r[LF.best])}</div></td>`
+      + `<td class="r"><span class="rank">${r[LF.typRank]}</span></td><td class="range-cell hide-sm">${rangeSvg(r[LF.typ], r[LF.typLo], r[LF.typHi], -lim, lim)}</td>`
+      + `<td><span class="pill ${cls}">${text}</span></td>`
+      + `<td class="r num">${r[LF.full]}</td><td class="r num hide-sm">${r[LF.woBest]}</td><td class="r num hide-sm">${r[LF.capRank]}</td>`
+      + `<td class="r num">${pct(r[LF.hit])} <span class="pos">(${pct(r[LF.hitLo])}–${pct(r[LF.hitHi])})</span></td>`
+      + `<td class="r num hide-sm">${pct(r[LF.top3Share])}</td><td class="spark hide-sm">${spark(r, n)}</td></tr>`;
+  }).join('');
+  const head = `<th>GM</th>` + [['typical', 'Typical pick', 'r'], ['', '90% range', 'hide-sm'], ['label', 'Type', ''], ['full', 'Full', 'r'], ['woBest', 'No best pick', 'r hide-sm'], ['capped', 'Capped', 'r hide-sm'], ['hit', 'Hit rate', 'r'], ['top3', 'Top-3 share', 'r hide-sm'], ['dial', 'Trim dial', 'hide-sm']]
+    .map(([k, label, cls]) => k ? `<th class="${cls}"><button data-lsort="${k}" data-active="${state.lsort === k}">${label}${state.lsort === k ? (state.ldir > 0 ? ' ↓' : ' ↑') : ''}</button></th>` : `<th class="${cls}">${label}</th>`).join('');
+  const sliders = [...rows].sort((a, b) => b[LF.slide] - a[LF.slide]);
+  const listItem = (r, i) => `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${gmLink(r[LF.gm])}</div><div class="line2">Full rank ${r[LF.full]} → typical ${r[LF.typRank]} · best: ${esc(r[LF.best])}</div></div><span class="num ${r[LF.slide] > 0 ? 'minus' : 'plus'}">${r[LF.slide] > 0 ? '−' : '+'}${Math.abs(r[LF.slide])}</span></li>`;
+  document.getElementById('lincoln-panels').innerHTML = `
+    <section class="panel wide quad"><h2>Steady or lucky?</h2><p class="sub">Each dot is a GM. Up: his typical pick beats his slot by more. Right: his best three picks were bigger hits. Dashed lines are the medians. Click a dot for the scouting card.</p>${quadrant(rows)}</section>
+    <section class="panel"><h2>Live on the home runs</h2><p class="sub">Biggest rank drop when the top and bottom 25% of picks are trimmed.</p><ol class="rank-list">${sliders.slice(0, 8).map(listItem).join('')}</ol></section>
+    <section class="panel"><h2>Better than their highlights</h2><p class="sub">Biggest rank gain when trimmed: steady pickers without a signature star.</p><ol class="rank-list">${sliders.slice(-8).reverse().map(listItem).join('')}</ol></section>
+    <section class="panel wide"><h2>Every GM</h2><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+      <p class="sub">Ranks out of ${n}. Full: average pick. No best pick: without his single best. Capped: every pick capped at the league's 5th and 95th percentile pick, so a star counts as a hit, not as five. Hit rate: share of picks that beat their slot. Top-3 share: how much of his total surplus came from his three best picks. Trim dial: his rank as 0%, 5%, ... 25% of his best and worst picks are trimmed (red slides, green climbs).</p></section>`;
+}
+
+function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderHonors(); renderLincoln(); persist(); }
 
 function route() {
   const hash = location.hash.slice(1);
-  const view = ['methods', 'hits', 'honors'].includes(hash) ? hash : 'board';
-  for (const name of ['board', 'hits', 'honors', 'methods']) {
+  const view = ['methods', 'hits', 'honors', 'lincoln'].includes(hash) ? hash : 'board';
+  for (const name of ['board', 'hits', 'honors', 'lincoln', 'methods']) {
     document.getElementById(`view-${name}`).hidden = view !== name;
     document.getElementById(`tab-${name}`).setAttribute('aria-current', view === name ? 'page' : 'false');
   }
@@ -526,6 +611,12 @@ document.getElementById('board-body').addEventListener('click', (e) => { const t
 document.getElementById('board-body').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(tr.dataset.gm); } });
 document.getElementById('view-honors').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr) { location.hash = slug(tr.dataset.gm); } });
 document.getElementById('view-honors').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = slug(tr.dataset.gm); } });
+document.getElementById('view-lincoln').addEventListener('click', (e) => {
+  const sortButton = e.target.closest('button[data-lsort]');
+  if (sortButton) { const k = sortButton.dataset.lsort; state.ldir = state.lsort === k ? -state.ldir : 1; state.lsort = k; renderLincoln(); return; }
+  const target = e.target.closest('[data-gm]'); if (target) location.hash = slug(target.dataset.gm);
+});
+document.getElementById('view-lincoln').addEventListener('keydown', (e) => { const target = e.target.closest('[data-gm]'); if (target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = slug(target.dataset.gm); } });
 window.addEventListener('hashchange', route);
 document.getElementById('weights').innerHTML = WEIGHTS.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
 render(); route();

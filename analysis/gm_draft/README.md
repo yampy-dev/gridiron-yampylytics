@@ -370,6 +370,33 @@ position, floored at 0; graded against same-class picks like everything else, tr
   good QB from a bad one.
 - Free agency, which sits outside draft capital by design.
 
+## Steady or lucky? (`mrs_lincoln.py`)
+
+"Other than that, Mrs. Lincoln, how was the play?" Does a GM's record rest on a few
+franchise-changing picks, or on picking well again and again? Not part of the composite.
+
+```bash
+uv run python analysis/gm_draft/mrs_lincoln.py   # → output/mrs_lincoln/{playing_time,av,madden}.csv
+```
+
+- **Pick value:** value over expected from `plays_market`, `av` or `madden`, divided by the spread
+  of its draft class, so every era is on one footing (a 2003 bust has had 20 seasons to pile up).
+  Only classes with 3+ seasons; younger ones are mostly noise.
+- **Per GM, per pick:** full average, without his best pick, without best and worst, **typical
+  pick** (top and bottom 10% trimmed), capped (every pick capped at the league's 5th/95th
+  percentile pick), hit rate (share beating the slot), median, top-3 share (how much of his
+  surplus came from his three best), and the **trim dial** (rank at 0–25% trimmed; `slide` is the
+  rank change).
+- **Ranges and shrinkage:** typical pick, capped and hit rate get 90% ranges from resampling his
+  picks (1,000 draws, fixed seed) and are shrunk toward average by their noise, as in the composite.
+  Without it, short records crowd both ends (Holmes on top, Gruden near the bottom).
+- **Label:** typical pick × home runs (his three best picks combined), split at the median GM:
+  both, steady, home-run hitter, neither.
+- **Headline:** Belichick is the clearest home-run hitter. He's 28th on full average, 62nd on typical
+  pick and 75th on hit rate (playing time); Brady carries him. Dorsey (Mahomes), McCloughan,
+  McKay and McKenzie also slide when the extremes go. Dimitroff, Jerry Jones, Thompson and A.J.
+  Smith lead on typical pick.
+
 ## Pro Bowls and All-Pros (`pro_bowls.py`)
 
 "GMs who are good at finding Pro Bowlers, even if it wasn't on their team." Not part of the

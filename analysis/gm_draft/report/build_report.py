@@ -102,6 +102,27 @@ def honor_rows(executives: list[str]) -> dict[str, list]:
     return dict(zip(executives, table[[*fields, 'pro_bowlers', 'all_pro_players']].values.tolist()))
 
 
+LINCOLN_FIELDS = [
+    'executive', 'label', 'full_rank', 'without_best_rank', 'without_both_rank', 'trimmed_shrunk',
+    'trimmed_shrunk_ci90_low', 'trimmed_shrunk_ci90_high', 'trimmed_shrunk_rank', 'capped_shrunk_rank',
+    'hit_rate_shrunk', 'hit_rate_shrunk_ci90_low', 'hit_rate_shrunk_ci90_high', 'hit_rate_shrunk_rank',
+    'top3_share', 'top3_value', 'best_pick', 'slide', 'picks', 'drafts',
+    'trim_0_rank', 'trim_5_rank', 'trim_10_rank', 'trim_15_rank', 'trim_20_rank', 'trim_25_rank',
+]
+
+
+def lincoln_rows() -> dict[str, list[list]]:
+    """The steady-vs-home-run view for each base measure (ranked GMs only), from mrs_lincoln.py.
+
+    :return: {base: [row per GM in LINCOLN_FIELDS order]}
+    """
+    tables = {}
+    for base in ('playing_time', 'av', 'madden'):
+        table = pd.read_csv(OUTPUT_DIR / 'mrs_lincoln' / f'{base}.csv')
+        tables[base] = table[table['trimmed_shrunk_rank'].notna()][LINCOLN_FIELDS].values.tolist()
+    return tables
+
+
 def clean(value: object) -> object:
     """Make a value JSON-safe: numpy numbers to Python numbers, NaN to None.
 
@@ -128,7 +149,7 @@ def build() -> Path:
     info = pd.read_csv(OUTPUT_DIR / 'composite_plays_market' / 'composite.csv')
     gms = info[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
     data = {'gms': gms, 'versions': composites, 'picks': pick_rows(), 'trades': trade_rows(),
-            'honors': honor_rows(info['executive'].tolist())}
+            'honors': honor_rows(info['executive'].tolist()), 'lincoln': lincoln_rows()}
     blob = json.dumps(clean(data), separators=(',', ':'), allow_nan=False)
     template = (REPORT_DIR / 'template.html').read_text(encoding='utf-8')
     page_path = REPORT_DIR / 'gm_draft_report.html'
