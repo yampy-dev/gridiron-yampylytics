@@ -1,5 +1,5 @@
 -- madden measure: EA Madden launch rating above replacement, per roster season.
---   madden_ratings (loaded by run.py from data/madden/madden_player_seasons.csv): every roster
+--   madden_ratings (run.py, from the madden.player_seasons table; built by process-madden): every roster
 --   player-season with z = standard deviations from the average at his position in that edition,
 --   and fill_type = rated / hole / edge / never_rated (see analysis/madden/madden_values.py).
 --   replacement = the 10th percentile of rated players at the position: a bottom-of-roster player.

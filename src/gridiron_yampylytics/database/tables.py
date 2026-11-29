@@ -183,7 +183,8 @@ def create_duckdb_tables(
     con.execute("CREATE SCHEMA IF NOT EXISTS reference")
     con.execute("CREATE SCHEMA IF NOT EXISTS yas")
     con.execute("CREATE SCHEMA IF NOT EXISTS raw_executives")
-    print("  ✓ Created schemas: nflverse, reference, yas, raw_executives\n")
+    con.execute("CREATE SCHEMA IF NOT EXISTS madden")
+    print("  ✓ Created schemas: nflverse, reference, yas, raw_executives, madden\n")
 
     tables_created = 0
 
@@ -724,6 +725,42 @@ def create_duckdb_tables(
                 ("idx_yascomplete_calculation_position", "calculation_position"),
                 ("idx_yascomplete_draft_year", "draft_year"),
                 ("idx_yascomplete_score", "yas_score"),
+            ],
+        )
+        tables_created += 1
+
+    print("\n" + "=" * 80)
+    print("MADDEN RATINGS")
+    print("=" * 80)
+
+    # madden.ratings: every matched row of every edition (launch ratings, all attributes)
+    madden_dir = data_dir / "madden"
+    if (madden_dir / "madden_matched.csv").exists():
+        create_table_with_indexes(
+            con,
+            "madden",
+            "ratings",
+            madden_dir / "madden_matched.csv",
+            indexes=[
+                ("idx_madden_ratings_player", "yamplayer_id"),
+                ("idx_madden_ratings_season", "season"),
+                ("idx_madden_ratings_status", "status"),
+            ],
+        )
+        tables_created += 1
+
+    # madden.player_seasons (one row per season + yamplayer_id): standardized rating for every roster season
+    if (madden_dir / "madden_player_seasons.csv").exists():
+        create_table_with_indexes(
+            con,
+            "madden",
+            "player_seasons",
+            madden_dir / "madden_player_seasons.csv",
+            primary_key="season, yamplayer_id",
+            indexes=[
+                ("idx_madden_seasons_player", "yamplayer_id"),
+                ("idx_madden_seasons_season", "season"),
+                ("idx_madden_seasons_fill", "fill_type"),
             ],
         )
         tables_created += 1

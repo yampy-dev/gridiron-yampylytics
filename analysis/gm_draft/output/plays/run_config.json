@@ -19,5 +19,6 @@
   "market_first_season": 2017,
   "market_last_season": 2025,
   "expected_by": "slot",
-  "comparable_cap": 0.95
+  "comparable_cap": 0.95,
+  "madden_fill": true
 }

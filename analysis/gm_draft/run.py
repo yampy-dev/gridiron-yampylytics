@@ -24,7 +24,6 @@ ANALYSIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = ANALYSIS_DIR.parents[1]
 DRAFT_ONLY_MEASURES = ('av', 'av_career', 'skill_epa')  # No per-team value after a trade, so trades are left out
 DEFAULT_STATUSES = ['ACT', 'RES', 'INA', 'PUP']  # Active, reserve/IR, game-day inactive, PUP
-MADDEN_RATINGS = REPO_ROOT / 'data' / 'madden' / 'madden_player_seasons.csv'
 DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players, so look wider for comparables
 MARKET_SEASONS = (2017, 2025)  # Contract history is complete from 2017; these seasons set the position weights
 
@@ -84,23 +83,28 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_madden(con: duckdb.DuckDBPyConnection, needed: bool) -> None:
-    """Load Madden player-season ratings into madden_ratings (left empty unless the madden measure runs).
+    """Expose Madden player-season ratings as madden_ratings (left empty unless the madden measure runs).
 
     :param con: Analysis connection
     :param needed: Whether the madden measure is running
     """
-    if not needed:
+    has_table = con.sql("""
+        SELECT count(*) FROM information_schema.tables WHERE table_schema = 'madden' AND table_name = 'player_seasons'
+    """).fetchone()[0]
+    if needed and not has_table:
+        raise RuntimeError("madden.player_seasons not in the database: run download-madden, process-madden, "
+                           "then create-duckdb-tables")
+    if not has_table:  # Other measures don't use it, so an empty table is enough
         con.execute("""
             CREATE OR REPLACE TEMP TABLE madden_ratings
                 (season INTEGER, yamplayer_id VARCHAR, grp VARCHAR, z DOUBLE, fill_type VARCHAR)
         """)
         return
-    if not MADDEN_RATINGS.exists():
-        raise FileNotFoundError(f"{MADDEN_RATINGS} not found: build it with analysis/madden/ (see its README)")
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE madden_ratings AS
         SELECT season::INTEGER AS season, yamplayer_id, "group" AS grp, z::DOUBLE AS z, fill_type
-        FROM read_csv('{MADDEN_RATINGS.as_posix()}')
+        FROM madden.player_seasons
+        WHERE {needed}
     """)
 
 

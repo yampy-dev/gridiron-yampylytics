@@ -1,0 +1,974 @@
+edition,season,franchise,full_name,position,overall,age
+2002,2001,,Tony Mayberry,C,80,32
+2002,2001,CAR,Eugene Wilson,FS,79,37
+2002,2001,,Craig Newsome,CB,77,29
+2002,2001,,Demarco Farr,DT,76,29
+2002,2001,,Corey Widmer,MLB,76,31
+2002,2001,,Fred Strickland,MLB,76,34
+2002,2001,,Brian DeMarco,RG,76,28
+2002,2001,,Grant Williams,RG,75,31
+2002,2001,,Joe Phillips,DT,74,37
+2002,2001,,Clayton Clay,FS,74,29
+2002,2001,,Earl Holmes,RG,74,30
+2002,2001,CIN,Tramain Mack,FS,73,25
+2002,2001,,Neil Smith,RE,73,31
+2002,2001,,Grorge Koonce,MLB,72,31
+2002,2001,,Kevin Turner,FB,70,31
+2002,2001,,Curtis Jackson,SS,69,27
+2002,2001,,Brian Williams,C,68,33
+2002,2001,,Jason Layman,LG,67,27
+2002,2001,,Gabe Wilkins,RE,66,29
+2002,2001,,Everett McIver,RG,66,30
+2002,2001,,Zefross Moss,RT,66,34
+2002,2001,DEN,Ricardo McDonald,LOLB,65,30
+2002,2001,LAC,Quinton Reese,RE,65,23
+2002,2001,,Jerry Ball,DT,65,35
+2002,2001,,Leroy Hoard,HB,65,32
+2002,2001,,Anthony Brown,RT,65,27
+2002,2001,SEA,Eric King,RG,65,25
+2002,2001,,Kivuusama Mays,MLB,64,25
+2002,2001,,Jamie Asher,TE,64,27
+2002,2001,,Darnell McDonald,WR,64,24
+2002,2001,BUF,Randall Cummins,C,63,23
+2002,2001,BUF,Pat Pidgeon,P,63,24
+2002,2001,,James Harris,LE,63,32
+2002,2001,,Corey Miller,LOLB,63,31
+2002,2001,,Vinson Smith,LOLB,63,35
+2002,2001,BAL,Evan Howell,CB,63,23
+2002,2001,DAL,Ben Williams,DT,62,31
+2002,2001,,Thomas Randolph,CB,62,29
+2002,2001,,Adrian Dingle,DT,62,23
+2002,2001,NYG,Will Peterson,CB,62,22
+2002,2001,ARI,David Walden,LT,61,23
+2002,2001,,Shane Bonham,DT,61,29
+2002,2001,,Tony Ramirez,LT,61,27
+2002,2001,,Anthony Newman,SS,61,34
+2002,2001,,Mike Pritchard,WR,61,30
+2002,2001,NYG,Damonte McKenzie,LE,61,24
+2002,2001,NYG,Matt Layow,RE,61,24
+2002,2001,NYJ,J.J. Syvrud,LOLB,61,23
+2002,2001,ARI,Bobby Newcombe,WR,60,22
+2002,2001,,Michael Bates,HB,60,27
+2002,2001,,Siupeli Malamala,RT,60,31
+2002,2001,,Sheldon Jackson,TE,60,31
+2002,2001,,Lonne Johnson,TE,60,29
+2002,2001,IND,Teddy Sims,LOLB,59,22
+2002,2001,,Mario Perry,MLB,59,28
+2002,2001,,Michael Barber,MLB,59,28
+2002,2001,,Mile Frederick,RE,59,28
+2002,2001,,Mark McMillian,CB,58,30
+2002,2001,,Mike D. Jones,DT,58,31
+2002,2001,JAX,David Leaverton,P,58,23
+2002,2001,DET,Eugene Clinton,SS,58,23
+2002,2001,SF,Jamie Rheem,K,57,24
+2002,2001,ARI,Rashod Swinger,DT,57,23
+2002,2001,DAL,Jason Parmer,LOLB,57,23
+2002,2001,,Dan Owens,DT,57,33
+2002,2001,,Glenn Foley,QB,57,29
+2002,2001,,Cedrick Harden,RE,57,25
+2002,2001,LV,Pete Chryplewicz,TE,57,26
+2002,2001,CHI,John Capel,WR,56,22
+2002,2001,,Derek Loville,HB,56,32
+2002,2001,,Doug Pelfrey,K,56,29
+2002,2001,,Charles Jordan,WR,56,31
+2002,2001,ATL,Randy Garner,LE,55,23
+2002,2001,,Ferric Collons,RE,55,30
+2002,2001,,A.J. Ofodile,TE,55,26
+2002,2001,,Tony Cline,TE,55,28
+2002,2001,JAX,Dustin McClintock,FB,55,23
+2002,2001,JAX,Kevin Clemens,FB,55,25
+2002,2001,LA,Francis St. Paul,WR,55,22
+2002,2001,BAL,Chris Barnes,HB,55,23
+2002,2001,NO,Ennis Davis,DT,55,23
+2002,2001,LAC,Rodney Williams,WR,54,27
+2002,2001,,Darick Holmes,HB,54,29
+2002,2001,,Hurvin McCormack,RE,54,28
+2002,2001,,Tony Gaiter,WR,54,26
+2002,2001,CHI,Marion Barnes,HB,53,24
+2002,2001,LAC,Fakir Brown,CB,53,22
+2002,2001,,Clay Shiver,C,53,27
+2002,2001,,Mike Devlin,C,53,30
+2002,2001,,Tom Hutton,P,53,28
+2002,2001,TEN,Chrys Chukwuma,HB,53,
+2002,2001,SF,Dwight Carter,WR,52,23
+2002,2001,,Derrick Walker,TE,52,33
+2002,2001,,John Farquhar,TE,52,28
+2002,2001,,Tony Johnson,TE,52,28
+2002,2001,,Lake Dawson,WR,52,28
+2002,2001,PIT,Chris Taylor,WR,52,22
+2002,2001,SF,Al Rice,ROLB,51,23
+2002,2001,ARI,Norbert Davidds-Garrido,RT,51,27
+2002,2001,IND,Josh Keur,TE,51,24
+2002,2001,,Kurt Gouveia,MLB,51,35
+2002,2001,,Todd Peters,MLB,51,26
+2002,2001,,Brad Costello,P,51,25
+2002,2001,,Rodney Artmore,SS,51,26
+2002,2001,,JoJuan Armour,WR,51,27
+2002,2001,,Brian Alford,WR,51,25
+2002,2001,IND,John Merandi,C,50,23
+2002,2001,PHI,John Romero,RG,50,23
+2002,2001,,Mike Gisler,C,50,31
+2002,2001,,Eric Smedley,SS,49,27
+2002,2001,,Marion Forbes,SS,49,28
+2002,2001,,Scott Greene,FB,48,28
+2002,2001,,Brian Gowins,K,48,24
+2002,2001,,Chad Fann,TE,48,30
+2002,2001,WAS,Chaz Murphy,ROLB,48,24
+2002,2001,TEN,Reed Diehl,C,48,23
+2002,2001,MIA,Kevin L. Williams,FS,47,25
+2002,2001,,Deems May,TE,47,32
+2002,2001,,Jon Harris,RE,46,26
+2002,2001,,Mark Thomas,TE,46,25
+2002,2001,NYJ,Scott Slutzker,TE,45,27
+2002,2001,,Kenny Wheaton,CB,44,25
+2002,2001,BUF,Pete Gonzalez,QB,43,26
+2002,2001,NYG,John Markham,K,43,22
+2002,2001,MIN,Billy Cockerham,QB,43,24
+2002,2001,TB,Dauntae Finger,TE,42,24
+2002,2001,,Justin Burroughs,C,42,24
+2002,2001,,John Henry Mills,FB,42,31
+2002,2001,,Sherdrick Bonner,QB,42,31
+2002,2001,MIN,Jay Humphrey,RT,41,24
+2002,2001,,Grant Garrett,C,40,23
+2002,2001,,Casey Weldon,QB,39,31
+2002,2001,,Wally Richardson,QB,38,26
+2002,2001,,Lance Scott,C,33,27
+2003,2002,NYG,William Peterson,CB,70,
+2003,2002,NE,Antoine Womack,HB,69,
+2003,2002,HOU,Max Lane,RT,67,
+2003,2002,HOU,Clif Groce,FB,65,
+2003,2002,NO,John Romero,C,64,
+2003,2002,GB,Herbet Goodman,HB,62,
+2003,2002,HOU,Allen Alridge,MLB,62,
+2003,2002,JAX,Tim Marabito,DT,62,
+2003,2002,IND,James Lewis,SS,61,
+2003,2002,CAR,Fred Vinson,CB,58,
+2003,2002,DET,Johnathon Taylor,LE,58,
+2003,2002,LAC,Matt Anderle,LT,58,
+2003,2002,SEA,Damon Hodge,WR,58,
+2003,2002,BUF,Jarrett Ferguson,FB,57,
+2003,2002,TB,Byron Hanspard,HB,57,
+2003,2002,NYJ,Matt Farmer,WR,55,
+2003,2002,LAC,Al Fontenot,LE,55,
+2003,2002,LA,Kualana Noa,LG,55,
+2003,2002,BUF,Lief Larsen,DT,54,
+2003,2002,TEN,Juqua Thomas,LE,54,
+2003,2002,NO,Jeff Lewis,QB,53,
+2003,2002,LA,Francis St. Paul,WR,52,
+2003,2002,CHI,Bryan Fletcher,TE,51,
+2003,2002,MIA,Zak Kustok,QB,51,
+2003,2002,NO,Richard Seals,DT,51,
+2003,2002,BAL,Omari Jordan,DT,50,
+2003,2002,HOU,Anthony Malbrough,CB,48,
+2003,2002,TB,Anthony Midget,CB,48,
+2003,2002,BUF,Robert Hunt,LG,47,
+2003,2002,CHI,Than Merril,SS,47,
+2003,2002,DET,Chaz Murphy,ROLB,47,
+2003,2002,DET,Wayne Rogers,MLB,46,
+2003,2002,IND,Greg Zolman,QB,46,
+2003,2002,SEA,Fabian Bownes,WR,45,
+2003,2002,NYG,Terance Wagner,C,42,
+2003,2002,PIT,Scott Schultz,DT,42,
+2003,2002,LAC,Elliott Silvers,LG,41,
+2004,2003,SEA,Rodney Williams,P,83,26
+2004,2003,NYG,William Peterson,CB,81,24
+2004,2003,,L.Searcy,RG,77,33
+2004,2003,,G.Parker,LG,74,37
+2004,2003,MIN,M.#53,MLB,74,23
+2004,2003,DEN,Bertrand Berry,RE,73,36
+2004,2003,,M.Campbell,LG,72,31
+2004,2003,PIT,Chris Fuamatu-Ma',HB,72,26
+2004,2003,LAC,C.#25,CB,72,23
+2004,2003,LAC,S.#46,SS,72,22
+2004,2003,DEN,R.#70,RT,72,23
+2004,2003,LA,L.#47,LOLB,71,22
+2004,2003,,J.Peter,LE,70,28
+2004,2003,,T.Carter,FB,70,31
+2004,2003,LV,C.#29,CB,70,22
+2004,2003,LV,L.#98,LE,70,23
+2004,2003,,T.Martin,WR,69,37
+2004,2003,,D.Ashmore,RG,69,33
+2004,2003,SF,D.#73,DT,69,23
+2004,2003,MIA,L.#56,LOLB,69,23
+2004,2003,,José Cortéz,K,68,28
+2004,2003,LV,R.#59,RE,68,23
+2004,2003,ARI,L.#45,LOLB,68,22
+2004,2003,KC,Lew Bush,LOLB,67,33
+2004,2003,,P.Jeffers,WR,66,30
+2004,2003,,S.Dawkins,WR,66,32
+2004,2003,PIT,Calvin Collins,RG,66,28
+2004,2003,ATL,C.#21,CB,66,22
+2004,2003,MIA,L.#77,LT,66,22
+2004,2003,LAC,L.#74,LT,66,23
+2004,2003,NO,M.#45,MLB,65,23
+2004,2003,IND,C.#26,CB,65,22
+2004,2003,,S.Dronett,LE,64,32
+2004,2003,,J.Brookins,HB,64,27
+2004,2003,,J.Romero,C,64,26
+2004,2003,MIA,R.#70,RG,64,23
+2004,2003,DEN,D.#90,DT,64,23
+2004,2003,CHI,M.#95,MLB,64,22
+2004,2003,CHI,F.#38,FS,64,24
+2004,2003,CHI,D.#77,DT,64,21
+2004,2003,,E.Alexander,ROLB,63,33
+2004,2003,TEN,F.#28,FS,63,23
+2004,2003,HOU,R.#99,ROLB,63,23
+2004,2003,NYG,C.#38,CB,63,22
+2004,2003,SF,Rashaan Salaam,HB,63,28
+2004,2003,IND,L.#55,LOLB,63,23
+2004,2003,TB,L.#79,LT,63,23
+2004,2003,DEN,R.#95,RE,63,24
+2004,2003,,D.Leaverton,P,62,25
+2004,2003,,P.Toviessi,LE,62,25
+2004,2003,,H.Goodman,HB,62,26
+2004,2003,NO,Kareem Kelly,WR,62,22
+2004,2003,CLE,C.#28,CB,62,23
+2004,2003,,R.Germany,WR,61,25
+2004,2003,NE,D.#79,DT,61,22
+2004,2003,GB,L.#92,LOLB,61,22
+2004,2003,DAL,C.#35,CB,61,22
+2004,2003,IND,R.#77,RE,61,22
+2004,2003,CIN,L.#69,LE,61,22
+2004,2003,,J.Holmes,K,60,27
+2004,2003,,T.McGriff,WR,60,26
+2004,2003,,M.Morton,ROLB,60,31
+2004,2003,,B.Newcombe,WR,60,24
+2004,2003,,M.Anderle,LT,60,24
+2004,2003,,Brad Banks,QB,60,23
+2004,2003,NO,Melvin Paige,RG,60,22
+2004,2003,LA,Todd Howard,CB,60,23
+2004,2003,GB,DeAndrew Rubin,WR,60,24
+2004,2003,NYJ,S.#37,SS,60,23
+2004,2003,,C.Moore,ROLB,59,26
+2004,2003,,D.Jones,TE,59,28
+2004,2003,,S.Irvin,HB,59,24
+2004,2003,,B.Gay,HB,59,23
+2004,2003,,Jim Druckenmiller,QB,59,30
+2004,2003,TEN,R.#74,RG,59,24
+2004,2003,PIT,Tim Levcik,QB,59,23
+2004,2003,TB,L.#75,LG,59,23
+2004,2003,,Z.Quaccia,C,58,24
+2004,2003,TB,C.#22,CB,58,22
+2004,2003,,B.Hanspard,HB,57,27
+2004,2003,,B.Myers,FS,57,26
+2004,2003,,J.Ferguson,FB,57,24
+2004,2003,NYG,C.#50,C,57,23
+2004,2003,PHI,L.#73,LG,57,23
+2004,2003,CLE,Chad Ward,LG,57,26
+2004,2003,DEN,Jeff Harris,CB,57,26
+2004,2003,,R.Soward,WR,56,25
+2004,2003,HOU,Shawn Worthen,RE,56,24
+2004,2003,HOU,R.#74,RT,56,24
+2004,2003,NYJ,L.#62,LG,56,22
+2004,2003,PHI,R.#70,RT,56,23
+2004,2003,IND,L.#60,LT,56,23
+2004,2003,,J.Langford,RE,55,29
+2004,2003,,A.Fontenot,LE,55,32
+2004,2003,,E.Metcalf,HB,55,35
+2004,2003,,C.Oglesby,K,55,26
+2004,2003,,M.Farmer,WR,55,26
+2004,2003,GB,Jeremy Unertl,FS,55,24
+2004,2003,PHI,David Hinton,CB,55,23
+2004,2003,IND,Hans Olsen,LG,55,26
+2004,2003,LAC,Dahrran Diedreck,HB,55,23
+2004,2003,,M.Cody,WR,54,31
+2004,2003,TEN,Juqua Thomas,LE,54,25
+2004,2003,NE,Ken Kocher,DT,54,23
+2004,2003,DAL,Woody Dantzler,FS,54,23
+2004,2003,DAL,Justin Bates,RG,54,23
+2004,2003,,Spergon Wynn,QB,53,25
+2004,2003,,B.Stablein,WR,53,33
+2004,2003,,T.Insley,WR,53,25
+2004,2003,,D.Cohen,MLB,53,26
+2004,2003,ARI,Robert Cromartie,CB,53,23
+2004,2003,CLE,D.#74,DT,53,23
+2004,2003,,J.Wesley,LOLB,52,26
+2004,2003,,W.Hayes,WR,52,26
+2004,2003,,C.Alston,WR,52,24
+2004,2003,,J.Todd,ROLB,52,24
+2004,2003,BAL,Amon Arnold,ROLB,52,22
+2004,2003,IND,Jim Kubiak,QB,52,31
+2004,2003,TB,Jason Scukanec,C,52,24
+2004,2003,,J.Rheem,K,51,25
+2004,2003,CLE,L.#76,LT,51,24
+2004,2003,,Paul Justin,QB,50,35
+2004,2003,,T.Wistrom,TE,50,22
+2004,2003,NYJ,Tory Woodbury,WR,50,25
+2004,2003,,Nate Hobgood-Chitt,DT,49,28
+2004,2003,MIN,Jeff Kostrewa,TE,49,24
+2004,2003,ATL,Kris Farris,RT,49,26
+2004,2003,,C.Terry,MLB,48,27
+2004,2003,,C.Murphy,ROLB,47,26
+2004,2003,,S.Bellisari,FS,47,23
+2004,2003,,D.O'Leary,TE,44,25
+2004,2003,JAX,Jay Humphrey,RT,44,27
+2004,2003,,B.Scott,MLB,43,24
+2004,2003,,C.Gizzi,MLB,39,28
+2004,2003,,Giovanni Carmazzi,QB,38,26
+2005,2004,MIA,Ricky Williams,HB,94,
+2005,2004,NYG,William Peterson,CB,86,
+2005,2004,KC,Donald Willis,RG,85,
+2005,2004,DAL,RT #79,RT,75,
+2005,2004,CIN,FS #40,FS,73,
+2005,2004,SEA,LG #75,LG,70,
+2005,2004,TEN,Juqua Thomas,LE,70,
+2005,2004,TEN,RE #95,RE,70,
+2005,2004,CIN,DT #96,DT,69,
+2005,2004,DAL,RG #60,LG,68,
+2005,2004,IND,LOLB #55,LOLB,68,
+2005,2004,CHI,Ahmed Merritt,WR,67,
+2005,2004,DEN,Calvin Collins,C,67,
+2005,2004,IND,CB #42,CB,67,
+2005,2004,MIA,ROLB #51,ROLB,67,
+2005,2004,BAL,LG #65,LG,66,
+2005,2004,GB,C #63,C,66,
+2005,2004,IND,RT #73,RT,66,
+2005,2004,KC,LT #79,LT,66,
+2005,2004,MIA,C #66,C,66,
+2005,2004,NYJ,Lui Fuata,C,66,
+2005,2004,LAC,C #61,C,66,
+2005,2004,LAC,RE #96,RE,66,
+2005,2004,SF,SS #28,SS,66,
+2005,2004,NYG,Drew Strojny,RT,65,
+2005,2004,NYJ,FS #26,FS,65,
+2005,2004,NYJ,RE #97,RE,65,
+2005,2004,PHI,LT #66,LT,65,
+2005,2004,LAC,LT #66,LT,65,
+2005,2004,CAR,C #66,C,64,
+2005,2004,CLE,LT #65,LT,64,
+2005,2004,DAL,CB #27,CB,64,
+2005,2004,GB,Jason Jimenez,RT,64,
+2005,2004,LAC,RT #71,RT,64,
+2005,2004,SEA,Walter Bernard,FS,64,
+2005,2004,LA,CB #27,CB,64,
+2005,2004,BUF,CB #37,CB,63,
+2005,2004,MIA,Fred Russell,HB,63,
+2005,2004,PHI,HB #35,HB,63,
+2005,2004,LA,LE #95,LE,63,
+2005,2004,TEN,C #64,C,63,
+2005,2004,CHI,RE #73,RE,62,
+2005,2004,DEN,LT #70,LT,62,
+2005,2004,HOU,LOLB #50,LOLB,62,
+2005,2004,PHI,CB #31,CB,62,
+2005,2004,BAL,Doug Goodwin,LE,61,
+2005,2004,CHI,ROLB #58,ROLB,61,
+2005,2004,LA,Brandon Spoon,MLB,61,
+2005,2004,ATL,Jason Jowers,RT,60,
+2005,2004,ATL,Woody Dantzler,WR,60,
+2005,2004,DAL,Dave Volk,RG,60,
+2005,2004,GB,James Broyles,RG,60,
+2005,2004,GB,Tony Donald,TE,60,
+2005,2004,MIA,Brenden Givan,MLB,60,
+2005,2004,LA,RT #69,RT,58,
+2005,2004,DET,Ben Johnson,LT,57,
+2005,2004,LAC,Chad Ward,RG,57,
+2005,2004,IND,Ben Mahdavi,MLB,56,
+2005,2004,SF,Antuan Simmons,CB,56,
+2005,2004,IND,Rex Richards,LG,52,
+06,2005,NYG,William Peterson,CB,86,
+06,2005,JAX,Chris Fuamatu-Ma',FB,77,
+06,2005,DEN,Maurice Clarett,HB,73,
+06,2005,CAR,Bryan Knight,ROLB,70,
+06,2005,NE,Victor Leyva,LT,70,
+06,2005,TB,Larry Brackins,WR,70,
+06,2005,IND,Anthony Davis,HB,69,
+06,2005,KC,Matt Miller,RG,69,
+06,2005,TEN,Walter Reyes,HB,68,
+06,2005,IND,J.T. Wall,FB,67,
+06,2005,MIN,Shannon Snell,RT,67,
+06,2005,BAL,Marques Ogden,RT,66,
+06,2005,CLE,Larry Burt,DT,65,
+06,2005,BAL,Calvin Carlyle,CB,63,
+06,2005,TEN,Ben Herrell,RT,63,
+06,2005,BAL,Jarvis Johnson,FS,62,
+06,2005,PHI,James Whalen,TE,62,
+06,2005,BUF,David Pruce,RT,61,
+06,2005,DEN,Josh Sewell,C,61,
+06,2005,SF,Khiawatha Downey,RT,61,
+06,2005,ARI,Bobby Blizzard,TE,59,
+06,2005,IND,Brandon Lynch,SS,59,
+06,2005,NYJ,Jason Nerys,RG,58,
+06,2005,GB,John Garrett,MLB,57,
+06,2005,SF,Tim Provost,LT,56,
+07,2006,NO,Anthony Simmons,LOLB,87,
+07,2006,DET,James Davis,ROLB,79,
+07,2006,BUF,Mark Word,RE,78,
+07,2006,SEA,Shaunard Harts,FS,77,
+07,2006,LV,Cameron Spikes,LG,75,
+07,2006,SEA,Gabe Lindstrom,P,75,
+07,2006,IND,Shaun King,QB,74,
+07,2006,BUF,Aaron Gibson,RT,72,
+07,2006,SEA,William Henry,LT,71,
+07,2006,PHI,Juqua Thomas,LE,70,
+07,2006,DAL,Shannon Snell,LG,69,
+07,2006,ATL,Zac Derr,K,68,
+07,2006,IND,Vashon Pearson,HB,68,
+07,2006,BUF,Jason Thomas,RG,67,
+07,2006,GB,Pete Traynor,RG,67,
+07,2006,KC,Jeris McIntyre,WR,67,
+07,2006,ATL,Chris McGee,RG,66,
+07,2006,CAR,Chad Beasley,LG,65,
+07,2006,WAS,Jonta Woodard,RT,65,
+07,2006,CLE,Shawn Mayer,FS,63,
+07,2006,TEN,Wendell Singletary,LT,63,
+07,2006,NE,Freddie Roach,ROLB,62,
+07,2006,DEN,Josh Buhl,ROLB,61,
+07,2006,MIN,Devonte Edwards,CB,61,
+07,2006,NE,Corey Bramlet,QB,60,
+08,2007,CIN,Ed Hartwell,ROLB,83,
+08,2007,ARI,Qasim Mitchell,LG,79,
+08,2007,JAX,Mike Walker,WR,74,
+08,2007,CHI,Chris Leak,QB,72,
+08,2007,PHI,Juqua Thomas,RE,72,
+08,2007,DET,Darnell Sanders,TE,69,
+08,2007,WAS,Dallas Sartz,ROLB,66,
+08,2007,BAL,Andrew Powell,DT,64,
+08,2007,CAR,Chris Horn,WR,64,
+08,2007,NO,Anton Palepoi,LE,59,
+08,2007,MIA,Ryan Flinn,P,58,
+09,2008,DET,Corey Hulsey,C,71,
+09,2008,NYJ,Artrell Hawkins,FS,71,
+09,2008,SF,Qasim Mitchell,LT,71,
+09,2008,KC,Johnny Dingle,RE,68,
+09,2008,MIA,David Kircus,WR,68,
+09,2008,LAC,Brian Bonner,SS,67,
+09,2008,MIA,Mike Byrne,C,64,
+10,2009,NO,Dan Morgan,MLB,74,30
+10,2009,PIT,Jeremy Parquet,LG,72,24
+10,2009,DET,Damion Cook,LG,70,27
+10,2009,TB,Anthony Alabi,LT,67,28
+10,2009,ATL,Aaron Kelly,WR,64,23
+10,2009,DEN,Lonnie Paxton,C,62,25
+10,2009,TB,Donte Nicholson,SS,62,24
+10,2009,DEN,Nic Clemons,RE,61,26
+10,2009,PHI,Tank Daniels,LOLB,59,28
+10,2009,DAL,Tim Anderson,DT,58,27
+10,2009,IND,Michael Okwo,LOLB,57,24
+10,2009,DAL,Matt Spanos,C,56,24
+10,2009,NYJ,Eric Wilbur,P,38,24
+11,2010,WAS,Mike Williams,RG,80,28
+11,2010,PHI,Macho Harris,CB,72,24
+11,2010,TEN,Rod Hood,CB,70,28
+11,2010,DEN,J.J. Arrington,HB,69,27
+11,2010,IND,Sam Giguere,WR,66,25
+11,2010,BUF,Christian Gaddis,C,65,23
+11,2010,BUF,Kyle Calloway,LG,65,23
+11,2010,JAX,Teddy Lehman,MLB,65,26
+11,2010,JAX,Freddie Keiaho,ROLB,65,27
+11,2010,TB,Jevan Snead,QB,58,23
+11,2010,BUF,Chad Jackson,WR,56,25
+11,2010,CAR,Brett Warren,MLB,56,25
+11,2010,LV,Joey Thomas,CB,56,26
+11,2010,MIN,James Johnson,WR,55,
+11,2010,NYJ,Rodrique Wright,RE,47,26
+12,2011,NYG,Michael Johnson,SS,75,
+12,2011,PHI,Rashad Jeanty,LOLB,74,
+12,2011,WAS,Macho Harris,SS,72,
+12,2011,LAC,Buster Davis,WR,71,
+12,2011,CHI,Tank Tyler,DT,70,
+12,2011,BAL,Brandon Jones,WR,67,
+12,2011,CHI,Matt Gutierrez,QB,65,
+12,2011,IND,Cassius Vaughn,SS,64,
+12,2011,NE,L.J. Smith,TE,64,
+12,2011,LA,Marty Gilyard,WR,64,
+12,2011,TB,D.J. Johnson,CB,64,
+12,2011,BAL,James Hardy,WR,63,
+12,2011,MIN,Ross Homan,MLB,63,
+12,2011,NYJ,Carlos Brown,ROLB,63,
+12,2011,LAC,Dennis Morris,TE,62,
+12,2011,ARI,Charles Ali,FB,61,
+12,2011,NYJ,Chris Jennings,HB,61,
+12,2011,CAR,Zach Williams,C,60,
+12,2011,GB,Spencer Havner,TE,59,
+12,2011,PIT,Baraka Atkins,ROLB,59,
+12,2011,DAL,Kendall Smith,MLB,58,
+12,2011,NYJ,Joey LaRocque,MLB,56,
+12,2011,ATL,Ken Parrish,P,55,
+12,2011,CLE,Ramzee Robinson,CB,55,
+12,2011,HOU,Jon Weeks,LE,55,
+12,2011,NYJ,Marlon Davis,RG,55,
+12,2011,DAL,Alex Daniels,LE,54,
+12,2011,BAL,Marcus Paschal,SS,53,
+12,2011,PIT,Swayze Waters,K,53,
+12,2011,LV,Louis Rankin,HB,52,
+12,2011,LV,Glenn Pakulak,P,52,
+12,2011,NYJ,Brandon Long,LOLB,49,
+12,2011,NO,Jason Kyle,LOLB,46,
+13,2012,IND,George Foster,RT,75,
+13,2012,ATL,Lofa Tatupu,MLB,75,
+13,2012,ATL,Vince Manuwai,RG,74,
+13,2012,NYG,Chris White,C,72,
+13,2012,LAC,Mario Henderson,RT,71,
+13,2012,NYG,Chris Horton,FS,71,
+13,2012,CAR,Jyles Tucker,RE,71,
+13,2012,PIT,Troy Smith,QB,71,
+13,2012,JAX,Naufahu Tahi,FB,70,
+13,2012,BUF,Scott McKillop,MLB,68,
+13,2012,CLE,Stanley Daniels,LG,68,
+13,2012,,Rennie Curran,ROLB,66,
+13,2012,MIN,Trevor Guyton,DT,66,
+13,2012,IND,Mike Newton,SS,65,
+13,2012,NE,Marcus Harrison,DT,65,
+13,2012,BUF,Joshua Nesbitt,SS,64,
+13,2012,BUF,David Clowney,WR,64,
+13,2012,PHI,D.J. Johnson,CB,64,
+13,2012,PHI,Trevard Lindley,CB,64,
+13,2012,PIT,Myron Rolle,SS,64,
+13,2012,PIT,Jimmy Young,WR,64,
+13,2012,MIN,Tyler Nielsen,ROLB,64,
+13,2012,,Wallace Wright,WR,63,
+13,2012,LAC,Jarrett Lee,QB,63,
+13,2012,IND,Antonio Fenelus,CB,63,
+13,2012,DAL,John Nalbone,TE,63,
+13,2012,LV,Brandon Underwood,CB,63,
+13,2012,SEA,Tyrell Sutton,HB,63,
+13,2012,PIT,Derrick Williams,WR,63,
+13,2012,HOU,Loni Fangupo,DT,63,
+13,2012,MIN,Solomon Elimimian,ROLB,63,
+13,2012,DEN,Coryell Judie,CB,62,
+13,2012,ATL,Dimitri Nance,HB,62,
+13,2012,NYJ,Brian Linthicum,TE,62,
+13,2012,LA,Jamaar Jarrett,LE,62,
+13,2012,CHI,A.J. Greene,RT,61,
+13,2012,CLE,Adonis Thomas,HB,61,
+13,2012,,Derrick Roberson,CB,61,
+13,2012,,Cody Johnson,FB,61,
+13,2012,LAC,Phillip Payne,WR,61,
+13,2012,NYG,Ryan Purvis,TE,61,
+13,2012,NYJ,Brett Roy,LE,61,
+13,2012,TEN,George Bias,RG,61,
+13,2012,DEN,Cyril Obiozor,LOLB,60,
+13,2012,PHI,Cliff Harris,CB,60,
+13,2012,BAL,Addison Lawrence,RT,60,
+13,2012,NO,Cord Parks,CB,60,
+13,2012,MIN,Tydreke Powell,DT,60,
+13,2012,,Tramain Thomas,FS,59,
+13,2012,KC,Cam Holland,C,59,
+13,2012,IND,Chris Galippo,MLB,59,
+13,2012,NYJ,D'Anton Lynn,CB,59,
+13,2012,LV,Derek Carrier,WR,59,
+13,2012,LA,Tom Malone,P,59,
+13,2012,LA,Mike Campbell,WR,59,
+13,2012,HOU,Rennie Moore Jr.,RE,59,
+13,2012,ARI,Chris Stewart,RG,58,
+13,2012,DAL,Baraka Atkins,LOLB,58,
+13,2012,NYG,Janzen Jackson,CB,58,
+13,2012,ARI,Brandon Williams,ROLB,57,
+13,2012,IND,Cameron Chism,CB,57,
+13,2012,DAL,Darrell Scott,HB,57,
+13,2012,DAL,Justin Taplin-Ross,SS,57,
+13,2012,ATL,Michael Calvin,WR,57,
+13,2012,NYJ,Terrence Campbell,C,57,
+13,2012,DET,James Bryant,FB,57,
+13,2012,NO,Johnny Thomas,SS,57,
+13,2012,ATL,Max Gruder,ROLB,56,
+13,2012,LV,Thomas Mayo,WR,56,
+13,2012,LA,Noah Keller,MLB,55,
+13,2012,BAL,Devin Goda,WR,55,
+13,2012,NO,Kadarron Anderson,MLB,55,
+13,2012,PIT,Marquis Maze,WR,55,
+13,2012,KC,Dexter Heyman,MLB,54,
+13,2012,SF,Patrick Butrym,LE,53,
+13,2012,PIT,Brandon Lindsey,MLB,53,
+13,2012,SEA,Jameson Konz,RE,52,
+13,2012,HOU,Derrell Smith,FB,52,
+13,2012,ATL,Cody Pearcy,WR,51,
+13,2012,CHI,Adrien Cole,MLB,50,
+25 (2014),2013,LV,Alex Barron,RT,76,30
+25 (2014),2013,LV,Reggie Smith,SS,74,26
+25 (2014),2013,TEN,Kasey Studdard,LG,74,28
+25 (2014),2013,MIN,Brandon Keith,RT,74,28
+25 (2014),2013,KC,Braden Wilson,FB,71,23
+25 (2014),2013,NYG,David Caldwell,SS,71,25
+25 (2014),2013,CLE,T.J. Conley,P,67,28
+25 (2014),2013,DAL,Brandon Underwood,FS,67,27
+25 (2014),2013,DAL,Carlton Mitchell,WR,67,25
+25 (2014),2013,PHI,Ed Wang,LT,67,26
+25 (2014),2013,NYG,David Buehler,K,67,26
+25 (2014),2013,DET,Chastin West,WR,67,26
+25 (2014),2013,PIT,Terry Hawthorne,CB,67,23
+25 (2014),2013,NYG,Frank Okam,DT,66,27
+25 (2014),2013,NYJ,Bret Lockett,FS,66,26
+25 (2014),2013,DET,Devin Thomas,WR,66,26
+25 (2014),2013,BAL,Spencer Adkins,ROLB,66,26
+25 (2014),2013,NO,Michael Higgins,TE,66,25
+25 (2014),2013,SEA,Brett Swain,WR,66,28
+25 (2014),2013,HOU,Stephen McGee,QB,66,27
+25 (2014),2013,TEN,Roberto Wallace,WR,66,27
+25 (2014),2013,ARI,Ryan Swope,WR,65,22
+25 (2014),2013,ARI,Jarett Dillard,WR,65,27
+25 (2014),2013,NYJ,Mark Popek,RT,65,22
+25 (2014),2013,TEN,Nathan Enderle,QB,65,25
+25 (2014),2013,CLE,Dan Gronkowski,FB,64,27
+25 (2014),2013,SF,D.J. Harper,HB,64,22
+25 (2014),2013,NYG,Jeremy Horne,WR,64,26
+25 (2014),2013,CHI,Tom Nelson,FS,63,26
+25 (2014),2013,BUF,Zack Chibane,RG,63,22
+25 (2014),2013,PHI,Trevard Lindley,CB,63,26
+25 (2014),2013,LV,Jon Hoese,FB,63,24
+25 (2014),2013,PIT,Zack Pianalto,TE,63,24
+25 (2014),2013,BUF,DeMarco Sampson,WR,62,26
+25 (2014),2013,DEN,Gerell Robinson,WR,62,23
+25 (2014),2013,MIA,Aaron Corp,QB,62,24
+25 (2014),2013,MIA,Joe Hastings,WR,62,25
+25 (2014),2013,JAX,Dan Gerberry,C,62,27
+25 (2014),2013,ATL,Nick Clancy,LOLB,61,23
+25 (2014),2013,LAC,Cornelius Brown,CB,60,25
+25 (2014),2013,NYJ,Thomas Mayo,WR,60,23
+25 (2014),2013,DET,Terrence Austin,WR,60,25
+25 (2014),2013,LA,Mason Brodine,LE,60,25
+25 (2014),2013,NO,Baraka Atkins,LOLB,60,29
+25 (2014),2013,ATL,Alec Savoie,LT,59,23
+25 (2014),2013,WAS,Devin Holland,SS,59,24
+25 (2014),2013,JAX,Michael Zimmer,MLB,58,22
+25 (2014),2013,ATL,Brian Banks,MLB,57,27
+25 (2014),2013,PHI,Nick Miller,WR,56,26
+25 (2014),2013,BAL,Alex Silvestro,TE,52,24
+15,2014,NE,Will Smith,RE,78,
+15,2014,DEN,Eric Hagg,FS,73,
+15,2014,HOU,Mike Thomas,WR,73,
+15,2014,DEN,Cameron Morrah,TE,70,
+15,2014,JAX,Mike Brewster,C,70,
+15,2014,DEN,Charles Mitchell,FS,69,
+15,2014,ARI,Keenan Clayton,ROLB,69,
+15,2014,LV,Trent Edwards,QB,69,
+15,2014,LV,Justin Cole,ROLB,69,
+15,2014,CLE,Anthony Armstrong,WR,68,
+15,2014,ARI,Adrian Tracy,LE,68,
+15,2014,GB,Colt Lyerla,TE,68,
+15,2014,LV,Torell Troup,DT,68,
+15,2014,LA,Mason Brodine,LE,68,
+15,2014,KC,Kevin Rutland,CB,67,
+15,2014,NYJ,Tajh Boyd,QB,67,
+15,2014,ARI,John Estes,C,66,
+15,2014,KC,Weston Dressler,WR,66,
+15,2014,CAR,Anderson Russell,SS,66,
+15,2014,HOU,Zach Potter,TE,66,
+15,2014,MIN,A.C. Leonard,TE,66,
+15,2014,DET,Gabe Lynn,FS,65,
+15,2014,DET,Giorgio Tavecchio,K,65,
+15,2014,GB,Chris Harper,WR,65,
+15,2014,NO,Timothy Flanders,HB,65,
+15,2014,CIN,Lavelle Westbrooks,CB,64,
+15,2014,CAR,DeQuan Menzie,CB,64,
+15,2014,ARI,Brandon Sermons,CB,63,
+15,2014,IND,David Sims,FS,63,
+15,2014,NE,Jeremy Gallon,WR,62,
+15,2014,TEN,Maikon Bonani,K,59,
+15,2014,MIN,Mike Zimmer,MLB,59,
+15,2014,CHI,Brandon Hartson,TE,54,
+16,2015,CLE,Phil Taylor,DT,80,
+16,2015,NE,Fred Davis,TE,75,
+16,2015,KC,Vaughn Martin,LE,72,
+16,2015,NE,Chris Jones,DT,71,
+16,2015,TEN,Jacoby Ford,WR,71,
+16,2015,ARI,D.J. Campbell,SS,69,
+16,2015,LAC,Dave Paulson,TE,69,
+16,2015,NYJ,Curtis Brown,CB,69,
+16,2015,LV,Josh Harper,WR,69,
+16,2015,PHI,Tim Tebow,QB,68,
+16,2015,TEN,Clyde Gates,WR,67,
+16,2015,MIN,Caesar Rayford,RE,67,
+16,2015,TB,Dominique Brown,HB,66,
+16,2015,ATL,Ricky Havili-Heimuli,DT,66,
+16,2015,NYG,Robert Malone,P,66,
+16,2015,PIT,Miles Dieffenbach,RG,66,
+16,2015,CHI,Shane Carden,QB,65,
+16,2015,CIN,Terrelle Pryor,QB,65,
+16,2015,DEN,Josh Furman,SS,65,
+16,2015,MIA,Michael Preston,WR,65,
+16,2015,PHI,Devante Davis,WR,65,
+16,2015,LV,Michael Dyer,HB,65,
+16,2015,WAS,Da'Mon Cromartie-Smith,SS,65,
+16,2015,SEA,R.J. Archer,QB,65,
+16,2015,PIT,Ross Scheuerman,HB,65,
+16,2015,TEN,Cody Prewitt,SS,65,
+16,2015,MIN,Bobby Vardaro,RG,65,
+16,2015,SF,Busta Anderson,TE,64,
+16,2015,DEN,Andre Davis,LG,64,
+16,2015,ARI,Damond Smith,CB,64,
+16,2015,PIT,Devin Gardner,WR,64,
+16,2015,MIN,DaVaris Daniels,WR,64,
+16,2015,DAL,Deontay Greenberry,WR,63,
+16,2015,CAR,Garry Peters,CB,63,
+16,2015,DET,Al Bond,RG,62,
+16,2015,LV,Cody Fajardo,QB,62,
+16,2015,DAL,George Farmer,WR,61,
+16,2015,MIA,Mickey Baucus,LT,61,
+16,2015,GB,Ricky Collins,WR,61,
+16,2015,PIT,Tajh Boyd,QB,61,
+16,2015,IND,Bryan Bennett,QB,60,
+16,2015,JAX,Brennan Williams,LT,60,
+16,2015,KC,Charles Tuaau,DT,59,
+16,2015,DET,Vernon Johnson,WR,59,
+16,2015,PHI,Brian Mihalik,RE,58,
+16,2015,PIT,C.J. Goodwin,WR,58,
+16,2015,CLE,Carey Spear,K,57,
+16,2015,BAL,Jerry Lovelocke,QB,57,
+16,2015,BUF,Andrew Hudson,LOLB,56,
+17,2016,KC,Stevie Brown,SS,77,
+17,2016,BUF,Javier Arenas,CB,73,
+17,2016,BAL,Trent Richardson,HB,72,
+17,2016,ARI,Daryl Washington,MLB,70,
+17,2016,ARI,Garrett Swanson,P,69,
+17,2016,CAR,Swayze Waters,P,69,
+17,2016,PIT,Will Monday,P,68,
+17,2016,WAS,Jerrell Powe,DT,67,
+17,2016,DEN,DeVier Posey,WR,66,
+17,2016,LA,Taylor Bertolet,K,65,
+17,2016,WAS,Cody Booth,LT,65,
+17,2016,SF,Busta Anderson,TE,64,
+17,2016,DET,Adam Fuehne,TE,64,
+17,2016,SF,Devon Cajuste,WR,63,
+17,2016,DEN,Antonio Glover,SS,63,
+17,2016,LAC,Shaq Petteway,ROLB,63,
+17,2016,NYG,Marshaun Coprich,HB,63,
+17,2016,DET,Jerry Franklin,MLB,63,
+17,2016,CAR,Matt Masifilo,C,63,
+17,2016,NO,Sione Houma,FB,63,
+17,2016,SEA,Lene Maiava,RT,63,
+17,2016,CIN,Darien Harris,ROLB,62,
+17,2016,DEN,Lars Hanson,LT,62,
+17,2016,ARI,Jake Coker,QB,62,
+17,2016,LAC,Deandre Reaves,WR,62,
+17,2016,NYG,Greg Milhouse,DT,62,
+17,2016,NYJ,Tarow Barney,DT,62,
+17,2016,NO,Kaleb Eulls,LG,62,
+17,2016,NO,Jared Dangerfield,WR,62,
+17,2016,SEA,Jeff Fuller,WR,62,
+17,2016,PIT,Giorgio Newberry,RE,62,
+17,2016,CIN,Joe Licata,QB,61,
+17,2016,ARI,Amir Carlisle,WR,61,
+17,2016,ATL,David Mims II,CB,61,
+17,2016,ATL,Shahbaz Ahmed,RG,61,
+17,2016,ATL,Ivan McLennan,ROLB,61,
+17,2016,DET,Isaiah Johnson,SS,61,
+17,2016,WAS,Mike Wakefield,LOLB,61,
+17,2016,TEN,Lamarcus Brutus,SS,61,
+17,2016,SF,Jered Bell,SS,60,
+17,2016,CHI,Kenton Adeyemi,DT,60,
+17,2016,DEN,Sadat Sulleyman,ROLB,60,
+17,2016,TB,Dan LeFevour,QB,60,
+17,2016,IND,Daniel Anthrop,WR,60,
+17,2016,LV,Kyrie Wilson,LOLB,60,
+17,2016,LA,Jordan Lomax,FS,60,
+17,2016,WAS,Valdez Showers,WR,60,
+17,2016,CIN,Alex Cooper,LG,59,
+17,2016,CIN,Antwane Grant,WR,59,
+17,2016,DEN,Calvin Heurtelou,LE,59,
+17,2016,TB,Micah Awe,MLB,59,
+17,2016,LAC,Larry Scott,CB,59,
+17,2016,IND,Darius White,CB,59,
+17,2016,GB,Beniquez Brown,LOLB,59,
+17,2016,LA,Ian Seau,ROLB,59,
+17,2016,PIT,Quinton Schooley,C,59,
+17,2016,DEN,David Moala,DT,58,
+17,2016,TB,Taylor Fallin,RT,58,
+17,2016,IND,Ron Thompson,LOLB,58,
+17,2016,NYJ,Helva Matungulu,RE,58,
+17,2016,PIT,Devaunte Sigler,DT,58,
+17,2016,TB,Travis Britz,DT,57,
+17,2016,ATL,Torrey Green,MLB,57,
+17,2016,GB,Demetris Anderson,RE,57,
+17,2016,NO,Dillon Lee,LOLB,57,
+17,2016,MIA,Charles Tuaau,DT,56,
+17,2016,PHI,John DePalma,TE,43,
+17,2016,SEA,Drew Ferris,TE,40,
+18,2017,CHI,Freddie Stevenson,FB,73,22
+18,2017,SEA,Algernon Brown,FB,73,25
+18,2017,ATL,Tyler Renew,FB,70,22
+18,2017,IND,Colin Jeter,TE,67,22
+18,2017,GB,Aaron Peck,TE,66,22
+18,2017,TEN,DeAngelo Brown,DT,66,23
+18,2017,BUF,Jordan Johnson,HB,64,23
+18,2017,NYG,Jarron Jones,DT,64,23
+18,2017,LV,Chris Casher,LE,64,23
+18,2017,LA,Casey Sayles,DT,64,21
+18,2017,HOU,Dayon Pratt,LOLB,64,24
+18,2017,HOU,Shaq Hill,WR,64,24
+18,2017,GB,Robert Leff,RT,63,23
+18,2017,LA,A.J. Jefferson,LE,63,24
+18,2017,MIN,Sam McCaskill,LE,63,23
+18,2017,DAL,Jordan Carrell,DT,62,23
+18,2017,JAX,Ezra Robinson,CB,62,23
+18,2017,NO,Sae Tautu,LOLB,62,25
+18,2017,BUF,Greg Pyke,RG,61,24
+18,2017,BUF,Ian Seau,ROLB,61,24
+18,2017,IND,Dalton Crossan,HB,61,23
+18,2017,NE,Dwayne Thomas,CB,61,24
+18,2017,LA,Aarion Penton,CB,61,22
+18,2017,LV,Anthony Cioffi,CB,60,23
+18,2017,LV,Najee Harris,MLB,60,23
+18,2017,LV,Ishmael Zamora,WR,60,21
+18,2017,LA,Kevin Davis,MLB,59,23
+18,2017,HOU,Malik Smith,SS,59,22
+18,2017,ATL,Taylor Reynolds,CB,58,23
+18,2017,NYG,Jadar Johnson,FS,58,22
+18,2017,ATL,Josh Magee,WR,57,25
+18,2017,MIN,Wes Lunt,QB,54,23
+19,2018,LAC,Shane Tripucka,P,74,23
+19,2018,TEN,Akrum Wadley,HB,68,23
+19,2018,SF,Cole Hikutini,TE,68,26
+19,2018,KC,Algernon Brown,FB,66,26
+19,2018,LA,Larry Rose III,HB,65,22
+19,2018,LAC,Albert Havili,LE,64,23
+19,2018,PHI,Aaron Evans,LG,63,23
+19,2018,PHI,Stephen Roberts,FS,63,22
+19,2018,ATL,Mackendy Cheridor,LE,63,23
+19,2018,ARI,Matthew Oplinger,LOLB,63,22
+19,2018,SEA,Jacob Pugh,ROLB,63,22
+19,2018,ARI,Greg Pyke,LG,63,25
+19,2018,PIT,Jarvion Franklin,HB,62,22
+19,2018,JAX,Darius Jackson,RE,62,23
+19,2018,LAC,Nic Shimonek,QB,62,24
+19,2018,GB,Conor Sheehy,LE,62,22
+19,2018,PIT,Jamar Summers,CB,61,23
+19,2018,LAC,Cole Hunt,TE,61,24
+19,2018,DAL,Joel Lanning,ROLB,61,23
+19,2018,ATL,Dontez Byrd,WR,61,23
+19,2018,ATL,Jon Cunningham,DT,61,23
+19,2018,ATL,Tyson Graham,SS,61,24
+19,2018,ARI,Moubarak Djeri,LE,61,22
+19,2018,MIA,Claudy Mathieu,LE,60,25
+19,2018,TEN,Matt Diaz,LT,60,23
+19,2018,KC,Dee Liner,RE,60,24
+19,2018,NYG,Tyrell Chavis,RE,60,24
+19,2018,DAL,Bryce Johnson,RG,60,23
+19,2018,DET,Antwuan Davis,CB,60,23
+19,2018,ATL,Justin Crawford,HB,60,23
+19,2018,ARI,Owen Obasuyi,DT,60,22
+19,2018,GB,Kyle Meadows,RT,59,22
+19,2018,DET,Beau Nunn,LG,59,23
+19,2018,TB,Dalton Crossan,HB,59,24
+19,2018,PIT,Parker Cothren,DT,58,24
+19,2018,CIN,Austin Fleer,RT,58,23
+19,2018,CLE,Evan Berry,WR,58,22
+19,2018,CLE,Fred Lauina,LG,57,23
+19,2018,MIN,Chris Gonzalez,RG,57,23
+19,2018,TB,Drew Ferris,TE,38,28
+20,2019,KC,Boobie Williams,HB,63,23
+20,2019,JAX,Tyre Brady,WR,63,24
+20,2019,BAL,Kaare Vedvik,P,63,25
+20,2019,TEN,Alex Barnes,HB,63,22
+20,2019,LA,Matt Colburn II,HB,62,21
+20,2019,WAS,Elijah Wellman,FB,62,24
+20,2019,PIT,Casey Sayles,DT,62,23
+20,2019,JAX,Zedrick Woods,SS,61,22
+20,2019,PIT,Conor Sheehy,RE,58,23
+20,2019,KC,Gary Johnson,MLB,57,23
+20,2019,KC,Justin Senior,LT,57,25
+20,2019,LA,Ketner Kupp,MLB,57,22
+20,2019,MIA,Jamar Summers,CB,56,24
+20,2019,NYG,Henre' Toliver,CB,54,22
+20,2019,LA,Vitas Hrynkiewicz,C,52,23
+21,2020,BAL,Bronson Rechsteiner,FB,69,22
+21,2020,KC,Tyler Newsome,P,65,25
+21,2020,KC,Andrew Soroh,SS,64,24
+21,2020,MIA,Michael Roberts,TE,63,26
+21,2020,NE,Dustin Woodard,C,62,22
+21,2020,GB,Marc-Antoine Dequoy,CB,60,25
+21,2020,TEN,Cole McDonald,QB,60,22
+21,2020,GB,Elijah Wellman,FB,60,25
+21,2020,TB,Nasir Player,ROLB,60,23
+21,2020,ARI,Parker Houston,TE,58,22
+21,2020,CAR,Juwann Bushell-Beatty,LT,56,24
+21,2020,ARI,Steven Gonzalez,LG,55,23
+21,2020,CAR,Branden Bowen,RT,54,23
+21,2020,BAL,Daishawn Dixon,LG,54,23
+21,2020,CAR,Frederick Mauigoa,C,54,22
+21,2020,LAC,Ryan Roberts,RT,50,23
+22,2021,LA,AJ Jackson,RT,57,23
+23,2022,DAL,Jonathan Garibay,K,67,23
+23,2022,JAX,Andrew Mevis,K,65,23
+23,2022,IND,CJ Verdell,HB,63,23
+23,2022,LA,Jairon McVea,FS,63,24
+23,2022,KC,Mike Rose,MLB,63,22
+23,2022,GB,Raleigh Texada,CB,63,24
+23,2022,DAL,Aaron Hansford,LOLB,62,24
+23,2022,CIN,Carson Wells,LOLB,62,23
+23,2022,IND,James Skalski,MLB,62,24
+23,2022,CIN,Jaivon Heiligh,WR,61,22
+23,2022,NYG,Jeremiah Hall,FB,61,23
+23,2022,TEN,Michael Griffin II,SS,61,23
+23,2022,BAL,Devon Williams,WR,60,22
+23,2022,CHI,C.J. Avery,MLB,59,23
+23,2022,TEN,Haskell Garrett,DT,59,24
+23,2022,IND,Samson Nacua,WR,59,24
+23,2022,CIN,Bookie Radley-Hiles,CB,58,23
+23,2022,BAL,Kahlil McKenzie,DT,58,25
+23,2022,CIN,Tariqious Tisdale,LE,58,24
+23,2022,BAL,Trystan Colon-Castillo,C,57,24
+23,2022,IND,Jack Coan,QB,56,23
+24,2023,MIA,Michael Turk,P,68,25
+24,2023,MIN,Jack Podlesny,K,66,23
+24,2023,SF,Avery Young,FS,65,23
+24,2023,JAX,Raymond Vohasek,DT,65,24
+24,2023,SF,Khalan Laborn,HB,64,24
+24,2023,DEN,Elliott Fry,K,64,28
+24,2023,LAC,Pokey Wilson,WR,64,24
+24,2023,LA,Timarcus Davis,CB,64,25
+24,2023,LA,Tyon Davis,CB,64,24
+24,2023,LA,Rashad Torrence II,FS,64,21
+24,2023,SEA,Arquon Bush,CB,64,23
+24,2023,TB,Kade Warner,WR,63,24
+24,2023,MIA,Aubrey Miller,MLB,63,24
+24,2023,CAR,Bumper Pool,MLB,63,23
+24,2023,BAL,Jaquan Amos,SS,63,24
+24,2023,SEA,Mo Osling III,FS,63,24
+24,2023,TEN,Trey Wolff,K,63,23
+24,2023,LAC,Cam Brown,CB,62,23
+24,2023,IND,Emil Ekiyor Jr.,RG,62,23
+24,2023,NYJ,Travis Dye,HB,62,24
+24,2023,GB,Antonio Moultrie,LE,62,24
+24,2023,SEA,Jonah Tavai,RE,62,22
+24,2023,LAC,Michael Ezeike,TE,61,22
+24,2023,WAS,Xavier Henderson,SS,61,24
+24,2023,LA,DeAndre Square,MLB,61,23
+24,2023,LA,Jaiden Woodbey,MLB,61,23
+24,2023,LA,Braxton Burmeister,WR,61,24
+24,2023,BAL,Kaieem Caesar,DT,61,24
+24,2023,BAL,Brandon Kipper,LT,61,24
+24,2023,SEA,Cam Bright,MLB,61,24
+24,2023,TB,Jeremy Banks,MLB,60,23
+24,2023,CAR,Camerun Peoples,HB,60,23
+24,2023,SEA,Kendall Randolph,LG,60,24
+24,2023,MIN,Alan Ali,LG,60,24
+24,2023,LAC,Tyler Hoosman,HB,59,24
+24,2023,NYJ,Trystan Colon-Castillo,C,59,25
+24,2023,LA,Sean Maginn,C,58,24
+24,2023,NO,Alex Pihlstrom,C,58,24
+27,2026,ATL,Matthew Hayball,P,70,29
+27,2026,DAL,Denzel Mims,WR,69,28
+27,2026,NYJ,Caullin Lacy,WR,69,24
+27,2026,IND,Raylen Sharpe,WR,68,24
+27,2026,LV,Chase Roberts,WR,67,25
+27,2026,DEN,Hakeem Butler,WR,66,30
+27,2026,LAC,Sincere Brown,WR,66,24
+27,2026,KC,Cole Brevard,DT,65,24
+27,2026,JAX,Brady Boyd,WR,65,23
+27,2026,LA,Payton Zdroik,DT,65,24
+27,2026,BAL,Cortez Braham Jr.,WR,65,26
+27,2026,KC,Wesley Bissainthe,MIKE,64,22
+27,2026,MIA,Louis Moore,FS,64,25
+27,2026,JAX,Devon Marshall,CB,64,22
+27,2026,KC,Zelmar Vedder,CB,63,23
+27,2026,MIA,Kevin Cline,RT,63,25
+27,2026,LA,Nikhai Hill-Green,WILL,63,25
+27,2026,BAL,C.J. Okoye,DT,63,24
+27,2026,MIN,Smith Vilbert,DT,63,25
+27,2026,LAC,Jacobian Guillory,DT,62,25
+27,2026,IND,Austin Brown,FS,62,22
+27,2026,LV,Isaiah Jatta,RT,62,22
+27,2026,LA,Rohan Jones,TE,62,23
+27,2026,PIT,Tamon Lynum,CB,62,24
+27,2026,MIN,Marcus Allen,CB,62,22
+27,2026,MIN,Delby Lemieux,RG,62,22
+27,2026,MIN,Tomas Rimac,RG,62,23
+27,2026,LAC,Jerand Bradley,TE,61,23
+27,2026,LV,Tanner Wall,FS,61,26
+27,2026,LAC,Noah Avinger,FS,60,24
+27,2026,MIA,Jim Bonifas,C,60,23
+27,2026,CIN,Corey Robinson II,RT,59,23
+27,2026,NYJ,Courtland Ford,LT,58,24
+27,2026,PIT,Greg Crippen,C,58,24
+27,2026,NYJ,Xavier Newman,C,56,27

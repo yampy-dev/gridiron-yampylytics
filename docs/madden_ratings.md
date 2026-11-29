@@ -2,21 +2,30 @@
 
 EA's Madden NFL launch ratings for every player, one snapshot per season, linked to `yamplayer_id`.
 The goal is a quality grade for every position (OL and DBs included) across most of our range.
-This is the prototype; once it's proven it becomes a regular loader.
+It's part of the regular pipeline: a one-time download, then `process-data` (or `process-madden`)
+links and fills it, and `create-duckdb-tables` loads it into the `madden` schema.
 
 ## Run it
 
 ```bash
-uv run python analysis/madden/fetch_madden.py --list                  # what each edition offers
-uv run python analysis/madden/fetch_madden.py                         # one-time download → data/madden/raw/
-uv run --with openpyxl --with xlrd python analysis/madden/combine_madden.py   # → data/madden/madden_ratings.csv
-uv run python analysis/madden/match_madden.py                         # → data/madden/madden_matched.csv + output/
-uv run python analysis/madden/madden_values.py                        # → data/madden/madden_player_seasons.csv
-uv run python analysis/gm_draft/run.py --measure madden               # the GM measure (see gm_draft README)
+uv run download-madden --list     # what each edition offers
+uv run download-madden            # one-time download → data/madden/raw/ (~300 files, ~15 minutes)
+uv run process-madden             # combine, match to yamplayer_id, fill (also step 5 of process-data)
+uv run create-duckdb-tables --overwrite   # loads madden.ratings and madden.player_seasons
+uv run python analysis/gm_draft/run.py --measure madden   # the GM measure (see analysis/gm_draft/README.md)
 ```
 
-Raw files and the combined tables are gitignored (`data/madden/`). `sources.csv` logs every
-download (URL, size, time) so the data can be traced and re-fetched.
+| Where | What | In git |
+|---|---|---|
+| `src/gridiron_yampylytics/loaders/madden.py` | Download (`download-madden`) | yes |
+| `src/gridiron_yampylytics/processors/madden/` | `combine.py`, `match.py`, `values.py` (`process-madden`) | yes |
+| `data/madden/raw/` | The spreadsheets | no |
+| `data/madden/*.csv` | `madden_ratings` (combined), `madden_matched`, `madden_player_seasons` | no (rebuilt) |
+| `data/reference/madden/` | `name_aliases.csv` (hand-kept), `sources.csv` (download log), quality reports: `match_summary`, `unmatched`, `review`, `fill_summary` | yes |
+| `madden.ratings` | Every matched row of every edition, all attributes | database |
+| `madden.player_seasons` | One standardized rating (z, percentile, fill_type) per roster player-season 2000–2026 | database |
+
+Tests: `tests/test_madden.py`.
 
 ## Source and coverage
 
@@ -32,7 +41,8 @@ ratings as spreadsheets: one full-league file per edition, or 32 team files for 
 - Edition → season: Madden NN launches in August for the season that starts that fall (Madden 2004 = 2003 season).
 - Madden NFL 25 (2013) is the 2014 edition, on the site's `madden-nfl-14` page.
 - Columns vary a lot by edition. Every edition has name, team, position and overall; age, jersey,
-  birthdate and college come and go (birthdates only from Madden 18 on). There are no long snappers.
+  birthdate and college come and go (birthdates only from Madden 18 on; Madden 19 and 24 store them
+  as Excel serial numbers, converted on read). Older editions don't rate long snappers at all.
 - Madden 13, 25 (2013), 15 and 16 also have ~20 weekly in-season updates each (not downloaded yet).
 
 ## Matching to yamplayer_id
@@ -56,16 +66,16 @@ all-time player table, most certain tier first. A row only matches when exactly 
   within 5 years for tier 2, 2.5 for tiers 3+ (some editions' ages are years stale, and Madden's
   birthdates are sometimes off by days or a year). Tier 1 skips both: an exact name on the same
   team that season is stronger than Madden's labels.
-- **Aliases:** `name_aliases.csv` maps name changes no rule can catch (London Fletcher-Baker,
+- **Aliases:** `data/reference/madden/name_aliases.csv` maps name changes no rule can catch (London Fletcher-Baker,
   Domanick Davis → Williams, Chad Ochocinco), applied before matching. Hand-kept, like the draft GM
   overrides.
 - **Double claims:** if two rows of one edition land on the same player, the single strongest tier
-  keeps him and the rest go back to unmatched; ties go to `output/review.csv`.
+  keeps him and the rest go back to unmatched; ties go to `data/reference/madden/review.csv`.
 
 ## Results
 
 - **98.0% of Madden rows matched** (48,861 of 49,880); 1,013 unmatched (mostly low-rated camp bodies,
-  ambiguous initials like "D.Jones", and namesakes), 6 for review. Per edition: `output/match_summary.csv`.
+  ambiguous initials like "D.Jones", and namesakes), 6 for review. Per edition: `data/reference/madden/match_summary.csv`.
 - **Checks:** of 27,377 matches with an age on both sides, none is off by more than 6 years, and the
   16 over 3 are all exact name + team + season (Madden's ages are wrong, e.g. Jason Garrett at 29).
   Across 11,700 consecutive-edition pairs, no matched player's age jumps by more than 2 extra years.
@@ -73,7 +83,7 @@ all-time player table, most certain tier first. A row only matches when exactly 
   is mostly structural: Madden's launch roster is the August 53-man roster, while ours includes
   in-season signings and IR (Adrian Peterson to Washington in 2018, Marshawn Lynch's 2019 return).
 
-## Standardized values and gap-filling (`madden_values.py`)
+## Standardized values and gap-filling (`values.py`)
 
 - **z:** each overall becomes standard deviations from the average at his position in that edition
   (fullbacks apart from tailbacks; long snappers graded against snappers, using our player table's

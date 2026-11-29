@@ -339,7 +339,8 @@ The three overall rankings correlate 0.97–0.99; Thompson is #1 in all three.
 
 ## Madden (`--measure madden`)
 
-Built in `analysis/madden/` (download, match to yamplayer_id, standardize, fill gaps). Each roster
+Built by the Madden loader (`download-madden`, `process-madden`; see `docs/madden_ratings.md`) and read from
+the `madden.player_seasons` table. Each roster
 season is worth his rating's standard deviations above replacement (10th percentile) at his
 position, floored at 0; graded against same-class picks like everything else, trades included.
 `--position-value market` adds the salary weights; `--madden-rated-only` counts only real ratings

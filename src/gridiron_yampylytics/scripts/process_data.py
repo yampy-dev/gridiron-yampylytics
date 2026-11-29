@@ -5,8 +5,11 @@ This orchestrates the full data processing pipeline:
 2. Combine GM data (merge executive CSVs)
 3. Generate yamplayer_id (universal player IDs)
 4. Calculate YAS (Yampylytics Athletic Score)
+5. Process Madden ratings (link to yamplayer_id, fill every roster season), if downloaded
 """
 import argparse
+from pathlib import Path
+from gridiron_yampylytics.processors.madden import process_madden
 from gridiron_yampylytics.scripts import (
     build_draft_gms,
     clean_depth_charts,
@@ -54,23 +57,23 @@ def main() -> None:
     print()
 
     # Step 1: Clean depth charts
-    print("[1/4] Cleaning depth charts...")
+    print("[1/5] Cleaning depth charts...")
     clean_depth_charts.main()
     print()
 
     # Step 2: Combine GM data (if requested)
     if process_gm:
-        print("[2/4] Combining GM data...")
+        print("[2/5] Combining GM data...")
         combine_gm_data.main()
         print()
         build_draft_gms.main()  # Depends on gm_tenures.csv, so it runs right after
         print()
     else:
-        print("[2/4] Skipping GM data (--no-gm flag)")
+        print("[2/5] Skipping GM data (--no-gm flag)")
         print()
 
     # Step 3: Generate yamplayer_id
-    print("[3/4] Generating yamplayer_id...")
+    print("[3/5] Generating yamplayer_id...")
     # Pass args to the function if needed
     import sys
     original_argv = sys.argv.copy()
@@ -84,8 +87,16 @@ def main() -> None:
     print()
 
     # Step 4: Calculate YAS
-    print("[4/4] Calculating YAS...")
+    print("[4/5] Calculating YAS...")
     calculate_yas.main()
+    print()
+
+    # Step 5: Madden ratings (needs the hydrated rosters from step 3; skipped until downloaded)
+    print("[5/5] Processing Madden ratings...")
+    if any((Path('data') / 'madden' / 'raw').glob('*/*.xls*')):
+        process_madden()
+    else:
+        print("  Skipped: no spreadsheets in data/madden/raw (run `uv run download-madden` once)")
     print()
 
     print("=" * 80)
