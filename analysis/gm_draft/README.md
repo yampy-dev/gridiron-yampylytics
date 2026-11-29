@@ -329,6 +329,14 @@ season, the same as a QB, because of position normalization. That mostly shows u
 (Mike Maccagnan's best trade by this measure brought in long snapper Thomas Hennessy). A future
 positional-value lens is the fix: `--plays-version plays_market` (see Positional value).
 
+## Production lens: AV, Madden, or half (`composite.py --production`)
+
+`--production av` (default) uses Approximate Value, `madden` uses the Madden measure (unweighted,
+like AV), and `half` averages the two after standardizing. Every composite carries both sources'
+scores and ranks (`production_av_*`, `production_madden_*`). Outputs:
+`composite_plays_market` (AV), `composite_plays_market_prod_madden`, `composite_plays_market_prod_half`.
+The three overall rankings correlate 0.97–0.99; Thompson is #1 in all three.
+
 ## Madden (`--measure madden`)
 
 Built in `analysis/madden/` (download, match to yamplayer_id, standardize, fill gaps). Each roster

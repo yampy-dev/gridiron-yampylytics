@@ -4,11 +4,14 @@ Usage (from the repo root, after the measures it reads have been run):
     uv run python analysis/gm_draft/composite.py
     uv run python analysis/gm_draft/composite.py --weights playing_time=1,production=1,efficiency=0.5,trades=1
     uv run python analysis/gm_draft/composite.py --plays-version plays_market   # salary-weighted
+    uv run python analysis/gm_draft/composite.py --plays-version plays_market --production half
 
 Lenses (each scored per draft run, from that measure's output/<measure>/ files):
     playing_time  plays: draft picks only (seasons of play over expected)
                   --plays-version picks which plays run feeds playing_time and trades (e.g. plays_market)
-    production    av: AV with the drafting team over expected (draft-only)
+    production    av: AV with the drafting team over expected (draft-only), or with --production:
+                  madden (Madden rating above replacement) or half (each standardized, averaged).
+                  Both sources' scores and ranks are always in the output.
     efficiency    skill_epa: EPA above a backup over expected, skill picks only (draft-only)
     trades        plays: trade results (seasons received minus given up)
 
@@ -48,6 +51,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--min-drafts', type=int, default=4, help="Only GMs with at least this many drafts")
     parser.add_argument('--plays-version', default='plays',
                         help="Output folder of the plays run used for playing_time and trades (e.g. plays_market)")
+    parser.add_argument('--production', default='av', choices=['av', 'madden', 'half'],
+                        help="Production lens: AV, Madden ratings, or half of each")
+    parser.add_argument('--madden-version', default='madden',
+                        help="Output folder of the madden run used for production (unweighted, like AV)")
     parser.add_argument('--label', default=None, help="Output folder under output/ (default: composite[_version])")
     return parser.parse_args()
 
@@ -85,17 +92,19 @@ def trade_standard_errors(credit_type: str, plays_version: str) -> pd.Series:
     return (stats['count'] ** 0.5 * spread).rename('trade_se')
 
 
-def load_lens(lens: str, credit_type: str, trade_se: pd.Series, plays_version: str) -> pd.DataFrame:
+def load_lens(lens: str, credit_type: str, trade_se: pd.Series, plays_version: str,
+              measure: str | None = None) -> pd.DataFrame:
     """Load one lens: per-draft score and its standard error for each executive.
 
     :param lens: Lens name (key of LENSES)
     :param credit_type: 'final_say' or 'gm_title'
     :param trade_se: Trade standard errors from trade_standard_errors
     :param plays_version: Output folder of the plays run, used in place of 'plays'
+    :param measure: Output folder to read instead of the lens's usual one (e.g. a madden run)
     :return: DataFrame indexed by executive with score and se (both per draft)
     """
-    measure, column, is_trades = LENSES[lens]
-    measure = plays_version if measure == 'plays' else measure
+    default_measure, column, is_trades = LENSES[lens]
+    measure = measure or (plays_version if default_measure == 'plays' else default_measure)
     scores = pd.read_csv(ANALYSIS_DIR / 'output' / measure / 'gm_scores.csv')
     scores = scores[(scores['credit_type'] == credit_type) & (scores['chart'] == 'fitzgerald_spielberger')]
     scores = scores.set_index('executive')
@@ -157,10 +166,21 @@ def build_composite(args: argparse.Namespace) -> pd.DataFrame:
     info_columns = ['teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']
     info = info[info['drafts'] >= args.min_drafts].set_index('executive')[info_columns]
     lens_raw = {lens: load_lens(lens, args.credit_type, trade_se, args.plays_version) for lens in LENSES}
+    lens_raw['production_av'] = lens_raw['production']
+    lens_raw['production_madden'] = load_lens('production', args.credit_type, trade_se, args.plays_version,
+                                              measure=args.madden_version)
     lens_raw = {lens: data.reindex(info.index) for lens, data in lens_raw.items()}
     lens_z = {lens: standardize(data.dropna()).reindex(info.index) for lens, data in lens_raw.items()}
+    if args.production == 'madden':
+        lens_raw['production'], lens_z['production'] = lens_raw['production_madden'], lens_z['production_madden']
+    elif args.production == 'half':  # Average the two standardized lenses, then standardize and shrink that
+        halves = pd.DataFrame({
+            'score': (lens_z['production_av']['z'] + lens_z['production_madden']['z']) / 2,
+            'se': (lens_z['production_av']['z_se'] + lens_z['production_madden']['z_se']) / 2,
+        })
+        lens_raw['production'], lens_z['production'] = halves, standardize(halves.dropna()).reindex(info.index)
     table = info.copy()
-    for lens in LENSES:
+    for lens in [*LENSES, 'production_av', 'production_madden']:
         table[f'{lens}_per_draft'] = lens_raw[lens]['score'].round(3)
         table[f'{lens}_z'] = lens_z[lens]['z'].round(2)
         table[f'{lens}_z_ci90'] = (Z90 * lens_z[lens]['z_se']).round(2)
@@ -199,11 +219,13 @@ if __name__ == '__main__':
     settings = parse_args()
     composite = build_composite(settings)
     default_label = 'composite' if settings.plays_version == 'plays' else f'composite_{settings.plays_version}'
+    default_label += '' if settings.production == 'av' else f'_prod_{settings.production}'
     output_dir = ANALYSIS_DIR / 'output' / (settings.label or default_label)
     output_dir.mkdir(parents=True, exist_ok=True)
     composite.to_csv(output_dir / 'composite.csv', index=False)
     config_text = f"weights={settings.weights}\ncredit_type={settings.credit_type}\nmin_drafts={settings.min_drafts}\n"
-    config_text += f"plays_version={settings.plays_version}\n"
+    config_text += f"plays_version={settings.plays_version}\nproduction={settings.production}\n"
+    config_text += f"madden_version={settings.madden_version}\n"
     (output_dir / 'composite_config.txt').write_text(config_text, encoding='utf-8')
     print_summary(composite)
     print(f"\nResults: {output_dir / 'composite.csv'}")
