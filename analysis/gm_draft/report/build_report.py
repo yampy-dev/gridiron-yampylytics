@@ -3,7 +3,8 @@
 Usage (from the repo root, after run.py and composite.py):
     uv run python analysis/gm_draft/report/build_report.py
 
-Reads output/ (three composite versions, the plays/av/skill_epa pick outcomes, the plays trade
+Reads output/ (nine composite versions: 3 playing-time x 3 production, the plays/av/skill_epa/madden
+pick outcomes, the plays trade
 ledgers and the honors from pro_bowls.py), packs them into one JSON blob and writes
 report/gm_draft_report.html from template.html.
 """
@@ -14,10 +15,11 @@ import pandas as pd
 
 REPORT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = REPORT_DIR.parent / 'output'
-VERSIONS = {  # page key: (composite folder, plays folder feeding playing time and trades)
-    'market': ('composite_plays_market', 'plays_market'),
-    'original': ('composite', 'plays'),
-    'sqrt': ('composite_plays_market_sqrt', 'plays_market_sqrt'),
+PLAYS_VERSIONS = {'market': 'composite_plays_market', 'original': 'composite', 'sqrt': 'composite_plays_market_sqrt'}
+PRODUCTION_SUFFIX = {'av': '', 'half': '_prod_half', 'madden': '_prod_madden'}
+VERSIONS = {  # page key 'playing time|production': composite folder
+    f'{plays}|{production}': folder + suffix
+    for plays, folder in PLAYS_VERSIONS.items() for production, suffix in PRODUCTION_SUFFIX.items()
 }
 LENSES = ['playing_time', 'production', 'efficiency', 'trades']
 CREDIT = 'final_say'
@@ -48,7 +50,7 @@ def pick_rows() -> list[list]:
     """Every pick since 2000, with its over-expected value under each measure.
 
     :return: [gm, year, round, pick, team, player, position, plays, market, sqrt, av, skill_epa,
-              probowls, allpro, probowls_over, allpro_over]
+              probowls, allpro, probowls_over, allpro_over, madden]
     """
     columns = ['pick_id', CREDIT, 'draft_year', 'round', 'pick', 'franchise', 'player', 'position']
     picks = pd.read_csv(OUTPUT_DIR / 'plays' / 'pick_outcomes.csv')
@@ -60,6 +62,8 @@ def pick_rows() -> list[list]:
     honors = pd.read_csv(OUTPUT_DIR / 'pro_bowls' / 'pick_honors.csv').set_index('pick_id')
     for column in ('probowls', 'allpro', 'probowls_over', 'allpro_over'):
         picks[column] = honors[column].reindex(picks.index).round(2)
+    madden = pd.read_csv(OUTPUT_DIR / 'madden' / 'pick_outcomes.csv').set_index('pick_id')
+    picks['madden'] = madden['seasons_over_expected'].reindex(picks.index).round(2)
     picks = picks.sort_values(['draft_year', 'pick']).astype(object).where(picks.notna(), None)
     return picks.reset_index(drop=True).values.tolist()
 
@@ -120,7 +124,7 @@ def build() -> Path:
 
     :return: Path of the written page
     """
-    composites = {key: composite_rows(folder) for key, (folder, _) in VERSIONS.items()}
+    composites = {key: composite_rows(folder) for key, folder in VERSIONS.items()}
     info = pd.read_csv(OUTPUT_DIR / 'composite_plays_market' / 'composite.csv')
     gms = info[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
     data = {'gms': gms, 'versions': composites, 'picks': pick_rows(), 'trades': trade_rows(),

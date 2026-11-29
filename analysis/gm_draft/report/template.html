@@ -140,6 +140,10 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         <div class="seg" id="ctl-version" role="group" aria-label="Playing time version">
           <button data-v="market">Salary-weighted</button><button data-v="original">Unweighted</button><button data-v="sqrt">Softened</button>
         </div></div>
+      <div class="control"><span>Production</span>
+        <div class="seg" id="ctl-prod" role="group" aria-label="Production lens">
+          <button data-v="av">AV</button><button data-v="half">Half &amp; half</button><button data-v="madden">Madden</button>
+        </div></div>
       <div class="control"><span>Scores</span>
         <div class="seg" id="ctl-kind" role="group" aria-label="Score type">
           <button data-v="shrunk">Shrunk</button><button data-v="raw">Raw</button>
@@ -218,7 +222,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         <thead><tr><th>Lens</th><th>One season is worth</th><th>Weight</th></tr></thead>
         <tbody>
           <tr><td>Playing time</td><td>Snaps compared with a typical starter at his position (1.0 = a full starter season). Depth charts before 2013.</td><td class="num">1</td></tr>
-          <tr><td>Production</td><td>Pro Football Reference's Approximate Value with the drafting team.</td><td class="num">1</td></tr>
+          <tr><td>Production</td><td>Pro Football Reference's Approximate Value with the drafting team, EA's Madden ratings, or half of each (the Production switch). Madden: each season's launch rating, ranked within his position that year, above a bottom-of-roster player.</td><td class="num">1</td></tr>
           <tr><td>Efficiency</td><td>EPA above what a backup would produce on the same plays. QB, RB, WR and TE picks only, so half weight.</td><td class="num">0.5</td></tr>
           <tr><td>Trades</td><td>Playing time received minus playing time given up.</td><td class="num">1</td></tr>
         </tbody>
@@ -234,6 +238,11 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         <li><strong>Softened:</strong> the square root of the salary weights, so quarterbacks matter less.</li>
       </ul>
       <div class="weights" id="weights"></div>
+    </section>
+    <section>
+      <h2>AV or Madden</h2>
+      <p>Approximate Value credits a player's production to his team, so it partly reflects how good the team was, and it only counts seasons with the drafting team. Madden ratings grade every player at every position, linemen and defensive backs included, wherever he plays, but they're EA's opinion. The three choices rank GMs almost the same way (correlation 0.97 to 0.99). The biggest difference: Madden thinks much more of Bill Belichick's picks, many of whom played well after leaving New England.</p>
+      <p>Madden ratings come from <a href="https://www.maddenratings.net/" target="_blank" rel="noopener">maddenratings.net</a> (2001–2023 and 2026 seasons). Seasons without a rating, like 2024–25 or rookies missing from early editions, are filled from the player's ratings in nearby years.</p>
     </section>
     <section>
       <h2>Shrunk or raw</h2>
@@ -262,9 +271,10 @@ const LENSES = [['playing_time', 'Play time'], ['production', 'Production'], ['e
 const PICK_KEY = { market: 8, original: 7, sqrt: 9 };   // index into a pick row
 const TRADE_KEY = { market: 6, original: 5, sqrt: 7 };  // index into a trade row
 const VERSION_LABEL = { market: 'salary-weighted', original: 'unweighted', sqrt: 'softened' };
+const PROD_LABEL = { av: 'AV', half: 'half AV, half Madden', madden: 'Madden' };
 const WEIGHTS = [['QB', 3.17], ['DL', 1.39], ['WR', 1.11], ['TE', 1.03], ['OL', 1.02], ['RB', 0.88], ['S', 0.85], ['CB', 0.83], ['LB', 0.65], ['K', 0.40], ['P', 0.28], ['LS', 0.14]];
 const N = D.gms.length;
-const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
+const SEG_STATE = { 'ctl-version': 'version', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-version': 'version', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor', 'ctl-prod': 'prod' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
@@ -273,10 +283,11 @@ const picksBy = {}; D.picks.forEach((p) => (picksBy[p[0]] ??= []).push(p));
 const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report') || '{}'); } catch { return {}; } })();
-const state = { version: saved.version || 'market', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls' };
-const persist = () => { try { localStorage.setItem('gm-report', JSON.stringify({ version: state.version, kind: state.kind, scope: state.scope })); } catch {} };
+const state = { version: saved.version || 'market', prod: saved.prod || 'av', kind: saved.kind || 'shrunk', scope: saved.scope || 'overall', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls' };
+const persist = () => { try { localStorage.setItem('gm-report', JSON.stringify({ version: state.version, prod: state.prod, kind: state.kind, scope: state.scope })); } catch {} };
 
-function scoreOf(name) { return D.versions[state.version][name][`${state.scope}_${state.kind}`]; }
+const verKey = () => `${state.version}|${state.prod}`;
+function scoreOf(name) { return D.versions[verKey()][name][`${state.scope}_${state.kind}`]; }
 function tier(rank) { return rank == null ? 'mid' : rank <= N / 3 ? 'top' : rank > 2 * N / 3 ? 'bottom' : 'mid'; }
 function rangeSvg(score, lo, hi, min, max, width = 180) {
   const x = (v) => 6 + (v - min) / (max - min) * (width - 12);
@@ -290,7 +301,7 @@ function renderControls() {
   for (const [id, key] of Object.entries(SEG_STATE)) {
     document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[key])));
   }
-  document.getElementById('board-note').textContent = `Showing ${state.kind} ${state.scope === 'overall' ? 'drafts + trades' : 'draft-only'} composite, ${VERSION_LABEL[state.version]} playing time. Click a GM for his scouting card. Lens ranks: green = top third, red = bottom third.`;
+  document.getElementById('board-note').textContent = `Showing ${state.kind} ${state.scope === 'overall' ? 'drafts + trades' : 'draft-only'} composite, ${VERSION_LABEL[state.version]} playing time, ${PROD_LABEL[state.prod]} production. Click a GM for his scouting card. Lens ranks: green = top third, red = bottom third.`;
 }
 
 const COLUMNS = [
@@ -300,7 +311,7 @@ const COLUMNS = [
 function renderBoard() {
   const scores = D.gms.map(([name]) => scoreOf(name));
   const min = Math.min(0, ...scores.map((s) => s[1])), max = Math.max(0, ...scores.map((s) => s[2]));
-  const ver = D.versions[state.version];
+  const ver = D.versions[verKey()];
   const q = state.search.trim().toLowerCase();
   let rows = D.gms.map(([name]) => name).filter((name) => !q || name.toLowerCase().includes(q) || gmInfo[name].teams.toLowerCase().includes(q));
   const key = (name) => {
@@ -356,7 +367,7 @@ function pickLine(p, idx) {
 }
 
 function renderCard() {
-  const name = state.selected, g = gmInfo[name], v = D.versions[state.version][name], s = scoreOf(name);
+  const name = state.selected, g = gmInfo[name], v = D.versions[verKey()][name], s = scoreOf(name);
   const pidx = PICK_KEY[state.version], tidx = TRADE_KEY[state.version];
   const picks = picksBy[name] || [], trades = tradesBy[name] || [];
   const ranked = picks.filter((p) => p[pidx] != null).sort((a, b) => b[pidx] - a[pidx]);
@@ -365,19 +376,19 @@ function renderCard() {
   const tradeHtml = (t) => `<div class="trade"><div class="top"><span>${t[1]} · ${esc(t[2])}</span><span class="num ${t[tidx] >= 0 ? 'plus' : 'minus'}">${fmt(t[tidx], 1)}</span></div>`
     + `<div class="assets">Got: ${esc(t[3]) || '—'}</div><div class="assets">Gave: ${esc(t[4]) || '—'}</div></div>`;
   const allPicks = picks.map((p) => `<tr><td class="num">${p[1]}</td><td class="num">${p[3]}</td><td>${esc(p[5])}</td><td>${esc(p[6])}</td><td>${esc(p[4])}</td>`
-    + `<td class="r num ${p[pidx] >= 0 ? 'plus' : 'minus'}">${fmt(p[pidx], 1)}</td><td class="r num">${fmt(p[10], 1)}</td><td class="r num">${p[11] == null ? '' : fmt(p[11], 1)}</td></tr>`).join('');
+    + `<td class="r num ${p[pidx] >= 0 ? 'plus' : 'minus'}">${fmt(p[pidx], 1)}</td><td class="r num">${fmt(p[10], 1)}</td><td class="r num">${fmt(p[16], 1)}</td><td class="r num">${p[11] == null ? '' : fmt(p[11], 1)}</td></tr>`).join('');
   document.getElementById('card').innerHTML = `
     <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
       <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
     <div class="verdict"><span class="big">#${s[3]}</span><span class="gm-sub">of ${N}</span><span class="num">${fmt(s[0])} (${fmt(s[1])} to ${fmt(s[2])})</span><span class="pill ${verdict[0]}">${verdict[1]}</span></div>
     <div class="section"><h3>Lenses</h3>
-      ${LENSES.map(([lens, label]) => { const [z, ci, r] = v.lens[lens]; return `<div class="lens-row"><span>${label}</span>${lensBar(z, ci)}<span class="chip ${tier(r)}">${r ?? '–'}</span></div>`; }).join('')}
+      ${LENSES.map(([lens, label]) => { const [z, ci, r] = v.lens[lens]; return `<div class="lens-row"><span>${lens === 'production' ? `Production<br><span class="pos">${PROD_LABEL[state.prod]}</span>` : label}</span>${lensBar(z, ci)}<span class="chip ${tier(r)}">${r ?? '–'}</span></div>`; }).join('')}
       <p class="note">Bars: standard deviations from the average GM, with 90% range. Draft lenses disagree by ${v.spread ?? '–'} ranks.</p></div>
     <div class="section classes"><h3>Class by class</h3>${classChart(picks, pidx)}<p class="note">Starter-seasons over expected per draft class (${VERSION_LABEL[state.version]}).</p></div>
     <div class="section"><h3>Best picks</h3><ul class="pick-list">${ranked.slice(0, 5).map((p) => pickLine(p, pidx)).join('')}</ul></div>
     <div class="section"><h3>Worst picks</h3><ul class="pick-list">${ranked.slice(-5).reverse().map((p) => pickLine(p, pidx)).join('')}</ul>
-      <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Play time</th><th class="r">AV</th><th class="r">Skill EPA</th></tr></thead><tbody>${allPicks}</tbody></table></div>
-      <p class="note">All values over expected. AV: Approximate Value over expected. Skill EPA: QB/RB/WR/TE only.</p></details></div>
+      <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Play time</th><th class="r">AV</th><th class="r">Madden</th><th class="r">Skill EPA</th></tr></thead><tbody>${allPicks}</tbody></table></div>
+      <p class="note">All values over expected. AV: Approximate Value over expected. Madden: rating above replacement over expected. Skill EPA: QB/RB/WR/TE only.</p></details></div>
     <div class="section"><h3>Trades</h3>${trades.length ? `
       <div>${tradeSorted.slice(0, 2).map(tradeHtml).join('')}${tradeSorted.length > 3 ? tradeSorted.slice(-2).map(tradeHtml).join('') : tradeSorted.slice(2).map(tradeHtml).join('')}</div>
       ${tradeSorted.length > 4 ? `<details><summary>All ${tradeSorted.length} trades</summary><div>${tradeSorted.map(tradeHtml).join('')}</div></details>` : ''}
