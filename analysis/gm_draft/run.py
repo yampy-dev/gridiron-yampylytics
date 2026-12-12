@@ -76,6 +76,11 @@ def parse_args() -> argparse.Namespace:
              f"±{SPLIT_WINDOW[1]} after (split; overrides --pick-window)",
     )
     parser.add_argument(
+        '--front-seven', choices=['combined', 'split'], default='combined',
+        help="Front-seven groups: DL and LB as rosters list them (combined), or edge rusher / interior / off-ball "
+             "linebacker by role (split; see sql/00b_front_seven.sql)",
+    )
+    parser.add_argument(
         '--credit', choices=['career', 'tenure'], default='career',
         help="A drafted player later traded away: his seasons with the new team also count for the pick (career), "
              "or the pick is graded only up to the trade, against comparable picks over the same span (tenure)",
@@ -151,11 +156,12 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'draft_only': args.measure in DRAFT_ONLY_MEASURES, 'position_value': args.position_value,
         'market_first_season': MARKET_SEASONS[0], 'market_last_season': MARKET_SEASONS[1],
         'expected_by': args.expected_by, 'comparable_cap': args.comparable_cap,
-        'madden_fill': not args.madden_rated_only,
+        'madden_fill': not args.madden_rated_only, 'front_seven': args.front_seven,
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
     value_suffix += '_rated_only' if args.madden_rated_only else ''
     value_suffix += ('_tenure' if args.credit == 'tenure' else '') + ('_split' if args.window == 'split' else '')
+    value_suffix += '_edge' if args.front_seven == 'split' else ''
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
@@ -198,6 +204,14 @@ def run_analysis(args: argparse.Namespace) -> Path:
             ORDER BY trade_date, trade_id, yamplayer_id
         """
         con.sql(traded_export).write_csv(str(output_dir / 'traded_players.csv'))
+        if args.front_seven == 'split':  # Where each front-seven role came from, for coverage checks
+            roles_export = """
+                SELECT yamplayer_id, NULL::INTEGER AS season, role, source FROM front_seven_player
+                UNION ALL
+                SELECT yamplayer_id, season, role, source FROM front_seven_season
+                ORDER BY yamplayer_id, season
+            """
+            con.sql(roles_export).write_csv(str(output_dir / 'front_seven_roles.csv'))
     if args.position_value != 'none':  # The salary-based position weights, so they can be audited
         market_export = """
             SELECT grp, cap_pct, round(market_weight, 3) AS market_weight

@@ -16,7 +16,7 @@ SELECT
     , fm.franchise
     , sc.game_id
     , sc.yamplayer_id
-    , position_group(sc.position) AS grp
+    , player_group(sc.position, sc.season, sc.yamplayer_id) AS grp
     , coalesce(sc.offense_snaps, 0) + coalesce(sc.defense_snaps, 0) + coalesce(sc.st_snaps, 0) AS plays
 FROM nflverse.snap_counts AS sc
 JOIN franchise_map AS fm
@@ -55,7 +55,7 @@ WITH legacy AS (
         , dc.week
         , dc.yamplayer_id
         , dc.gsis_id
-        , coalesce(position_group(dc.depth_position), position_group(dc.position)) AS grp
+        , coalesce(player_group(dc.depth_position, dc.season, dc.yamplayer_id), player_group(dc.position, dc.season, dc.yamplayer_id)) AS grp
         , least(dc.depth_team, 3) AS lvl
     FROM nflverse.depth_charts_legacy AS dc
     JOIN franchise_map AS fm
@@ -71,7 +71,7 @@ WITH legacy AS (
         , NULL::BIGINT AS week
         , dc.yamplayer_id
         , dc.gsis_id
-        , position_group(dc.pos_abb) AS grp
+        , player_group(dc.pos_abb, CASE WHEN month(dc.dt) >= 8 THEN year(dc.dt) ELSE year(dc.dt) - 1 END, dc.yamplayer_id) AS grp
         , least(dense_rank() OVER (PARTITION BY dc.team, dc.dt, dc.pos_grp, dc.pos_slot ORDER BY dc.pos_rank), 3) AS lvl
     FROM nflverse.depth_charts_modern AS dc
     JOIN franchise_map AS fm
@@ -90,7 +90,7 @@ SELECT DISTINCT
     , fm.franchise
     , rw.yamplayer_id
     , rw.gsis_id
-    , position_group(rw.position) AS grp
+    , player_group(rw.position, rw.season, rw.yamplayer_id) AS grp
     , rw.status
 FROM nflverse.rosters_weekly AS rw
 JOIN franchise_map AS fm

@@ -141,7 +141,7 @@ WITH picks_eval AS (
 , slot_results AS (
     SELECT
           pe.pick_id
-        , coalesce(position_group(pe.position), 'OTHER') AS grp
+        , coalesce(player_group(pe.position, pe.draft_year, pe.yamplayer_id), 'OTHER') AS grp
         , CASE WHEN pe.round <= 3 THEN pe.round::VARCHAR WHEN pe.round <= 5 THEN '4-5' ELSE '6+' END AS round_band
         , coalesce(a.seasons_with_team, 0) AS actual
         , e.seasons_expected AS expected

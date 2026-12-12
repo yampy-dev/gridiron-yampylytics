@@ -29,6 +29,7 @@ did you pay, what did you get, and what should you have gotten for that price?*
 | D6 | Comparison window: ±6 picks in round 1, ±12 in rounds 2–7 | Round-1 value falls too steeply for a wide window (picks 1–3 average ~11 seasons, 17–32 ~4.7). One named setting, not scattered constants |
 | D7 | New versions sit beside the old ones; nothing is overwritten | Same as always |
 | D8 | Trading away a player someone else brought in (was Q1): the drafter is graded only up to the trade, against what comparable picks gave over the same span; whoever made the trade is charged what he gave up (see Q1b: half projection, half actual) | Decided 12/10. The drafter part is built as `--credit tenure`. The charge was first "what actually happened"; the test runs showed why that's wrong (Q1b) |
+| D10 | Front seven split by role: edge rusher (ED), interior (DI), off-ball linebacker (LB), each with its own salary market (OTC ED / IDL / LB) and starter count (2 / 2 / 2) | Built 12/11 as `--front-seven split` (label `_edge`, `sql/00b_front_seven.sql`). Role from PFF (career label), then contract, then depth-chart scheme (88% agreement with PFF), then roster label. Share of front-seven playing time by source: 2011+ ~98% PFF; 2006-10 59% PFF / 38% scheme; 2001-05 16% PFF / 74% scheme; 2000 mostly his scheme role from later seasons. Weights: ED 1.42, DI 1.26, LB 0.86 (was DL 1.39, LB 0.65). Biggest pick changes are 3-4 pass rushers (Suggs, T.J. Watt, Kerrigan, Hali, Matthews +5 to +8). Madden still grades within Madden's own position groups (to do with the one-value table) |
 | D9 | Per-season AV by stint (was Q3): AV with the drafting team spread over his drafting-team seasons, the rest of his career AV over everything after | Decided 12/10. Keeps Houston-Watson out of Cleveland. Undrafted players fall back to Madden |
 
 ## Open questions
@@ -85,9 +86,17 @@ actual half catches what on-field data can't predict (Watson). Prototype: `trade
 
 **Found while prototyping: edge rushers swing between DL and LB.** The salary weight follows the
 team's roster label, so Khalil Mack is worth ~1.9 a season in years he's listed DL and ~0.6 when
-listed LB (3-4 outside linebacker), for the same job. OTC's market counts edge rushers as DL. Needs
-an edge-rusher group (from usage or `players.pff_position`) before positional value can be trusted
-for front-seven players.
+listed LB (3-4 outside linebacker), for the same job. OTC's market counts edge rushers as DL.
+**Fixed (D10).**
+
+**Q5. What "1.0 season" means for playing time (Shay, 12/11, open).** Today 1.0 = a typical starter
+at his position (top N by snaps per team-game), so a lead RB who plays 60% of snaps is a full
+starter season, and rotation positions produce more total value per team than positions whose
+starters never leave the field. Alternative: a player's share of his position group's snaps, which
+(correcting for how many are on the field at once) works out to his share of the team's snaps:
+each position's total per team is fixed and split among whoever does the job. It pairs with a salary
+weight per snap rather than per starter (today's weights are pay per starter), so the units have to
+change together. Probably small effect; worth trying once the one-value table exists.
 
 **Q4. Expected value for young picks** counts only what comparable picks delivered *so far*, so a
 trade of recent picks looks cheap now and gets more expensive as they mature. Fine as an accounting
@@ -98,7 +107,7 @@ snapshot; worth a note on the page. Not changing it yet.
 1. **D1 + D6 + D8**: `run.py --credit tenure --window split` (labels `_tenure`, `_split`). Old
    settings stay the default until the redesign is done.
 2. **Sketch the one season value** (Q2, Q3) on sample players; pick what passes the "lol ok no" test.
-   Fix the edge-rusher grouping first, since it feeds the salary weights. Then rerun
+   Edge-rusher grouping: done (D10). Then rerun
    `trade_charge.py` on the new value and judge the test cases (Watson, Wilson, Palmer, Stafford/
    Goff, Garoppolo, Mack, Hopkins, Favre, Cutler, Schaub, Cassel).
 3. **Build it modular:** one table of player-season value (team, season, player, who brought him in,

@@ -13,7 +13,11 @@
 CREATE OR REPLACE TEMP TABLE position_market AS
 WITH veteran_contracts AS (
     SELECT
-          CASE WHEN position IN ('ED', 'IDL') THEN 'DL' ELSE position_group(position) END AS grp
+          CASE
+              WHEN position IN ('ED', 'IDL') AND getvariable('front_seven') = 'split' THEN CASE position WHEN 'IDL' THEN 'DI' ELSE 'ED' END
+              WHEN position IN ('ED', 'IDL') THEN 'DL'
+              ELSE position_group(position)
+          END AS grp
         , year_signed
         , years
         , apy_cap_pct
@@ -63,7 +67,7 @@ WITH listed AS (
     WHERE grp IS NOT NULL
     GROUP BY season, franchise, yamplayer_id, grp
     UNION ALL
-    SELECT r.season, fm.franchise, r.yamplayer_id, position_group(r.position), 1
+    SELECT r.season, fm.franchise, r.yamplayer_id, player_group(r.position, r.season, r.yamplayer_id), 1
     FROM nflverse.rosters AS r
     JOIN franchise_map AS fm
         ON fm.code = r.team

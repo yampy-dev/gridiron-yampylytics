@@ -63,9 +63,12 @@ CREATE OR REPLACE TEMP MACRO position_group(raw_position) AS (
 );
 
 -- Starters per team per game at each position group, used to define a "typical starter".
+-- With front_seven = 'split' (see 00b): edge 2, interior 2, and off-ball linebackers 2 (the
+-- nickel-era count, and a 3-4's two inside linebackers once its outside rushers count as edge).
 CREATE OR REPLACE TEMP TABLE position_starter_counts AS
-SELECT grp, starters
+SELECT grp, CASE WHEN grp = 'LB' AND getvariable('front_seven') = 'split' THEN 2 ELSE starters END AS starters
 FROM (VALUES
       ('QB', 1), ('RB', 1), ('WR', 3), ('TE', 1), ('OL', 5)
     , ('DL', 4), ('LB', 3), ('CB', 3), ('S', 2), ('K', 1), ('P', 1), ('LS', 1)
+    , ('ED', 2), ('DI', 2)
 ) AS t(grp, starters);
