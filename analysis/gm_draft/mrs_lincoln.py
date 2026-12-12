@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 ANALYSIS_DIR = Path(__file__).resolve().parent
-BASES = {'playing_time': 'plays_market', 'av': 'av', 'madden': 'madden'}
+BASES = {'playing_time': 'plays_market', 'av': 'av', 'madden': 'madden', 'value': 'value_market_tenure_split_edge_blend'}
 TRIM = 0.10
 DIAL = [0.0, 0.05, 0.10, 0.15, 0.20, 0.25]
 CAP_PERCENTILES = (0.05, 0.95)

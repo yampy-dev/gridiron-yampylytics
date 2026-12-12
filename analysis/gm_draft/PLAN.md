@@ -137,6 +137,17 @@ snapshot; worth a note on the page. Not changing it yet.
    cheap (Winslow's #6: 6.5 → 18.7). Trades now use `seasons_expected_slot_full`. Old (career-credit)
    versions are unchanged by this; tenure versions' trade values change.
 4. **Rebuild the composite and the page** on top of it.
+   Started 12/11. The composite's lenses now live inside the one value, so `scoreboard.py` replaces
+   it: drafts and trades per draft in **Yamps** (1 Yamp = one season from an average starter at an
+   average-paid position), raw and shrunk, with 90% ranges and a playing-time-only rank for
+   comparison. Only drafts are shrunk (decided 12/11): trade values are already cautious at the
+   source, each trade is one decision with a known price, and shrinking them flattened trades for
+   everyone (George Paton 32nd → 9th with the Wilson trade pulled to average). This also weights
+   trades above drafts, which Shay wanted. The old switches (playing-time versions, AV/Madden, the
+   Madden-only quality toggle, which ranks GMs at 0.99 with the standard) are gone from the page.
+   New page: `report_v2/` (artifact 18187e58-7b10-405b-a2ed-426056b70de5, private for now); the old
+   page stays as it was (artifact ee6ac64a-..., public), apart from a fix for tabs that stayed
+   visible.
 
 ## Checks to rerun after each step
 

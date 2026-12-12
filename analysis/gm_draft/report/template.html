@@ -42,6 +42,7 @@ nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; fon
 nav.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
 nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, th button:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+[hidden] { display: none !important; }  /* The views set display inline, which would otherwise beat the hidden attribute */
 .control { display: grid; gap: 6px; }
 .control > span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GM Draft Report Card, one value</title>
+<meta name="claude:search" content="A report card for NFL general managers since 2000, scoring how well each turned draft picks and trades into players, with every player-season valued in one unit (Yamps). A sortable leaderboard with ranges, scouting cards, best and worst picks, Pro Bowl finds, and a steady-versus-lucky scatter chart. Like a draft grades site or sports analytics dashboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a scouting-department board. Leaderboard on the left, a GM's scouting card pinned on the right; stacks on phones. */
+:root {
+  --bg: #f2f4f1; --surface: #ffffff; --ink: #18211c; --muted: #5a685f; --line: #d5dcd5;
+  --accent: #235e8e; --accent-soft: #e2ecf4; --hit: #2c7a4d; --hit-soft: #dbeee1; --miss: #ad432e; --miss-soft: #f5e0da;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1512; --surface: #161e1a; --ink: #e3e9e5; --muted: #93a29a; --line: #2b3631;
+  --accent: #82b4dd; --accent-soft: #1b2b37; --hit: #6fc492; --hit-soft: #183025; --miss: #e68b74; --miss-soft: #38211b; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f1512; --surface: #161e1a; --ink: #e3e9e5; --muted: #93a29a; --line: #2b3631;
+  --accent: #82b4dd; --accent-soft: #1b2b37; --hit: #6fc492; --hit-soft: #183025; --miss: #e68b74; --miss-soft: #38211b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1; text-transform: uppercase; }
+h2 { font-size: 26px; line-height: 1.1; text-transform: uppercase; }
+h3 { font-size: 18px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.eyebrow { font: 600 12px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.lede { max-width: 68ch; color: var(--muted); margin: 8px 0 0; }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 6px; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, th button:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+[hidden] { display: none !important; }  /* The views set display inline, which would otherwise beat the hidden attribute */
+.control { display: grid; gap: 6px; }
+.control > span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.control > span .hint { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--accent); margin-left: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: 500 14px var(--font-body); color: var(--muted); background: none; border: 0; padding: 8px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+input[type="search"] { font: 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; width: 220px; max-width: 100%; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+th button { all: unset; cursor: pointer; }
+th button[data-active="true"] { color: var(--ink); }
+th.r, td.r { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--accent-soft); }
+tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.gm-name { font-weight: 600; }
+.gm-sub { font-size: 12px; color: var(--muted); }
+.rank { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.chip { display: inline-block; min-width: 2.4em; text-align: center; padding: 1px 6px; border-radius: 4px; font: 500 13px var(--font-data); font-variant-numeric: tabular-nums; }
+.chip.top { background: var(--hit-soft); color: var(--hit); }
+.chip.bottom { background: var(--miss-soft); color: var(--miss); }
+.chip.mid { color: var(--muted); }
+svg text { fill: var(--muted); font: 10px var(--font-data); }
+.range-cell svg { display: block; width: 180px; height: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow-y: auto; }
+.card-head { display: grid; gap: 4px; }
+.card-head h2 { font-size: 32px; }
+.verdict { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.verdict .big { font: 700 44px/1 var(--font-display); }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.pill.good { background: var(--hit-soft); color: var(--hit); }
+.pill.bad { background: var(--miss-soft); color: var(--miss); }
+.pill.even { background: var(--accent-soft); color: var(--accent); }
+.lens-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 13px; }
+.lens-row svg { width: 100%; height: 20px; display: block; }
+.section { display: grid; gap: 8px; }
+.pick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.pick-list li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.pick-list .slot { color: var(--muted); font-family: var(--font-data); font-size: 12px; }
+.pick-list .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos { color: var(--muted); font-size: 12px; }
+.plus { color: var(--hit); } .minus { color: var(--miss); }
+.trade { font-size: 13px; display: grid; gap: 2px; padding-block: 6px; border-top: 1px solid var(--line); }
+.trade:first-child { border-top: 0; }
+.trade .top { display: flex; justify-content: space-between; gap: 8px; }
+.trade .assets { color: var(--muted); font-size: 12px; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; }
+.mini-scroll { overflow-x: auto; margin-top: 8px; }
+.mini-scroll table { font-size: 12px; }
+.mini-scroll th, .mini-scroll td { padding: 4px 6px; }
+.classes svg { width: 100%; height: auto; display: block; }
+.methods { display: grid; gap: 28px; max-width: 76ch; }
+.methods section { display: grid; gap: 8px; }
+.methods p, .methods li { margin: 0; }
+.methods ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.weights { display: flex; flex-wrap: wrap; gap: 6px; }
+.weights span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font: 13px var(--font-data); background: var(--surface); }
+.lens-table { width: auto; background: var(--surface); border: 1px solid var(--line); }
+.lens-table td, .lens-table th { white-space: normal; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel.wide { grid-column: 1 / -1; }
+.panel .sub { font-size: 13px; color: var(--muted); margin: 0; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rank-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font-size: 14px; }
+.rank-list .n { font: 700 17px var(--font-display); color: var(--muted); text-align: right; }
+.rank-list .main { min-width: 0; }
+.rank-list .line1 { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-list .line2 { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-list a { color: inherit; }
+.rank-list .line3 { font-size: 12px; color: var(--muted); }
+.franchise svg { width: 100%; height: auto; display: block; }
+.quad svg { width: 100%; height: auto; display: block; }
+.quad .dot { cursor: pointer; }
+.quad .dot:hover, .quad .dot:focus-visible { stroke: var(--ink); stroke-width: 2; outline: none; }
+.quad-label { font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.quad .dot-label { fill: var(--ink); font: 11px var(--font-body); pointer-events: none; }
+.dial { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dial .arrow { color: var(--muted); }
+.pill.hr { background: var(--accent-soft); color: var(--accent); }
+.pill.neither { background: var(--miss-soft); color: var(--miss); }
+.pill.both, .pill.steady { background: var(--hit-soft); color: var(--hit); }
+@media (max-width: 980px) {
+  .panels { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .card { position: static; max-height: none; order: -1; }
+}
+@media (max-width: 640px) { .hide-sm { display: none; } .range-cell svg { width: 110px; } }
+@media (prefers-reduced-motion: no-preference) { tbody tr { transition: background .12s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">NFL drafts 2000–2026 · GMs with 4+ drafts</span>
+    <h1>GM Draft Report Card</h1>
+    <p class="lede">What did each GM do with his draft capital? Every player-season gets one value: how much he played, times how well, priced the way the league pays his position. Each pick is graded against what picks from the same part of the same draft usually gave, and every trade in the same currency. Scores are in <strong>Yamps</strong>: 1 Yamp is one season from an average starter at an average-paid position.</p>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#board" id="tab-board">Leaderboard</a>
+    <a href="#hits" id="tab-hits">Hits &amp; busts</a>
+    <a href="#honors" id="tab-honors">Pro Bowl haul</a>
+    <a href="#lincoln" id="tab-lincoln">Steady or lucky?</a>
+    <a href="#methods" id="tab-methods">How it's scored</a>
+  </nav>
+
+  <div id="view-board" class="board-view" style="display:grid; gap:16px">
+    <div class="controls">
+      <div class="control"><span title="Raw: the record as it happened. Shrunk: our best guess at how good he really is; draft records are pulled toward average by how much of them could be luck, so short records move more. Trades count as they are.">Scores <a href="#methods" class="hint">what's this?</a></span>
+        <div class="seg" id="ctl-kind" role="group" aria-label="Score type">
+          <button data-v="shrunk">Shrunk</button><button data-v="raw">Raw</button>
+        </div></div>
+      <div class="control"><span>Includes</span>
+        <div class="seg" id="ctl-scope" role="group" aria-label="What's included">
+          <button data-v="total">Drafts + trades</button><button data-v="drafts">Drafts only</button>
+        </div></div>
+      <label class="control"><span>Find a GM</span><input type="search" id="ctl-search" placeholder="Name or team"></label>
+    </div>
+    <p class="note" id="board-note"></p>
+    <div class="board">
+      <div class="table-scroll">
+        <table>
+          <thead><tr id="board-head"></tr></thead>
+          <tbody id="board-body"></tbody>
+        </table>
+      </div>
+      <aside class="card" id="card" aria-live="polite"></aside>
+    </div>
+  </div>
+
+  <div id="view-hits" style="display:grid; gap:16px" hidden>
+    <div class="controls">
+      <div class="control"><span>Positions</span>
+        <div class="seg" id="ctl-hits-pos" role="group" aria-label="Positions">
+          <button data-v="all">All</button><button data-v="noqb">No QBs</button><button data-v="qb">QBs only</button>
+        </div></div>
+    </div>
+    <p class="note" id="hits-note"></p>
+    <div class="panels" id="hits-panels"></div>
+  </div>
+
+  <div id="view-honors" style="display:grid; gap:16px" hidden>
+    <div class="controls">
+      <div class="control"><span>Honor</span>
+        <div class="seg" id="ctl-honor" role="group" aria-label="Honor">
+          <button data-v="probowls">Pro Bowls</button><button data-v="allpro">First-team All-Pros</button>
+        </div></div>
+    </div>
+    <p class="note" id="honors-note"></p>
+    <div class="panels" id="honors-panels"></div>
+  </div>
+
+  <div id="view-lincoln" style="display:grid; gap:16px" hidden>
+    <p class="note">"Other than that, Mrs. Lincoln, how was the play?" A few franchise-changing picks can carry a GM who otherwise wastes his capital, and a GM who rarely misses can look ordinary next to one Brady. Typical pick drops each GM's top and bottom 10% of picks; home runs are his three best picks combined. Each pick is measured against its own draft class, classes with three or more seasons only, and short records are pulled toward average.</p>
+    <div class="panels" id="lincoln-panels"></div>
+  </div>
+
+  <div id="view-methods" class="methods" hidden>
+    <section>
+      <h2>The question</h2>
+      <p>A GM's job is to turn draft picks into players who help his team. So every pick is measured by what the player gave the team that drafted him, compared with what picks from the same part of the draft usually give. Trades are measured in the same currency, so a GM who trades his picks away is graded on what he got for them.</p>
+    </section>
+    <section>
+      <h2>One value per season: the Yamp</h2>
+      <p>Every player-season with a team gets one value, worked out the same way whether he was drafted, traded for or signed:</p>
+      <ul>
+        <li><strong>Playing time:</strong> his snaps compared with a typical starter at his position (1.0 = a full starter season). Depth charts before 2013. A week on injured reserve counts for about a third of a week played.</li>
+        <li><strong>Quality:</strong> how good he was when he played, where 1.0 = an average starter at his position that season and 0 = a bottom-of-the-roster player. It averages two opinions: EA's Madden rating, ranked within his position, and a second one. That's Pro Football Reference's Approximate Value while he's with the team that drafted him, otherwise EPA per play for quarterbacks. Where there's no second opinion, Madden alone decides.</li>
+        <li><strong>Position price:</strong> what the league pays a starter at his position (average cap share of the top veteran contracts, 2017–25), scaled so the average starter's position is 1.</li>
+      </ul>
+      <p>Value = playing time × quality × position price: how good he was, adjusted for whether he made the field, priced the way the league prices his job. The unit is the <strong>Yamp</strong>: one season from an average starter at an average-paid position. An average starting quarterback's season is about 3.1 Yamps. Aaron Donald's best was 3.2; the best season by anyone but a quarterback is Khalil Mack's 2020 in Chicago, at 3.7.</p>
+      <div class="weights" id="weights"></div>
+    </section>
+    <section>
+      <h2>Who gets credit</h2>
+      <p>Each team's draft is credited to whoever had the final say, which isn't always the person with the GM title: Bill Belichick, Pete Carroll, Al Davis and Jerry Jones get credit for their teams' drafts. A GM gets credit for a player only while the player is on his team. Deshaun Watson's Cleveland seasons don't count for the Houston GM who drafted him.</p>
+    </section>
+    <section>
+      <h2>How a pick is graded</h2>
+      <ul>
+        <li><strong>Got:</strong> the Yamps the player gave the team that drafted him.</li>
+        <li><strong>Expected:</strong> the average for picks within 6 slots in round 1 (12 slots after that) <em>in the same draft class</em>, over the same number of seasons, adjusted for how his position usually does in that part of the draft. Comparing within a class cancels out changes in the data between eras and the fact that recent picks have had less time.</li>
+        <li><strong>Traded away later:</strong> the pick is graded only up to the trade, against what comparable picks gave over the same span. What happens after that belongs to whoever made the trade (see Trades).</li>
+        <li><strong>One star can't skew his neighbors:</strong> a comparable pick counts for at most the 95th percentile of its round and class, so Tom Brady at #199 doesn't make every pick near him look like a bust. Brady himself keeps full credit.</li>
+        <li><strong>Over expected</strong> is got minus expected. Every class averages about zero.</li>
+        <li><strong>Draft-day swaps</strong> (Eli Manning and Philip Rivers) are credited to the team that ended up with the player.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Trades</h2>
+      <ul>
+        <li><strong>A pick</strong> is worth what its slot usually gives, however that particular pick turned out.</li>
+        <li><strong>A player you receive</strong> is worth what he actually gave your team.</li>
+        <li><strong>A player you trade away</strong> costs you half of what he went on to do for his new team and half of what he was likely to keep doing for you, judged from his last three seasons with you and aged forward. We can't know whether he changed or his situation did, so we split the difference. Jimmy Garoppolo was a backup in New England, so the Patriots aren't charged his full San Francisco career.</li>
+      </ul>
+      <p>So trades don't have to add up to zero. Jared Goff for Matthew Stafford helped both teams on the players alone, while Watson's value mostly vanished in Cleveland. Trade data starts in 2002, so 2000–01 drafts are graded on picks only.</p>
+    </section>
+    <section>
+      <h2>Shrunk or raw</h2>
+      <p><strong>Raw</strong> is a GM's record as it happened. <strong>Shrunk</strong> is our best guess at how good he really is. A GM who's +6 per draft over five drafts might have had two great players fall to him; one who's +6 over twenty drafts almost certainly earned it. So each GM's draft record is pulled toward average by how much of it could be luck, using the same rule for everyone: the fewer picks behind it, the more it moves. It's the same reason nobody believes a hitter is a .400 hitter after 30 at-bats.</p>
+      <p>Trades count as they are in both views. Their values are already cautious (picks at their slot's average, players traded away charged half on projection), and each trade is one decision with a known price. This also gives a GM's trades more weight than his drafts, which fits: the decision to make a trade is more purely his than a draft board built by a whole scouting staff.</p>
+    </section>
+    <section>
+      <h2>Ranges</h2>
+      <p>The bar in each row is a 90% range. For drafts it comes from how much comparable picks vary; for trades, from how much a GM's individual trades vary. A bar entirely right of zero (green) is clearly above average; entirely left (red), clearly below. Most GMs overlap zero.</p>
+    </section>
+    <section>
+      <h2>Playing time only</h2>
+      <p>The leaderboard's last column ranks GMs the same way with quality left out: snaps and position price only. A GM who ranks much higher with quality found good players; one who ranks much higher without it found players who played a lot.</p>
+    </section>
+    <section>
+      <h2>Steady or lucky?</h2>
+      <p>The "Steady or lucky?" tab asks whether a GM's record rests on a few franchise-changing picks or on picking well again and again. It measures every pick against its own draft class (value over what the slot usually gives, divided by how spread out that class's results are), so a 2003 pick and a 2021 pick are on the same footing; classes with fewer than three seasons are left out. Typical pick drops each GM's top and bottom 10% of picks and averages the rest. Home runs add up his three best picks. Typical pick and hit rate are shrunk the same way as the main scores, with 90% ranges from resampling his picks.</p>
+    </section>
+    <section>
+      <h2>What it can't see</h2>
+      <ul>
+        <li><strong>Quality leans on Madden.</strong> For about 58% of all playing time (players after their first team, undrafted players) Madden's rating is the only opinion. Ratings come from <a href="https://www.maddenratings.net/" target="_blank" rel="noopener">maddenratings.net</a>; seasons without a rating are filled from nearby years.</li>
+        <li><strong>Approximate Value only counts with the drafting team.</strong> We have career totals, not seasons, so AV after a player's first team isn't used.</li>
+        <li><strong>Young picks are graded on what they've done so far,</strong> against what comparable picks did over the same span. Trades of recent picks look cheap now and get more expensive as those players mature.</li>
+        <li><strong>A projection can't know a player won't play.</strong> Houston is charged for Watson as if he'd have kept playing there, though he had sat out 2021 and wasn't going to play for them again.</li>
+        <li><strong>Obvious picks count as skill.</strong> Taking Andrew Luck first overall gets the same credit as finding a player nobody else saw.</li>
+        <li><strong>Free agency</strong> is outside the question by design.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+// Pick row: [gm, year, round, pick, team, player, pos, over, got, expected, seasons, playing time, quality, probowls, allpro, probowls_over, allpro_over]
+const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12 };
+const T_NET = 5;  // Trade row: [gm, date, team, received, gave, net]
+const N = D.gms.length;
+const SEG_STATE = { 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
+const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
+const yamps = (x, digits = 1) => `${fmt(x, digits)} Y`;
+const gmInfo = Object.fromEntries(D.gms.map(([name, teams, first, last, drafts, picks, trades]) => [name, { name, teams, first, last, drafts, picks, trades }]));
+const picksBy = {}; D.picks.forEach((p) => (picksBy[p[P.gm]] ??= []).push(p));
+const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
+
+const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report-v2') || '{}'); } catch { return {}; } })();
+const state = { kind: saved.kind || 'shrunk', scope: saved.scope || 'total', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
+const persist = () => { try { localStorage.setItem('gm-report-v2', JSON.stringify({ kind: state.kind, scope: state.scope })); } catch {} };
+
+function scoreOf(name, part = state.scope) { return D.board[name][part][state.kind]; }  // [score, low, high, rank]
+function ptRank(name) { return D.board[name].pt[`${state.scope}_${state.kind}`]; }
+function tier(rank) { return rank == null ? 'mid' : rank <= N / 3 ? 'top' : rank > 2 * N / 3 ? 'bottom' : 'mid'; }
+function rangeSvg(score, lo, hi, min, max, width = 180) {
+  const x = (v) => 6 + (v - min) / (max - min) * (width - 12);
+  const color = lo > 0 ? 'var(--hit)' : hi < 0 ? 'var(--miss)' : 'var(--accent)';
+  return `<svg viewBox="0 0 ${width} 18" aria-hidden="true"><line x1="${x(0)}" x2="${x(0)}" y1="1" y2="17" stroke="var(--line)" stroke-width="1"/>`
+    + `<line x1="${x(lo)}" x2="${x(hi)}" y1="9" y2="9" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<circle cx="${x(score)}" cy="9" r="4" fill="${color}"/></svg>`;
+}
+
+function renderControls() {
+  for (const [id, key] of Object.entries(SEG_STATE)) {
+    document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[key])));
+  }
+  const kind = state.kind === 'shrunk' ? 'Shrunk: draft records pulled toward average by how much could be luck; trades as they are' : 'Raw: the record as it happened';
+  document.getElementById('board-note').textContent = `Yamps over expected per draft (${state.scope === 'total' ? 'drafts + trades' : 'drafts only'}). ${kind}. Click a GM for his scouting card. Ranks: green = top third, red = bottom third.`;
+}
+
+const COLUMNS = [
+  ['rank', 'Rank', 'r'], ['name', 'GM', ''], ['range', '90% range', 'hide-sm'], ['score', 'Yamps', 'r'],
+  ['drafts', 'Drafts', 'r'], ['trades', 'Trades', 'r hide-sm'], ['pt', 'Play time only', 'r hide-sm'],
+];
+function renderBoard() {
+  const scores = D.gms.map(([name]) => scoreOf(name));
+  const min = Math.min(0, ...scores.map((s) => s[1])), max = Math.max(0, ...scores.map((s) => s[2]));
+  const q = state.search.trim().toLowerCase();
+  let rows = D.gms.map(([name]) => name).filter((name) => !q || name.toLowerCase().includes(q) || gmInfo[name].teams.toLowerCase().includes(q));
+  const key = (name) => {
+    if (state.sort === 'name') return name.split(' ').slice(-1)[0];
+    if (state.sort === 'drafts' || state.sort === 'trades') return scoreOf(name, state.sort)[3];
+    if (state.sort === 'pt') return ptRank(name) ?? 999;
+    return scoreOf(name)[3];
+  };
+  rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * state.dir);
+  document.getElementById('board-head').innerHTML = COLUMNS.map(([k, label, cls]) =>
+    `<th class="${cls}"><button data-sort="${k}" data-active="${state.sort === k}">${label}${state.sort === k ? (state.dir > 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('');
+  document.getElementById('board-body').innerHTML = rows.map((name) => {
+    const g = gmInfo[name], s = scoreOf(name), d = scoreOf(name, 'drafts'), t = scoreOf(name, 'trades'), pr = ptRank(name);
+    const part = (v, cls) => `<td class="r num ${cls}"><span class="${v[0] >= 0 ? 'plus' : 'minus'}">${fmt(v[0], 1)}</span> <span class="chip ${tier(v[3])}">${v[3]}</span></td>`;
+    return `<tr tabindex="0" data-gm="${esc(name)}" aria-selected="${name === state.selected}">`
+      + `<td class="r"><span class="rank">${s[3]}</span></td>`
+      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
+      + `<td class="range-cell hide-sm">${rangeSvg(s[0], s[1], s[2], min, max)}</td>`
+      + `<td class="r num">${fmt(s[0])}</td>${part(d, '')}${part(t, 'hide-sm')}`
+      + `<td class="r hide-sm"><span class="chip ${tier(pr)}" title="Rank with quality left out (playing time and position price only)">${pr ?? '–'}</span></td></tr>`;
+  }).join('') || `<tr><td colspan="7">No GM matches “${esc(state.search)}”.</td></tr>`;
+}
+
+function partBar(v, lim) {  // A score and its 90% range, in Yamps per draft
+  const x = (u) => 100 + Math.max(-lim, Math.min(lim, u)) / lim * 92;
+  const color = v[1] > 0 ? 'var(--hit)' : v[2] < 0 ? 'var(--miss)' : 'var(--accent)';
+  return `<svg viewBox="0 0 200 20" aria-hidden="true"><line x1="100" x2="100" y1="2" y2="18" stroke="var(--line)"/>`
+    + `<line x1="${x(v[1])}" x2="${x(v[2])}" y1="10" y2="10" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<rect x="${Math.min(x(0), x(v[0]))}" y="6" width="${Math.abs(x(v[0]) - x(0))}" height="8" rx="2" fill="${color}"/></svg>`;
+}
+
+function classChart(picks) {
+  const byYear = {};
+  picks.forEach((p) => { byYear[p[P.year]] = (byYear[p[P.year]] || 0) + (p[P.over] || 0); });
+  const years = Object.keys(byYear).map(Number).sort((a, b) => a - b);
+  const vals = years.map((y) => byYear[y]);
+  const lim = Math.max(1, ...vals.map(Math.abs));
+  const w = 360, h = 150, mid = 70, bw = Math.min(26, (w - 20) / years.length - 4);
+  const step = (w - 20) / years.length;
+  const bars = years.map((y, i) => {
+    const v = byYear[y], bh = Math.abs(v) / lim * 56, x = 10 + i * step + (step - bw) / 2;
+    const fill = v >= 0 ? 'var(--hit)' : 'var(--miss)';
+    const label = years.length <= 14 || i % 2 === 0 ? `<text x="${x + bw / 2}" y="${h - 4}" text-anchor="middle">'${String(y).slice(2)}</text>` : '';
+    const val = `<text x="${x + bw / 2}" y="${v >= 0 ? mid - bh - 3 : mid + bh + 10}" text-anchor="middle">${fmt(v, 1)}</text>`;
+    return `<rect x="${x}" y="${v >= 0 ? mid - bh : mid}" width="${bw}" height="${Math.max(bh, 1)}" rx="2" fill="${fill}"><title>${y}: ${yamps(v)}</title></rect>${years.length <= 10 ? val : ''}${label}`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Yamps over expected by draft class"><line x1="6" x2="${w - 6}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>${bars}</svg>`;
+}
+
+const madeOf = (p) => p[P.seasons] ? `${p[P.pt].toFixed(1)} seasons × ${p[P.quality].toFixed(2)} quality` : 'never played for them';
+function pickLine(p) {
+  const v = p[P.over];
+  return `<li><span class="slot">${p[P.year]} R${p[P.round]} #${p[P.pick]}</span><span class="who">${esc(p[P.player])} <span class="pos">${esc(p[P.pos])}</span><br><span class="pos">${madeOf(p)}</span></span><span class="num ${v >= 0 ? 'plus' : 'minus'}">${fmt(v, 1)}</span></li>`;
+}
+
+function renderCard() {
+  const name = state.selected, g = gmInfo[name], s = scoreOf(name), pr = ptRank(name);
+  const picks = picksBy[name] || [], trades = tradesBy[name] || [];
+  const ranked = picks.filter((p) => p[P.over] != null).sort((a, b) => b[P.over] - a[P.over]);
+  const verdict = s[1] > 0 ? ['good', 'Clearly above average'] : s[2] < 0 ? ['bad', 'Clearly below average'] : ['even', 'Range overlaps average'];
+  const tradeSorted = trades.filter((t) => t[T_NET] != null).sort((a, b) => b[T_NET] - a[T_NET]);
+  const tradeHtml = (t) => `<div class="trade"><div class="top"><span>${t[1]} · ${esc(t[2])}</span><span class="num ${t[T_NET] >= 0 ? 'plus' : 'minus'}">${fmt(t[T_NET], 1)}</span></div>`
+    + `<div class="assets">Got: ${esc(t[3]) || '—'}</div><div class="assets">Gave: ${esc(t[4]) || '—'}</div></div>`;
+  const parts = [['Drafts', scoreOf(name, 'drafts')], ['Trades', scoreOf(name, 'trades')], ['Total', scoreOf(name, 'total')]];
+  const lim = Math.max(2, ...parts.map(([, v]) => Math.max(Math.abs(v[1]), Math.abs(v[2]))));
+  const qualityNote = pr == null ? '' : pr - s[3] >= 10 ? `Ranks ${pr} on playing time alone: his players were better than their snaps.` : s[3] - pr >= 10 ? `Ranks ${pr} on playing time alone: his players played more than they excelled.` : `Ranks ${pr} on playing time alone.`;
+  const allPicks = picks.map((p) => `<tr><td class="num">${p[P.year]}</td><td class="num">${p[P.pick]}</td><td>${esc(p[P.player])}</td><td>${esc(p[P.pos])}</td><td>${esc(p[P.team])}</td>`
+    + `<td class="r num">${p[P.got] == null ? '' : p[P.got].toFixed(1)}</td><td class="r num">${p[P.expected] == null ? '' : p[P.expected].toFixed(1)}</td>`
+    + `<td class="r num ${p[P.over] >= 0 ? 'plus' : 'minus'}">${fmt(p[P.over], 1)}</td><td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td></tr>`).join('');
+  document.getElementById('card').innerHTML = `
+    <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
+      <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
+    <div class="verdict"><span class="big">#${s[3]}</span><span class="gm-sub">of ${N}</span><span class="num">${yamps(s[0], 2)} per draft (${fmt(s[1], 1)} to ${fmt(s[2], 1)})</span><span class="pill ${verdict[0]}">${verdict[1]}</span></div>
+    <div class="section"><h3>Where it comes from</h3>
+      ${parts.map(([label, v]) => `<div class="lens-row"><span>${label}</span>${partBar(v, lim)}<span class="num ${v[0] >= 0 ? 'plus' : 'minus'}">${fmt(v[0], 1)}</span></div>`).join('')}
+      <p class="note">Yamps over expected per draft (${state.kind}), with 90% range. ${qualityNote}</p></div>
+    <div class="section classes"><h3>Class by class</h3>${classChart(picks)}<p class="note">Yamps over expected per draft class.</p></div>
+    <div class="section"><h3>Best picks</h3><ul class="pick-list">${ranked.slice(0, 5).map(pickLine).join('')}</ul></div>
+    <div class="section"><h3>Worst picks</h3><ul class="pick-list">${ranked.slice(-5).reverse().map(pickLine).join('')}</ul>
+      <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Got</th><th class="r">Exp.</th><th class="r">Over</th><th class="r">Play time</th><th class="r">Quality</th></tr></thead><tbody>${allPicks}</tbody></table></div>
+      <p class="note">Got and expected in Yamps with his team. Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.</p></details></div>
+    <div class="section"><h3>Trades</h3>${trades.length ? `
+      <div>${tradeSorted.slice(0, 2).map(tradeHtml).join('')}${tradeSorted.length > 3 ? tradeSorted.slice(-2).map(tradeHtml).join('') : tradeSorted.slice(2).map(tradeHtml).join('')}</div>
+      ${tradeSorted.length > 4 ? `<details><summary>All ${tradeSorted.length} trades</summary><div>${tradeSorted.map(tradeHtml).join('')}</div></details>` : ''}
+      <p class="note">Net Yamps for his team. Best and worst shown. A player traded away is charged half what he did for his new team, half what he projected to keep doing.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
+}
+
+function gmLink(gm) { return gm && gmInfo[gm] ? `<a href="#${slug(gm)}">${esc(gm)}</a>` : esc(gm || 'unknown'); }
+
+function pickItem(p, i, idx) {
+  const v = p[idx];
+  return `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${esc(p[5])} <span class="pos">${esc(p[6])}</span></div>`
+    + `<div class="line2">${p[1]} R${p[2]} #${p[3]} · ${esc(p[4])} · ${gmLink(p[0])}</div></div><span class="num ${v >= 0 ? 'plus' : 'minus'}">${fmt(v, 1)}</span></li>`;
+}
+
+function franchiseChart(rows) {
+  const lim = Math.max(...rows.map((r) => Math.abs(r[1])));
+  const rowH = 20, w = 640, labelW = 44, valW = 52, mid = labelW + (w - labelW - valW) / 2, half = (w - labelW - valW) / 2 - 4;
+  const h = rows.length * rowH + 8;
+  const bars = rows.map(([team, v, n], i) => {
+    const y = 4 + i * rowH, len = Math.abs(v) / lim * half;
+    return `<text x="${labelW - 8}" y="${y + 14}" text-anchor="end">${esc(team)}</text>`
+      + `<rect x="${v >= 0 ? mid : mid - len}" y="${y + 3}" width="${Math.max(len, 1)}" height="${rowH - 7}" rx="2" fill="${v >= 0 ? 'var(--hit)' : 'var(--miss)'}"><title>${esc(team)}: ${fmt(v, 1)} over ${n} picks</title></rect>`
+      + `<text x="${w - 4}" y="${y + 14}" text-anchor="end">${fmt(v, 1)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Franchise draft standings"><line x1="${mid}" x2="${mid}" y1="0" y2="${h}" stroke="var(--line)"/>${bars}</svg>`;
+}
+
+function renderHits() {
+  const idx = P.over, tidx = T_NET;
+  const posOk = (p) => state.pos === 'all' || (state.pos === 'qb' ? p[6] === 'QB' : p[6] !== 'QB');
+  const valid = D.picks.filter((p) => p[idx] != null && posOk(p));
+  const byValue = [...valid].sort((a, b) => b[idx] - a[idx]);
+  const steals = byValue.filter((p) => p[2] >= 4).slice(0, 10);
+  const drafts = {};
+  valid.forEach((p) => {
+    const k = `${p[4]} ${p[1]}`;
+    drafts[k] ??= { team: p[4], year: p[1], gm: p[0], v: 0, n: 0, picks: [] };
+    drafts[k].v += p[idx]; drafts[k].n += 1; drafts[k].picks.push(p);
+  });
+  const draftList = Object.values(drafts).sort((a, b) => b.v - a.v);
+  const draftItem = (d, i) => {
+    const lead = [...d.picks].sort((a, b) => (d.v >= 0 ? b[idx] - a[idx] : a[idx] - b[idx])).slice(0, 3).map((p) => esc(p[5])).join(', ');
+    return `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${d.year} ${esc(d.team)}</div><div class="line2">${gmLink(d.gm)} · ${d.n} picks</div>`
+      + `<div class="line3">${d.v >= 0 ? 'Led by' : 'Dragged down by'} ${lead}</div></div><span class="num ${d.v >= 0 ? 'plus' : 'minus'}">${fmt(d.v, 1)}</span></li>`;
+  };
+  const trades = D.trades.filter((t) => t[tidx] != null).sort((a, b) => b[tidx] - a[tidx]).slice(0, 10);
+  const tradeItem = (t, i) => `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${String(t[1]).slice(0, 4)} ${esc(t[2])} · ${gmLink(t[0])}</div>`
+    + `<div class="line3">Got: ${esc(t[3]) || '—'}</div><div class="line3">Gave: ${esc(t[4]) || '—'}</div></div><span class="num plus">${fmt(t[tidx], 1)}</span></li>`;
+  const teams = {};
+  valid.forEach((p) => { teams[p[4]] ??= [p[4], 0, 0]; teams[p[4]][1] += p[idx]; teams[p[4]][2] += 1; });
+  const teamRows = Object.values(teams).sort((a, b) => b[1] - a[1]);
+  const posLabel = { all: '', noqb: ', QBs excluded', qb: ', QBs only' }[state.pos];
+  document.getElementById('hits-note').textContent = `Yamps over what the slot usually gives${posLabel}. Every pick since 2000 (${D.picks.length.toLocaleString()}), every GM. The position filter doesn't apply to trades.`;
+  document.getElementById('hits-panels').innerHTML = `
+    <section class="panel"><h2>Best picks</h2><ol class="rank-list">${byValue.slice(0, 15).map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
+    <section class="panel"><h2>Worst picks</h2><ol class="rank-list">${byValue.slice(-15).reverse().map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
+    <section class="panel"><h2>Late-round steals</h2><p class="sub">Round 4 or later.</p><ol class="rank-list">${steals.map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
+    <section class="panel"><h2>Most lopsided trades</h2><p class="sub">The winning side, by net Yamps.</p><ol class="rank-list">${trades.map(tradeItem).join('')}</ol></section>
+    <section class="panel"><h2>Best single drafts</h2><p class="sub">One team, one year, all picks added up.</p><ol class="rank-list">${draftList.slice(0, 10).map(draftItem).join('')}</ol></section>
+    <section class="panel"><h2>Worst single drafts</h2><p class="sub">One team, one year, all picks added up.</p><ol class="rank-list">${draftList.slice(-10).reverse().map(draftItem).join('')}</ol></section>
+    <section class="panel wide franchise"><h2>Franchise draft standings, 2000–2026</h2><p class="sub">Every pick a franchise made, added up across all its GMs. Hover a bar for the pick count.</p>${franchiseChart(teamRows)}</section>`;
+}
+
+function honorBar(per, lo, hi, lim) {
+  const w = 160, mid = w / 2, x = (v) => mid + Math.max(-lim, Math.min(lim, v)) / lim * (mid - 6);
+  const color = lo > 0 ? 'var(--hit)' : hi < 0 ? 'var(--miss)' : 'var(--accent)';
+  return `<svg viewBox="0 0 ${w} 18" aria-hidden="true"><line x1="${mid}" x2="${mid}" y1="1" y2="17" stroke="var(--line)"/>`
+    + `<line x1="${x(lo)}" x2="${x(hi)}" y1="9" y2="9" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<rect x="${Math.min(mid, x(per))}" y="5" width="${Math.abs(x(per) - mid)}" height="8" rx="2" fill="${color}"/></svg>`;
+}
+
+function renderHonors() {
+  const pb = state.honor === 'probowls', off = pb ? 0 : 6, pIdx = pb ? 13 : 14, oIdx = pb ? 15 : 16;
+  const label = pb ? 'Pro Bowls' : 'First-team All-Pros';
+  const rows = D.gms.map(([name]) => [name, D.honors[name]]).filter(([, h]) => h).sort((a, b) => b[1][off + 3] - a[1][off + 3]);
+  const perDraft = (name, v) => v / gmInfo[name].drafts;
+  const lim = Math.max(...rows.map(([name, h]) => Math.max(Math.abs(perDraft(name, h[off + 4])), Math.abs(perDraft(name, h[off + 5])))));
+  const tableRows = rows.map(([name, h], i) => {
+    const g = gmInfo[name];
+    return `<tr tabindex="0" data-gm="${esc(name)}"><td class="r"><span class="rank">${i + 1}</span></td>`
+      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
+      + `<td class="range-cell hide-sm">${honorBar(h[off + 3], perDraft(name, h[off + 4]), perDraft(name, h[off + 5]), lim)}</td>`
+      + `<td class="r num">${fmt(h[off + 3])}</td><td class="r num">${h[off]}</td><td class="r num hide-sm">${h[off + 1].toFixed(1)}</td>`
+      + `<td class="r num hide-sm">${pb ? h[12] : h[13]}</td></tr>`;
+  }).join('');
+  const valid = D.picks.filter((p) => p[oIdx] != null);
+  const decorated = [...valid].sort((a, b) => b[pIdx] - a[pIdx] || b[oIdx] - a[oIdx]).slice(0, 15);
+  const steals = [...valid].filter((p) => p[2] >= 3).sort((a, b) => b[oIdx] - a[oIdx]).slice(0, 10);
+  const honorItem = (p, i) => `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${esc(p[5])} <span class="pos">${esc(p[6])}</span></div>`
+    + `<div class="line2">${p[1]} R${p[2]} #${p[3]} · ${esc(p[4])} · ${gmLink(p[0])}</div></div><span class="num">${p[pIdx]} <span class="pos">(${fmt(p[oIdx], 1)})</span></span></li>`;
+  const teams = {};
+  valid.forEach((p) => { teams[p[4]] ??= [p[4], 0, 0]; teams[p[4]][1] += p[oIdx]; teams[p[4]][2] += 1; });
+  document.getElementById('honors-note').textContent = `GMs who are good at finding ${label.toLowerCase()}, even when the player made it somewhere else. Career counts with any team, compared with picks within 6 slots in the same class, so young classes aren't penalized. Not part of the score.`;
+  document.getElementById('honors-panels').innerHTML = `
+    <section class="panel wide"><h2>${label} over expected, per draft</h2>
+      <div class="table-scroll"><table><thead><tr><th class="r">Rank</th><th>GM</th><th class="hide-sm">Per draft, 90% range</th><th class="r">Per draft</th><th class="r">${pb ? 'Pro Bowls' : 'All-Pros'}</th><th class="r hide-sm">Expected</th><th class="r hide-sm">Players</th></tr></thead>
+      <tbody id="honors-body">${tableRows}</tbody></table></div>
+      <p class="sub">Players: how many different picks earned at least one. Click a GM for his scouting card.</p></section>
+    <section class="panel"><h2>Most decorated picks</h2><p class="sub">Career total, with over-expected in parentheses.</p><ol class="rank-list">${decorated.map(honorItem).join('')}</ol></section>
+    <section class="panel"><h2>Day 2 and 3 finds</h2><p class="sub">Round 3 or later, by ${label.toLowerCase()} over expected.</p><ol class="rank-list">${steals.map(honorItem).join('')}</ol></section>
+    <section class="panel wide franchise"><h2>Franchise ${label.toLowerCase()} over expected, 2000–2026</h2><p class="sub">Every pick a franchise made, across all its GMs.</p>${franchiseChart(Object.values(teams).sort((a, b) => b[1] - a[1]))}</section>`;
+}
+
+const LINCOLN_LABEL = { both: ['both', 'Both'], steady: ['steady', 'Steady'], 'home-run hitter': ['hr', 'Home-run hitter'], neither: ['neither', 'Neither'] };
+const LF = Object.fromEntries(['gm', 'label', 'full', 'woBest', 'woBoth', 'typ', 'typLo', 'typHi', 'typRank', 'capRank', 'hit', 'hitLo', 'hitHi', 'hitRank', 'top3Share', 'top3', 'best', 'slide', 'picks', 'drafts', 'd0', 'd5', 'd10', 'd15', 'd20', 'd25', 'woWorst', 'worst', 'cut', 'topTrim', 'botTrim'].map((k, i) => [k, i]));
+const pct = (x) => x == null ? '–' : `${Math.round(x * 100)}%`;
+
+function quadrant(rows) {
+  const w = 960, h = 460, pad = { l: 46, r: 16, t: 20, b: 40 };
+  const xs = rows.map((r) => r[LF.top3]), ys = rows.map((r) => r[LF.typ]);
+  const med = (a) => [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)];
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+  const sx = (v) => pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r), sy = (v) => h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b);
+  const mx = sx(med(xs)), my = sy(med(ys));
+  const color = { both: 'var(--hit)', steady: 'var(--hit)', 'home-run hitter': 'var(--accent)', neither: 'var(--miss)' };
+  const byX = [...rows].sort((p, q) => q[LF.top3] - p[LF.top3]), byY = [...rows].sort((p, q) => q[LF.typ] - p[LF.typ]);
+  const notable = [...new Set([state.selected, ...[...byY.slice(0, 3), ...byY.slice(-3), ...byX.slice(0, 3), ...byX.slice(-3)].map((r) => r[LF.gm])])];
+  const dots = rows.map((r) => `<circle class="dot" tabindex="0" data-gm="${esc(r[LF.gm])}" cx="${sx(r[LF.top3])}" cy="${sy(r[LF.typ])}" r="${r[LF.gm] === state.selected ? 7 : 5}" fill="${color[r[LF.label]]}" fill-opacity=".75"><title>${esc(r[LF.gm])}: typical pick ${fmt(r[LF.typ])}, home runs ${fmt(r[LF.top3], 1)} (${esc(r[LF.best])})</title></circle>`).join('');
+  const placed = [], labels = [];  // Greedy placement: right of the dot, else left, nudged up or down; skipped if nothing fits
+  const overlaps = (box) => placed.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1);
+  for (const name of notable) {
+    const r = rows.find((row) => row[LF.gm] === name); if (!r) continue;
+    const text = name.split(' ').slice(-1)[0], width = text.length * 6.4 + 2, cx = sx(r[LF.top3]), cy = sy(r[LF.typ]);
+    const sides = cx + 9 + width > w - pad.r ? ['left', 'right'] : ['right', 'left'];
+    const spot = sides.flatMap((side) => [0, -11, 11, -22, 22].map((dy) => ({ side, dy }))).map(({ side, dy }) => {
+      const x1 = side === 'right' ? cx + 8 : cx - 8 - width;
+      return { side, x: side === 'right' ? cx + 8 : cx - 8, y: cy + 4 + dy, x1, x2: x1 + width, y1: cy - 5 + dy, y2: cy + 6 + dy };
+    }).find((box) => box.x1 >= pad.l && box.x2 <= w - pad.r && box.y1 >= pad.t && !overlaps(box));
+    if (!spot) continue;
+    placed.push(spot);
+    labels.push(`<text class="dot-label" x="${spot.x}" y="${spot.y}" text-anchor="${spot.side === 'right' ? 'start' : 'end'}">${esc(text)}</text>`);
+  }
+  const corner = (x, y, anchor, text) => `<text class="quad-label" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Typical pick against home runs">`
+    + `<line x1="${mx}" x2="${mx}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${pad.l}" x2="${w - pad.r}" y1="${my}" y2="${my}" stroke="var(--line)" stroke-dasharray="4 4"/>`
+    + corner(w - pad.r, pad.t + 10, 'end', 'Both') + corner(pad.l + 4, pad.t + 10, 'start', 'Steady') + corner(w - pad.r, h - pad.b - 6, 'end', 'Home-run hitter') + corner(pad.l + 4, h - pad.b - 6, 'start', 'Neither')
+    + `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 8}" text-anchor="middle">Home runs: his three best picks combined →</text>`
+    + `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Typical pick →</text>`
+    + dots + labels.join('') + '</svg>';
+}
+
+function dial(row) {  // Rank untrimmed -> 10% trimmed -> 25% trimmed
+  const color = row[LF.slide] >= 15 ? 'minus' : row[LF.slide] <= -15 ? 'plus' : '';
+  return `<span class="dial">${row[LF.d0]} <span class="arrow">→</span> ${row[LF.d10]} <span class="arrow">→</span> <span class="num ${color}">${row[LF.d25]}</span></span>`;
+}
+const trimmedNames = (text, count) => {
+  const names = (text || '').split('; ').filter(Boolean), shown = names.slice(0, 2).map((s) => esc(s.replace(/ \(\d+\)$/, ''))).join(', ');
+  return names.length > 2 ? `${shown} +${names.length - 2} more` : shown;
+};
+
+const LINCOLN_COLUMNS = [
+  ['typical', 'Typical pick', LF.typRank], ['label', 'Type', null], ['full', 'Full', LF.full], ['woBest', 'No best', LF.woBest],
+  ['capped', 'Capped', LF.capRank], ['hit', 'Hit rate', LF.hitRank], ['top3', 'Top-3 share', LF.top3Share], ['dial', 'Rank trimmed', LF.slide],
+];
+function renderLincoln() {
+  const rows = D.lincoln, n = rows.length;
+  const col = LINCOLN_COLUMNS.find((c) => c[0] === state.lsort) || LINCOLN_COLUMNS[0];
+  const sorted = [...rows].sort((a, b) => col[2] == null ? String(a[LF.label]).localeCompare(b[LF.label]) * state.ldir : (a[col[2]] - b[col[2]]) * (col[0] === 'top3' || col[0] === 'dial' ? -state.ldir : state.ldir));
+  const lim = Math.max(...rows.map((r) => Math.max(Math.abs(r[LF.typLo]), Math.abs(r[LF.typHi]))));
+  const body = sorted.map((r) => {
+    const g = gmInfo[r[LF.gm]], [cls, text] = LINCOLN_LABEL[r[LF.label]];
+    return `<tr tabindex="0" data-gm="${esc(r[LF.gm])}" aria-selected="${r[LF.gm] === state.selected}"><td><div class="gm-name">${esc(r[LF.gm])}</div><div class="gm-sub">${esc(g ? g.teams : '')} · ${g ? `${g.first}–${g.last}` : ''} · best: ${esc(r[LF.best])}</div></td>`
+      + `<td class="r"><span class="rank">${r[LF.typRank]}</span></td><td class="range-cell hide-sm">${rangeSvg(r[LF.typ], r[LF.typLo], r[LF.typHi], -lim, lim)}</td>`
+      + `<td><span class="pill ${cls}">${text}</span></td>`
+      + `<td class="r num">${r[LF.full]}</td><td class="r num hide-sm">${r[LF.woBest]}</td><td class="r num hide-sm">${r[LF.capRank]}</td>`
+      + `<td class="r num">${pct(r[LF.hit])} <span class="pos">(${pct(r[LF.hitLo])}–${pct(r[LF.hitHi])})</span></td>`
+      + `<td class="r num hide-sm">${pct(r[LF.top3Share])}</td><td class="r hide-sm">${dial(r)}</td></tr>`;
+  }).join('');
+  const head = `<th>GM</th>` + [['typical', 'Typical pick', 'r'], ['', '90% range', 'hide-sm'], ['label', 'Type', ''], ['full', 'Full', 'r'], ['woBest', 'No best pick', 'r hide-sm'], ['capped', 'Capped', 'r hide-sm'], ['hit', 'Hit rate', 'r'], ['top3', 'Top-3 share', 'r hide-sm'], ['dial', 'Rank trimmed 0 → 10 → 25%', 'r hide-sm']]
+    .map(([k, label, cls]) => k ? `<th class="${cls}"><button data-lsort="${k}" data-active="${state.lsort === k}">${label}${state.lsort === k ? (state.ldir > 0 ? ' ↓' : ' ↑') : ''}</button></th>` : `<th class="${cls}">${label}</th>`).join('');
+  const sliders = [...rows].sort((a, b) => b[LF.slide] - a[LF.slide]);
+  const listItem = (r, i) => {
+    const top = r[LF.slide] > 0, [one, oneRank, list] = top ? [r[LF.best], r[LF.woBest], r[LF.topTrim]] : [r[LF.worst], r[LF.woWorst], r[LF.botTrim]];
+    return `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${gmLink(r[LF.gm])}</div>`
+      + `<div class="line2">Without ${esc(one)} alone: rank ${r[LF.d0]} → ${oneRank}</div>`
+      + `<div class="line2">Trim ${r[LF.cut]} ${top ? 'best' : 'worst'} (and ${top ? 'worst' : 'best'}): ${trimmedNames(list)} → rank ${r[LF.d25]}</div></div>`
+      + `<span class="num ${top ? 'minus' : 'plus'}">${top ? '−' : '+'}${Math.abs(r[LF.slide])}</span></li>`;
+  };
+  document.getElementById('lincoln-panels').innerHTML = `
+    <section class="panel wide quad"><h2>Steady or lucky?</h2><p class="sub">Each dot is a GM. Up: his typical pick beats his slot by more. Right: his best three picks were bigger hits. Dashed lines are the medians. Click a dot for the scouting card.</p>${quadrant(rows)}</section>
+    <section class="panel"><h2>Live on the home runs</h2><p class="sub">Biggest rank drop when the top and bottom 25% of picks are trimmed.</p><ol class="rank-list">${sliders.slice(0, 8).map(listItem).join('')}</ol></section>
+    <section class="panel"><h2>Better than their highlights</h2><p class="sub">Biggest rank gain when trimmed: steady pickers without a signature star.</p><ol class="rank-list">${sliders.slice(-8).reverse().map(listItem).join('')}</ol></section>
+    <section class="panel wide"><h2>Every GM</h2><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+      <p class="sub">Ranks out of ${n}. Full: average pick. No best pick: his rank without his single best pick, against everyone else's full record. Capped: every pick capped at the league's 5th and 95th percentile pick, so a star counts as a hit, not as five. Hit rate: share of picks that beat their slot. Top-3 share: how much of his total surplus came from his three best picks. Rank trimmed: his rank with nothing trimmed, then with his best and worst 10% and 25% of picks trimmed (red: slides 15+ places, green: climbs 15+).</p></section>`;
+}
+
+function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderHonors(); renderLincoln(); persist(); }
+
+function route() {
+  const hash = location.hash.slice(1);
+  const view = ['methods', 'hits', 'honors', 'lincoln'].includes(hash) ? hash : 'board';
+  for (const name of ['board', 'hits', 'honors', 'lincoln', 'methods']) {
+    document.getElementById(`view-${name}`).hidden = view !== name;
+    document.getElementById(`tab-${name}`).setAttribute('aria-current', view === name ? 'page' : 'false');
+  }
+  const match = D.gms.find(([name]) => slug(name) === hash);
+  if (match) { state.selected = match[0]; render(); }
+}
+
+function select(name) {
+  state.selected = name;
+  history.replaceState(null, '', '#' + slug(name));
+  render();
+  if (window.matchMedia('(max-width: 980px)').matches) document.getElementById('card').scrollIntoView({ block: 'start' });
+}
+
+document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state[SEG_STATE[seg.id]] = b.dataset.v; render();
+}));
+document.getElementById('ctl-search').addEventListener('input', (e) => { state.search = e.target.value; renderBoard(); });
+document.getElementById('board-head').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.sort === 'score' || b.dataset.sort === 'range' ? 'rank' : b.dataset.sort;
+  state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderBoard();
+});
+document.getElementById('board-body').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr) select(tr.dataset.gm); });
+document.getElementById('board-body').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(tr.dataset.gm); } });
+document.getElementById('view-honors').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr) { location.hash = slug(tr.dataset.gm); } });
+document.getElementById('view-honors').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-gm]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = slug(tr.dataset.gm); } });
+document.getElementById('view-lincoln').addEventListener('click', (e) => {
+  const sortButton = e.target.closest('button[data-lsort]');
+  if (sortButton) { const k = sortButton.dataset.lsort; state.ldir = state.lsort === k ? -state.ldir : 1; state.lsort = k; renderLincoln(); return; }
+  const target = e.target.closest('[data-gm]'); if (target) location.hash = slug(target.dataset.gm);
+});
+document.getElementById('view-lincoln').addEventListener('keydown', (e) => { const target = e.target.closest('[data-gm]'); if (target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = slug(target.dataset.gm); } });
+window.addEventListener('hashchange', route);
+document.getElementById('weights').innerHTML = D.weights.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
+render(); route();
+</script>
+</body>
+</html>

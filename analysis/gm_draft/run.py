@@ -207,6 +207,16 @@ def run_analysis(args: argparse.Namespace) -> Path:
     if args.measure in ('depth', 'plays'):  # The learned weights, so they can be audited
         weights_export = "SELECT grp, lvl, round(weight, 3) AS weight FROM depth_weights ORDER BY grp, lvl"
         con.sql(weights_export).write_csv(str(output_dir / 'depth_weights.csv'))
+    if args.measure == 'value':  # What each pick's graded seasons were made of (small; for the report)
+        ingredients_export = """
+            SELECT pick_id, count(*) AS seasons, round(sum(pt), 2) AS playing_time
+                 , round(sum(pt * quality) / nullif(sum(pt), 0), 2) AS quality, any_value(grp) AS grp
+            FROM season_ledger
+            WHERE how = 'draft'
+            GROUP BY pick_id
+            ORDER BY pick_id
+        """
+        con.sql(ingredients_export).write_csv(str(output_dir / 'pick_ingredients.csv'))
     if args.export_seasons:  # Per-season values and traded players, for per-season work outside the SQL
         seasons_export = """
             SELECT sv.season, sv.franchise, sv.yamplayer_id, coalesce(ppw.grp, career.grp) AS grp, sv.value
