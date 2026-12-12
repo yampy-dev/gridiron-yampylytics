@@ -25,6 +25,7 @@ REPO_ROOT = ANALYSIS_DIR.parents[1]
 DRAFT_ONLY_MEASURES = ('av', 'av_career', 'skill_epa')  # No per-team value after a trade, so trades are left out
 DEFAULT_STATUSES = ['ACT', 'RES', 'INA', 'PUP']  # Active, reserve/IR, game-day inactive, PUP
 DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players, so look wider for comparables
+SPLIT_WINDOW = (6, 12)  # --window split: (round 1, rounds 2-7). Round-1 value falls too steeply for a wide window
 MARKET_SEASONS = (2017, 2025)  # Contract history is complete from 2017; these seasons set the position weights
 
 
@@ -70,6 +71,16 @@ def parse_args() -> argparse.Namespace:
         help="Picks within this many slots are comparable (default 6; 12 for skill_epa)",
     )
     parser.add_argument(
+        '--window', choices=['fixed', 'split'], default='fixed',
+        help=f"Comparable window: --pick-window everywhere (fixed), or ±{SPLIT_WINDOW[0]} slots in round 1 and "
+             f"±{SPLIT_WINDOW[1]} after (split; overrides --pick-window)",
+    )
+    parser.add_argument(
+        '--credit', choices=['career', 'tenure'], default='career',
+        help="A drafted player later traded away: his seasons with the new team also count for the pick (career), "
+             "or the pick is graded only up to the trade, against comparable picks over the same span (tenure)",
+    )
+    parser.add_argument(
         '--draft-year-window', type=int, default=0, help="Compare to drafts this many years apart (0 = same class)",
     )
     parser.add_argument(
@@ -79,6 +90,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--min-weeks', type=int, default=2, help="Weeks on the roster needed for a season to count")
     parser.add_argument('--include-practice-squad', action='store_true', help="Count practice squad (DEV) seasons")
     parser.add_argument('--db', default=str(REPO_ROOT / 'gridiron_yampylytics.db'), help="DuckDB database path")
+    parser.add_argument(
+        '--export-seasons', action='store_true',
+        help="Also write player_seasons.csv (every player-season value, by team) and traded_players.csv "
+             "(large; for trade_charge.py and other per-season work, not committed)",
+    )
     return parser.parse_args()
 
 
@@ -125,9 +141,11 @@ def run_analysis(args: argparse.Namespace) -> Path:
     args.expected_by = args.expected_by or default_expected_by
     if args.pick_window is None:
         args.pick_window = DEFAULT_PICK_WINDOW.get(args.measure, 6)
+    round1_window, later_window = SPLIT_WINDOW if args.window == 'split' else (args.pick_window, args.pick_window)
     settings = {
-        'first_draft_year': args.first_draft_year, 'last_season': last_season,
-        'pick_window': args.pick_window, 'draft_year_window': args.draft_year_window,
+        'first_draft_year': args.first_draft_year, 'last_season': last_season, 'window_scheme': args.window,
+        'pick_window_round1': round1_window, 'pick_window': later_window, 'credit': args.credit,
+        'draft_year_window': args.draft_year_window,
         'min_weeks': args.min_weeks, 'counted_statuses': statuses, 'measure': args.measure,
         'position_normalize': not args.no_position_normalize, 'plays_cap': args.plays_cap,
         'draft_only': args.measure in DRAFT_ONLY_MEASURES, 'position_value': args.position_value,
@@ -137,6 +155,7 @@ def run_analysis(args: argparse.Namespace) -> Path:
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
     value_suffix += '_rated_only' if args.madden_rated_only else ''
+    value_suffix += ('_tenure' if args.credit == 'tenure' else '') + ('_split' if args.window == 'split' else '')
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
@@ -160,6 +179,25 @@ def run_analysis(args: argparse.Namespace) -> Path:
     if args.measure in ('depth', 'plays'):  # The learned weights, so they can be audited
         weights_export = "SELECT grp, lvl, round(weight, 3) AS weight FROM depth_weights ORDER BY grp, lvl"
         con.sql(weights_export).write_csv(str(output_dir / 'depth_weights.csv'))
+    if args.export_seasons:  # Per-season values and traded players, for per-season work outside the SQL
+        seasons_export = """
+            SELECT sv.season, sv.franchise, sv.yamplayer_id, coalesce(ppw.grp, career.grp) AS grp, sv.value
+            FROM player_season_value AS sv
+            LEFT JOIN player_position_weight AS ppw
+                ON ppw.season = sv.season AND ppw.franchise = sv.franchise AND ppw.yamplayer_id = sv.yamplayer_id
+            LEFT JOIN player_position_weight AS career
+                ON career.season IS NULL AND career.yamplayer_id = sv.yamplayer_id
+            WHERE sv.yamplayer_id IS NOT NULL
+            ORDER BY sv.yamplayer_id, sv.season, sv.franchise
+        """
+        con.sql(seasons_export).write_csv(str(output_dir / 'player_seasons.csv'))
+        traded_export = """
+            SELECT trade_id, trade_date, trade_season, in_season, credit_year, gave, received, yamplayer_id, pfr_name
+            FROM trade_rows
+            WHERE is_player
+            ORDER BY trade_date, trade_id, yamplayer_id
+        """
+        con.sql(traded_export).write_csv(str(output_dir / 'traded_players.csv'))
     if args.position_value != 'none':  # The salary-based position weights, so they can be audited
         market_export = """
             SELECT grp, cap_pct, round(market_weight, 3) AS market_weight

@@ -7,7 +7,13 @@
 -- has the same seasons elapsed and the same roster-data era, so data breaks (IR is undercounted
 -- before 2016) and recency both cancel out. Mean seasons_over_expected is ~0 for every class.
 --
--- Seasons include time with a team the drafting franchise traded the player to (see 03).
+-- Window: pick_window_round1 slots for first-round picks, pick_window for later ones (window =
+-- 'split' sets 6 and 12: round-1 value falls too steeply for a wide window). Same value for both
+-- with window = 'fixed'.
+--
+-- Traded-away players (see 03): credit = 'tenure' grades the pick only on seasons before the trade
+-- (grade_seasons), against comparable picks' first grade_seasons seasons. credit = 'career' counts
+-- his seasons with the team he was traded to as well.
 -- Comparable cap: a comparable pick counts for at most the comparable_cap percentile (default 95th)
 -- of picks from its own round and class. One superstar neighbor (Tom Brady at #199 in 2000) would
 -- otherwise inflate what every pick near him was "expected" to do. The pick's own value is never
@@ -29,6 +35,11 @@ WITH picks_eval AS (
           pk.*
         , dto.traded_to
         , dto.trade_season AS traded_in_season
+        , CASE
+            WHEN getvariable('credit') = 'tenure' AND dto.pick_id IS NOT NULL
+                THEN least(pk.seasons_elapsed, greatest(dto.grade_seasons, 0))
+            ELSE pk.seasons_elapsed
+          END AS grade_seasons
     FROM picks AS pk
     LEFT JOIN drafted_trade_out AS dto
         ON dto.pick_id = pk.pick_id
@@ -37,10 +48,12 @@ WITH picks_eval AS (
     SELECT
           target.pick_id AS target_pick_id
         , comp.pick_id AS comp_pick_id
-        , target.seasons_elapsed
+        , target.grade_seasons AS seasons_elapsed
     FROM picks_eval AS target
     JOIN picks AS comp
-        ON abs(comp.pick - target.pick) <= getvariable('pick_window')
+        ON abs(comp.pick - target.pick) <= CASE
+            WHEN target.round = 1 THEN getvariable('pick_window_round1') ELSE getvariable('pick_window')
+          END
         AND abs(comp.draft_year - target.draft_year) <= getvariable('draft_year_window')
         AND comp.seasons_elapsed >= target.seasons_elapsed
         AND comp.pick_id <> target.pick_id
@@ -82,17 +95,28 @@ WITH picks_eval AS (
     FROM comparable_values
     GROUP BY target_pick_id
 )
+, actual AS (
+    -- What the pick gave over the seasons it's graded on (all of them, or up to the trade)
+    SELECT pe.pick_id, sum(ps.value) AS seasons_with_team
+    FROM picks_eval AS pe
+    JOIN pick_seasons AS ps
+        ON ps.pick_id = pe.pick_id
+        AND ps.season_offset < pe.grade_seasons
+    GROUP BY pe.pick_id
+)
 , class_scale AS (
     -- Capping lowers expectations, so rescale each class to balance again (every class averages 0).
     -- The capped surplus (Brady's) is spread over the whole class instead of his 12 neighbors.
     -- Proportional for measures that can't go negative; an even shift per pick for skill_epa.
     SELECT
           pt.draft_year
-        , coalesce(sum(pt.total) / nullif(sum(ec.seasons_expected), 0), 1.0) AS ratio
-        , (sum(pt.total) - sum(ec.seasons_expected)) / count(*) AS shift
+        , coalesce(sum(coalesce(a.seasons_with_team, 0)) / nullif(sum(ec.seasons_expected), 0), 1.0) AS ratio
+        , (sum(coalesce(a.seasons_with_team, 0)) - sum(ec.seasons_expected)) / count(*) AS shift
     FROM expected_capped AS ec
     JOIN pick_totals AS pt
         ON pt.pick_id = ec.pick_id
+    LEFT JOIN actual AS a
+        ON a.pick_id = ec.pick_id
     GROUP BY pt.draft_year
 )
 , expected AS (
@@ -113,11 +137,6 @@ WITH picks_eval AS (
         ON pt.pick_id = ec.pick_id
     JOIN class_scale AS cs
         ON cs.draft_year = pt.draft_year
-)
-, actual AS (
-    SELECT pick_id, sum(value) AS seasons_with_team
-    FROM pick_seasons
-    GROUP BY pick_id
 )
 , slot_results AS (
     SELECT

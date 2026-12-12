@@ -1,0 +1,115 @@
+# GM draft analysis: the "one value" redesign
+
+A running plan, started 2026-12-10. Decisions get recorded here as we make them; open questions stay
+open until we close them. The README describes what the code does today; this describes where it's
+going.
+
+## The model in one paragraph
+
+Every player-season has **one value**, calculated the same way no matter how the player got there.
+That value is credited to **the GM who brought him to that team**, for **as long as he's on that
+team**. Every way of bringing a player in has a **price** in draft capital. A GM's score is: *what
+did you pay, what did you get, and what should you have gotten for that price?*
+
+- **Draft a player:** you paid the pick. You get his seasons with your team. You should have gotten
+  what picks in that slot usually deliver *to the team that drafted them* (same measurement).
+- **Trade for a player:** you paid the assets you gave. You get his seasons with your team.
+- **Trade a player away:** you stop getting his value. You get the assets back.
+- **Free agents:** out of scope until we take on cap dollars (their price isn't picks).
+
+## Decisions
+
+| # | Decision | Notes |
+|---|---|---|
+| D1 | Credit only for the tenure on the team that brought him in. Any departure ends it (FA, release, trade) | Today a drafted player's seasons with the *first team he's traded to* still count for the drafter. That goes. Watson's Cleveland years stop counting for Rick Smith |
+| D2 | "Expected" for a pick = what comparable picks delivered to the teams that drafted them | Already true for FA departures; becomes true for trades once D1 lands |
+| D3 | No special handling for suspensions | Can't tell them apart before 2020; consistency wins. Injury partial credit (0.34 per idle roster week) stays |
+| D4 | One season value used everywhere: draft grades and trades alike | Today the composite grades drafted players on playing time + AV + EPA but traded players on playing time only |
+| D5 | Keep switchable versions of the quality piece: AV-based, Madden-based, half of each | AV = steadier, career-style view; Madden = that particular season |
+| D6 | Comparison window: ±6 picks in round 1, ±12 in rounds 2–7 | Round-1 value falls too steeply for a wide window (picks 1–3 average ~11 seasons, 17–32 ~4.7). One named setting, not scattered constants |
+| D7 | New versions sit beside the old ones; nothing is overwritten | Same as always |
+| D8 | Trading away a player someone else brought in (was Q1): the drafter is graded only up to the trade, against what comparable picks gave over the same span; whoever made the trade is charged what he gave up (see Q1b: half projection, half actual) | Decided 12/10. The drafter part is built as `--credit tenure`. The charge was first "what actually happened"; the test runs showed why that's wrong (Q1b) |
+| D9 | Per-season AV by stint (was Q3): AV with the drafting team spread over his drafting-team seasons, the rest of his career AV over everything after | Decided 12/10. Keeps Houston-Watson out of Cleveland. Undrafted players fall back to Madden |
+
+## Open questions
+
+**Q1. (Decided: D8.) Trading away a player someone else brought in.** If the GM who trades a player away is the one
+who brought him in, "you just stop getting his value" is the whole cost. But if a successor trades a
+player his predecessor drafted, the stopped value lands on the *predecessor* (his pick ends early),
+and the successor gets the assets back for free. (The Raiders trading Khalil Mack: the GM who made
+the trade gets two firsts at no cost, and the GM who drafted Mack takes the hit.) Two options:
+- **(a)** Leave it. Simple, matches the mental model; the drafter eats departures however they happen.
+- **(b)** Grade the drafter only over the seasons before the trade (compared against what comparable
+  picks delivered over that same span), and charge whoever made the trade the player's value going
+  forward, the same number the receiving GM gets. Same result as (a) when the same GM drafted and
+  traded him, and the decision's owner owns the outcome when it's a successor.
+  The cutoff is easy: the comparison already sums comparable picks' seasons up to a cutoff.
+
+**Q2. How quality combines with playing time** in the one season value. Candidates to sketch on
+sample players (Watson, Sanchez, Nelson, a good backup, a long-time average starter):
+- quality scales playing time ("played a lot, *and* played well")
+- quality and playing time averaged ("half how much, half how good")
+- quality only, with playing time as the gate (no snaps, no value)
+
+**Q3. (Decided: D9, stint split.) Per-season AV.** We only have career totals per drafted player: `dr_av` (with the drafting
+team) and `w_av` (career, *weighted*: best season 100%, next 95%, ...; unweighted `car_av` is empty
+in our data). Options:
+- split by stint: `dr_av` spread over his drafting-team seasons, `w_av − dr_av` over everything after
+  (approximate, since `w_av` is weighted; Watson: 52 with Houston, ~6 after)
+- one career-average quality for every season (Shay's "same guy, different situation" idea). Caveat:
+  Watson's Cleveland seasons would inherit his Houston level, so the trade would look fine
+- later: scrape PFR's season-by-season AV, which would make this exact
+- undrafted players have no AV at all; they'd fall back to Madden
+
+**Q1b. (Decided 12/10, refines D8.) What the trading team gave up.** Charging what the player
+actually did for his new team overcharges GMs who sold backups who then started elsewhere
+(Belichick: Garoppolo, Cassel, Brissett; draft score 65.6 → 25.1 under that rule), and anything
+built from the new team's results lets the new team's situation leak into the old team's grade
+(a great QB traded into a mess makes the trader look like a genius). The charge is a guess about a
+future that never happened, so: **½ projection of what he'd have kept doing for you + ½ what he
+actually did for the new team.** The projection half keeps the new team's situation out; the
+actual half catches what on-field data can't predict (Watson). Prototype: `trade_charge.py`.
+- Projection: last three seasons with the trading team weighted 5/4/3, pulled toward the position
+  average (weight 2, chosen by predicting the next season of players who stayed put: corr 0.757 vs
+  0.744 for last-season-only), aged with a learned position × age curve.
+- Span: the seasons he spent with the new team, or (Shay's idea) a tenure lookup: how long players
+  at his position with that many years on their team stayed then. Contracts (`nflverse.contracts`)
+  are complete only from 2017, so they're a cross-check, not the source.
+- First results (playing-time value only): across all 1,200 traded players the projection totals
+  1,715 vs 1,636 actual, so it isn't biased up or down overall. It lowers the charge for backups
+  sold to be starters (Garoppolo 12.5 → 9.1 blended, Schaub 19.8 → 12.2), as intended.
+- **But playing time can't judge the big cases.** Watson, Wilson in Denver, Palmer in Oakland all
+  played their snaps, so actual and projected look alike. Those need the quality piece (Q2) first.
+- To fix: the tenure lookup should use age, not just years with the team (it gives a 37-year-old
+  Favre four more seasons).
+
+**Found while prototyping: edge rushers swing between DL and LB.** The salary weight follows the
+team's roster label, so Khalil Mack is worth ~1.9 a season in years he's listed DL and ~0.6 when
+listed LB (3-4 outside linebacker), for the same job. OTC's market counts edge rushers as DL. Needs
+an edge-rusher group (from usage or `players.pff_position`) before positional value can be trusted
+for front-seven players.
+
+**Q4. Expected value for young picks** counts only what comparable picks delivered *so far*, so a
+trade of recent picks looks cheap now and gets more expensive as they mature. Fine as an accounting
+snapshot; worth a note on the page. Not changing it yet.
+
+## Steps
+
+1. **D1 + D6 + D8**: `run.py --credit tenure --window split` (labels `_tenure`, `_split`). Old
+   settings stay the default until the redesign is done.
+2. **Sketch the one season value** (Q2, Q3) on sample players; pick what passes the "lol ok no" test.
+   Fix the edge-rusher grouping first, since it feeds the salary weights. Then rerun
+   `trade_charge.py` on the new value and judge the test cases (Watson, Wilson, Palmer, Stafford/
+   Goff, Garoppolo, Mack, Hopkins, Favre, Cutler, Schaub, Cassel).
+3. **Build it modular:** one table of player-season value (team, season, player, who brought him in,
+   how, each ingredient and the combined value), then draft and trade scoring both read from it. Cap
+   dollars would plug in later as another kind of price.
+4. **Rebuild the composite and the page** on top of it.
+
+## Checks to rerun after each step
+
+- Every draft class averages ≈ 0 over expected; every position ≈ 0 (salary-weighted runs)
+- Every trade nets to 0 league-wide
+- Spot checks: Brady, Cousins (FA cut-off), Watson (both teams), Mack, Garoppolo, a long snapper
+- Determinism: rerun gives byte-identical outputs
+- Rank movement vs the previous version, with the biggest movers explained

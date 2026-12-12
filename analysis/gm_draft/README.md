@@ -385,8 +385,8 @@ uv run python analysis/gm_draft/mrs_lincoln.py   # → output/mrs_lincoln/{playi
 - **Per GM, per pick:** full average, without his best pick, without best and worst, **typical
   pick** (top and bottom 10% trimmed), capped (every pick capped at the league's 5th/95th
   percentile pick), hit rate (share beating the slot), median, top-3 share (how much of his
-  surplus came from his three best), and the **trim dial** (rank at 0–25% trimmed; `slide` is the
-  rank change).
+  surplus came from his three best), the **trim dial** (rank at 0–25% trimmed; `slide` is the
+  rank change), and which picks the 25% trim drops from each end (`top_trimmed`, `bottom_trimmed`).
 - **Ranges and shrinkage:** typical pick, capped and hit rate get 90% ranges from resampling his
   picks (1,000 draws, fixed seed) and are shrunk toward average by their noise, as in the composite.
   Without it, short records crowd both ends (Holmes on top, Gruden near the bottom).

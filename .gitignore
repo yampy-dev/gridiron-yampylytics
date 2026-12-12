@@ -62,3 +62,7 @@ data/yas/
 data/raw/
 data/madden/
 src/cached_data/
+
+# Large per-season exports from analysis/gm_draft/run.py --export-seasons
+analysis/gm_draft/output/*/player_seasons.csv
+analysis/gm_draft/output/*/traded_players.csv

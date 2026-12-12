@@ -103,11 +103,12 @@ def honor_rows(executives: list[str]) -> dict[str, list]:
 
 
 LINCOLN_FIELDS = [
-    'executive', 'label', 'full_rank', 'without_best_rank', 'without_both_rank', 'trimmed_shrunk',
+    'executive', 'label', 'full_rank', 'without_best_alone_rank', 'without_both_rank', 'trimmed_shrunk',
     'trimmed_shrunk_ci90_low', 'trimmed_shrunk_ci90_high', 'trimmed_shrunk_rank', 'capped_shrunk_rank',
     'hit_rate_shrunk', 'hit_rate_shrunk_ci90_low', 'hit_rate_shrunk_ci90_high', 'hit_rate_shrunk_rank',
     'top3_share', 'top3_value', 'best_pick', 'slide', 'picks', 'drafts',
     'trim_0_rank', 'trim_5_rank', 'trim_10_rank', 'trim_15_rank', 'trim_20_rank', 'trim_25_rank',
+    'without_worst_alone_rank', 'worst_pick', 'trim_cut', 'top_trimmed', 'bottom_trimmed',
 ]
 
 

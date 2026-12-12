@@ -9,7 +9,7 @@ so a pick reads as "how unusual for his class" whatever the era (a 2003 bust has
 pile up; a 2023 bust, two). Only classes with MIN_SEASONS or more seasons count: younger classes
 are mostly noise, and scaling them would blow that noise up. Per pick:
     full            average pick
-    without_best    average pick without his single best pick
+    without_best    average pick without his single best pick (without_worst: without his single worst)
     without_both    without his best and worst pick
     trimmed         average after dropping his top and bottom 10% of picks: his typical pick
     capped          every pick capped at the league's 5th / 95th percentile pick, then averaged:
@@ -19,6 +19,8 @@ are mostly noise, and scaling them would blow that noise up. Per pick:
     top3_share      share of his total surplus (positive picks) that came from his three best
     top3_value      his three best picks' value combined (the home runs)
     dial            rank at each trim level, 0% to 25%: steady GMs stay put, lottery GMs slide
+    top_trimmed     the picks the 25% trim drops from the top, best first (bottom_trimmed: from the bottom,
+                    worst first; trim_cut: how many from each end)
     label           typical pick (trimmed) x home runs (top3_value), split at the median GM:
                     both / steady / home-run hitter / neither
 90% ranges for trimmed, capped and hit_rate come from resampling each GM's picks (1,000 times,
@@ -109,7 +111,10 @@ def gm_rows(picks: pd.DataFrame, credit_type: str) -> pd.DataFrame:
         ordered = np.sort(values)
         hits = (values > 0).astype(float)
         positive = ordered[ordered > 0]
-        best = group.loc[group['value'].idxmax()]
+        best, worst = group.loc[group['value'].idxmax()], group.loc[group['value'].idxmin()]
+        by_value = group.sort_values('value')
+        cut = min(int(len(values) * DIAL[-1]), (len(values) - 1) // 2)  # Picks dropped per end at the last step
+        names = (by_value['player'] + ' (' + by_value['draft_year'].astype(int).astype(str) + ')').tolist()
         row = {
             'executive': gm, 'teams': '/'.join(sorted(group['franchise'].unique())),
             'first_draft': int(group['draft_year'].min()), 'last_draft': int(group['draft_year'].max()),
@@ -120,7 +125,9 @@ def gm_rows(picks: pd.DataFrame, credit_type: str) -> pd.DataFrame:
             'hit_rate': hits.mean() if len(hits) else np.nan, 'median': float(np.median(values)),
             'top3_share': positive[-3:].sum() / positive.sum() if len(positive) else np.nan,
             'top3_value': ordered[-3:].sum(), 'best_pick': f"{best['player']} ({int(best['draft_year'])})",
-            'best_pick_value': best['value'],
+            'best_pick_value': best['value'], 'worst_pick': f"{worst['player']} ({int(worst['draft_year'])})",
+            'worst_pick_value': worst['value'], 'without_worst': ordered[1:].mean() if len(values) > 1 else np.nan,
+            'trim_cut': cut, 'top_trimmed': '; '.join(names[::-1][:cut]), 'bottom_trimmed': '; '.join(names[:cut]),
         }
         for level in DIAL:
             row[f'trim_{int(level * 100)}'] = trimmed_mean(values, level)
@@ -149,6 +156,17 @@ def shrink(scores: pd.Series, low: pd.Series, high: pd.Series) -> pd.DataFrame:
     return pd.DataFrame({'shrunk': shrunk, 'shrunk_low': shrunk - margin, 'shrunk_high': shrunk + margin})
 
 
+def alone_rank(full: pd.Series, changed: pd.Series) -> pd.Series:
+    """Rank each GM's changed score against every other GM's unchanged (full) score.
+
+    :param full: Each GM's full average
+    :param changed: Each GM's average with one pick removed
+    :return: Rank (1 = best) if only his record changed
+    """
+    beaten_by = (full.to_numpy()[None, :] > changed.to_numpy()[:, None]).sum(axis=1)  # Counts himself if full > changed
+    return pd.Series(1 + beaten_by - (full > changed).astype(int).to_numpy(), index=full.index)
+
+
 def rank_and_label(table: pd.DataFrame, min_drafts: int) -> pd.DataFrame:
     """Rank board GMs on each column and the trim dial, and give each a label.
 
@@ -163,13 +181,15 @@ def rank_and_label(table: pd.DataFrame, min_drafts: int) -> pd.DataFrame:
         table.loc[board, f'{column}_shrunk'] = shrunk['shrunk']
         table.loc[board, f'{column}_shrunk_ci90_low'] = shrunk['shrunk_low']
         table.loc[board, f'{column}_shrunk_ci90_high'] = shrunk['shrunk_high']
-    ranked = ['full', 'without_best', 'without_both', 'trimmed_shrunk', 'capped_shrunk', 'hit_rate_shrunk', 'median',
-              'top3_value']
+    ranked = ['full', 'without_best', 'without_worst', 'without_both', 'trimmed_shrunk', 'capped_shrunk',
+              'hit_rate_shrunk', 'median', 'top3_value']
     for column in ranked:
         table.loc[board, f'{column}_rank'] = table.loc[board, column].rank(ascending=False, method='min')
     for level in DIAL:
         column = f'trim_{int(level * 100)}'
         table.loc[board, f'{column}_rank'] = table.loc[board, column].rank(ascending=False, method='min')
+    for column in ('without_best', 'without_worst'):  # Only his pick removed, against everyone else's full record
+        table.loc[board, f'{column}_alone_rank'] = alone_rank(table.loc[board, 'full'], table.loc[board, column])
     table['slide'] = table['trim_25_rank'] - table['trim_0_rank']  # Positive: falls when outliers are trimmed
     typical = table['trimmed_shrunk'] >= table.loc[board, 'trimmed_shrunk'].median()
     homers = table['top3_value'] >= table.loc[board, 'top3_value'].median()

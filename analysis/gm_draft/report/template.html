@@ -1,4 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GM Draft Report Card</title>
+<meta name="claude:search" content="A report card for NFL general managers since 2000, scoring how well each turned draft picks and trades into players. A sortable leaderboard with ranges, scouting cards, best and worst picks, Pro Bowl finds, and a steady-versus-lucky scatter chart. Like a draft grades site or sports analytics dashboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,7 +122,9 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .quad .dot { cursor: pointer; }
 .quad .dot:hover, .quad .dot:focus-visible { stroke: var(--ink); stroke-width: 2; outline: none; }
 .quad-label { font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
-.spark svg { width: 84px; height: 22px; display: block; }
+.quad .dot-label { fill: var(--ink); font: 11px var(--font-body); pointer-events: none; }
+.dial { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dial .arrow { color: var(--muted); }
 .pill.hr { background: var(--accent-soft); color: var(--accent); }
 .pill.neither { background: var(--miss-soft); color: var(--miss); }
 .pill.both, .pill.steady { background: var(--hit-soft); color: var(--hit); }
@@ -128,6 +136,8 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 @media (max-width: 640px) { .hide-sm { display: none; } .range-cell svg { width: 110px; } }
 @media (prefers-reduced-motion: no-preference) { tbody tr { transition: background .12s; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
@@ -517,39 +527,55 @@ function renderHonors() {
 }
 
 const LINCOLN_LABEL = { both: ['both', 'Both'], steady: ['steady', 'Steady'], 'home-run hitter': ['hr', 'Home-run hitter'], neither: ['neither', 'Neither'] };
-const LF = Object.fromEntries(['gm', 'label', 'full', 'woBest', 'woBoth', 'typ', 'typLo', 'typHi', 'typRank', 'capRank', 'hit', 'hitLo', 'hitHi', 'hitRank', 'top3Share', 'top3', 'best', 'slide', 'picks', 'drafts', 'd0', 'd5', 'd10', 'd15', 'd20', 'd25'].map((k, i) => [k, i]));
+const LF = Object.fromEntries(['gm', 'label', 'full', 'woBest', 'woBoth', 'typ', 'typLo', 'typHi', 'typRank', 'capRank', 'hit', 'hitLo', 'hitHi', 'hitRank', 'top3Share', 'top3', 'best', 'slide', 'picks', 'drafts', 'd0', 'd5', 'd10', 'd15', 'd20', 'd25', 'woWorst', 'worst', 'cut', 'topTrim', 'botTrim'].map((k, i) => [k, i]));
 const pct = (x) => x == null ? '–' : `${Math.round(x * 100)}%`;
 
 function quadrant(rows) {
-  const w = 640, h = 380, pad = { l: 46, r: 16, t: 16, b: 40 };
+  const w = 960, h = 460, pad = { l: 46, r: 16, t: 20, b: 40 };
   const xs = rows.map((r) => r[LF.top3]), ys = rows.map((r) => r[LF.typ]);
   const med = (a) => [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)];
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = [Math.min(...ys), Math.max(...ys)];
   const sx = (v) => pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r), sy = (v) => h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b);
   const mx = sx(med(xs)), my = sy(med(ys));
   const color = { both: 'var(--hit)', steady: 'var(--hit)', 'home-run hitter': 'var(--accent)', neither: 'var(--miss)' };
-  const notable = new Set(rows.filter((r) => r[LF.typRank] <= 3 || r[LF.typRank] >= rows.length - 2 || r[LF.top3] >= [...xs].sort((p, q) => q - p)[2] || Math.abs(r[LF.slide]) >= 30).map((r) => r[LF.gm]));
-  const dots = rows.map((r) => `<circle class="dot" tabindex="0" data-gm="${esc(r[LF.gm])}" cx="${sx(r[LF.top3])}" cy="${sy(r[LF.typ])}" r="${r[LF.gm] === state.selected ? 7 : 5}" fill="${color[r[LF.label]]}" fill-opacity=".75"><title>${esc(r[LF.gm])}: typical pick ${fmt(r[LF.typ])}, home runs ${fmt(r[LF.top3], 1)} (${esc(r[LF.best])})</title></circle>`
-    + (notable.has(r[LF.gm]) ? `<text x="${sx(r[LF.top3]) + 8}" y="${sy(r[LF.typ]) + 3}">${esc(r[LF.gm].split(' ').slice(-1)[0])}</text>` : '')).join('');
+  const byX = [...rows].sort((p, q) => q[LF.top3] - p[LF.top3]), byY = [...rows].sort((p, q) => q[LF.typ] - p[LF.typ]);
+  const notable = [...new Set([state.selected, ...[...byY.slice(0, 3), ...byY.slice(-3), ...byX.slice(0, 3), ...byX.slice(-3)].map((r) => r[LF.gm])])];
+  const dots = rows.map((r) => `<circle class="dot" tabindex="0" data-gm="${esc(r[LF.gm])}" cx="${sx(r[LF.top3])}" cy="${sy(r[LF.typ])}" r="${r[LF.gm] === state.selected ? 7 : 5}" fill="${color[r[LF.label]]}" fill-opacity=".75"><title>${esc(r[LF.gm])}: typical pick ${fmt(r[LF.typ])}, home runs ${fmt(r[LF.top3], 1)} (${esc(r[LF.best])})</title></circle>`).join('');
+  const placed = [], labels = [];  // Greedy placement: right of the dot, else left, nudged up or down; skipped if nothing fits
+  const overlaps = (box) => placed.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1);
+  for (const name of notable) {
+    const r = rows.find((row) => row[LF.gm] === name); if (!r) continue;
+    const text = name.split(' ').slice(-1)[0], width = text.length * 6.4 + 2, cx = sx(r[LF.top3]), cy = sy(r[LF.typ]);
+    const sides = cx + 9 + width > w - pad.r ? ['left', 'right'] : ['right', 'left'];
+    const spot = sides.flatMap((side) => [0, -11, 11, -22, 22].map((dy) => ({ side, dy }))).map(({ side, dy }) => {
+      const x1 = side === 'right' ? cx + 8 : cx - 8 - width;
+      return { side, x: side === 'right' ? cx + 8 : cx - 8, y: cy + 4 + dy, x1, x2: x1 + width, y1: cy - 5 + dy, y2: cy + 6 + dy };
+    }).find((box) => box.x1 >= pad.l && box.x2 <= w - pad.r && box.y1 >= pad.t && !overlaps(box));
+    if (!spot) continue;
+    placed.push(spot);
+    labels.push(`<text class="dot-label" x="${spot.x}" y="${spot.y}" text-anchor="${spot.side === 'right' ? 'start' : 'end'}">${esc(text)}</text>`);
+  }
   const corner = (x, y, anchor, text) => `<text class="quad-label" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Typical pick against home runs">`
     + `<line x1="${mx}" x2="${mx}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${pad.l}" x2="${w - pad.r}" y1="${my}" y2="${my}" stroke="var(--line)" stroke-dasharray="4 4"/>`
     + corner(w - pad.r, pad.t + 10, 'end', 'Both') + corner(pad.l + 4, pad.t + 10, 'start', 'Steady') + corner(w - pad.r, h - pad.b - 6, 'end', 'Home-run hitter') + corner(pad.l + 4, h - pad.b - 6, 'start', 'Neither')
     + `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 8}" text-anchor="middle">Home runs: his three best picks combined →</text>`
     + `<text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Typical pick →</text>`
-    + dots + '</svg>';
+    + dots + labels.join('') + '</svg>';
 }
 
-function spark(row, n) {
-  const ranks = [LF.d0, LF.d5, LF.d10, LF.d15, LF.d20, LF.d25].map((i) => row[i]);
-  const x = (i) => 3 + i * 15.6, y = (r) => 3 + (r - 1) / (n - 1) * 16;
-  const color = row[LF.slide] >= 15 ? 'var(--miss)' : row[LF.slide] <= -15 ? 'var(--hit)' : 'var(--accent)';
-  return `<svg viewBox="0 0 84 22" aria-label="Rank from no trimming to 25% trimmed: ${ranks.join(', ')}"><polyline points="${ranks.map((r, i) => `${x(i)},${y(r)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/><circle cx="${x(5)}" cy="${y(ranks[5])}" r="2.5" fill="${color}"/></svg>`;
+function dial(row) {  // Rank untrimmed -> 10% trimmed -> 25% trimmed
+  const color = row[LF.slide] >= 15 ? 'minus' : row[LF.slide] <= -15 ? 'plus' : '';
+  return `<span class="dial">${row[LF.d0]} <span class="arrow">→</span> ${row[LF.d10]} <span class="arrow">→</span> <span class="num ${color}">${row[LF.d25]}</span></span>`;
 }
+const trimmedNames = (text, count) => {
+  const names = (text || '').split('; ').filter(Boolean), shown = names.slice(0, 2).map((s) => esc(s.replace(/ \(\d+\)$/, ''))).join(', ');
+  return names.length > 2 ? `${shown} +${names.length - 2} more` : shown;
+};
 
 const LINCOLN_COLUMNS = [
   ['typical', 'Typical pick', LF.typRank], ['label', 'Type', null], ['full', 'Full', LF.full], ['woBest', 'No best', LF.woBest],
-  ['capped', 'Capped', LF.capRank], ['hit', 'Hit rate', LF.hitRank], ['top3', 'Top-3 share', LF.top3Share], ['dial', 'Trim dial', LF.slide],
+  ['capped', 'Capped', LF.capRank], ['hit', 'Hit rate', LF.hitRank], ['top3', 'Top-3 share', LF.top3Share], ['dial', 'Rank trimmed', LF.slide],
 ];
 function renderLincoln() {
   const rows = D.lincoln[state.lincoln], n = rows.length;
@@ -563,18 +589,24 @@ function renderLincoln() {
       + `<td><span class="pill ${cls}">${text}</span></td>`
       + `<td class="r num">${r[LF.full]}</td><td class="r num hide-sm">${r[LF.woBest]}</td><td class="r num hide-sm">${r[LF.capRank]}</td>`
       + `<td class="r num">${pct(r[LF.hit])} <span class="pos">(${pct(r[LF.hitLo])}–${pct(r[LF.hitHi])})</span></td>`
-      + `<td class="r num hide-sm">${pct(r[LF.top3Share])}</td><td class="spark hide-sm">${spark(r, n)}</td></tr>`;
+      + `<td class="r num hide-sm">${pct(r[LF.top3Share])}</td><td class="r hide-sm">${dial(r)}</td></tr>`;
   }).join('');
-  const head = `<th>GM</th>` + [['typical', 'Typical pick', 'r'], ['', '90% range', 'hide-sm'], ['label', 'Type', ''], ['full', 'Full', 'r'], ['woBest', 'No best pick', 'r hide-sm'], ['capped', 'Capped', 'r hide-sm'], ['hit', 'Hit rate', 'r'], ['top3', 'Top-3 share', 'r hide-sm'], ['dial', 'Trim dial', 'hide-sm']]
+  const head = `<th>GM</th>` + [['typical', 'Typical pick', 'r'], ['', '90% range', 'hide-sm'], ['label', 'Type', ''], ['full', 'Full', 'r'], ['woBest', 'No best pick', 'r hide-sm'], ['capped', 'Capped', 'r hide-sm'], ['hit', 'Hit rate', 'r'], ['top3', 'Top-3 share', 'r hide-sm'], ['dial', 'Rank trimmed 0 → 10 → 25%', 'r hide-sm']]
     .map(([k, label, cls]) => k ? `<th class="${cls}"><button data-lsort="${k}" data-active="${state.lsort === k}">${label}${state.lsort === k ? (state.ldir > 0 ? ' ↓' : ' ↑') : ''}</button></th>` : `<th class="${cls}">${label}</th>`).join('');
   const sliders = [...rows].sort((a, b) => b[LF.slide] - a[LF.slide]);
-  const listItem = (r, i) => `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${gmLink(r[LF.gm])}</div><div class="line2">Full rank ${r[LF.full]} → typical ${r[LF.typRank]} · best: ${esc(r[LF.best])}</div></div><span class="num ${r[LF.slide] > 0 ? 'minus' : 'plus'}">${r[LF.slide] > 0 ? '−' : '+'}${Math.abs(r[LF.slide])}</span></li>`;
+  const listItem = (r, i) => {
+    const top = r[LF.slide] > 0, [one, oneRank, list] = top ? [r[LF.best], r[LF.woBest], r[LF.topTrim]] : [r[LF.worst], r[LF.woWorst], r[LF.botTrim]];
+    return `<li><span class="n">${i + 1}</span><div class="main"><div class="line1">${gmLink(r[LF.gm])}</div>`
+      + `<div class="line2">Without ${esc(one)} alone: rank ${r[LF.d0]} → ${oneRank}</div>`
+      + `<div class="line2">Trim ${r[LF.cut]} ${top ? 'best' : 'worst'} (and ${top ? 'worst' : 'best'}): ${trimmedNames(list)} → rank ${r[LF.d25]}</div></div>`
+      + `<span class="num ${top ? 'minus' : 'plus'}">${top ? '−' : '+'}${Math.abs(r[LF.slide])}</span></li>`;
+  };
   document.getElementById('lincoln-panels').innerHTML = `
     <section class="panel wide quad"><h2>Steady or lucky?</h2><p class="sub">Each dot is a GM. Up: his typical pick beats his slot by more. Right: his best three picks were bigger hits. Dashed lines are the medians. Click a dot for the scouting card.</p>${quadrant(rows)}</section>
     <section class="panel"><h2>Live on the home runs</h2><p class="sub">Biggest rank drop when the top and bottom 25% of picks are trimmed.</p><ol class="rank-list">${sliders.slice(0, 8).map(listItem).join('')}</ol></section>
     <section class="panel"><h2>Better than their highlights</h2><p class="sub">Biggest rank gain when trimmed: steady pickers without a signature star.</p><ol class="rank-list">${sliders.slice(-8).reverse().map(listItem).join('')}</ol></section>
     <section class="panel wide"><h2>Every GM</h2><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
-      <p class="sub">Ranks out of ${n}. Full: average pick. No best pick: without his single best. Capped: every pick capped at the league's 5th and 95th percentile pick, so a star counts as a hit, not as five. Hit rate: share of picks that beat their slot. Top-3 share: how much of his total surplus came from his three best picks. Trim dial: his rank as 0%, 5%, ... 25% of his best and worst picks are trimmed (red slides, green climbs).</p></section>`;
+      <p class="sub">Ranks out of ${n}. Full: average pick. No best pick: his rank without his single best pick, against everyone else's full record. Capped: every pick capped at the league's 5th and 95th percentile pick, so a star counts as a hit, not as five. Hit rate: share of picks that beat their slot. Top-3 share: how much of his total surplus came from his three best picks. Rank trimmed: his rank with nothing trimmed, then with his best and worst 10% and 25% of picks trimmed (red: slides 15+ places, green: climbs 15+).</p></section>`;
 }
 
 function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderHonors(); renderLincoln(); persist(); }
@@ -621,3 +653,5 @@ window.addEventListener('hashchange', route);
 document.getElementById('weights').innerHTML = WEIGHTS.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
 render(); route();
 </script>
+</body>
+</html>
