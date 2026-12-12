@@ -20,7 +20,9 @@
 -- capped, so Brady still gets full credit; comparable_cap = 1 turns the cap off. Each class is
 -- then rescaled so it still averages 0 over expected (see class_scale).
 --
--- seasons_expected_slot (slot only) is the pick's value when the pick itself is traded (see 05).
+-- seasons_expected_slot_full (slot only, over every season so far, even when the drafted player was
+-- later traded and the pick is graded only up to the trade) is the pick's value when the pick itself
+-- is traded (see 05). seasons_expected_slot is the same over the seasons the pick is graded on.
 --
 -- expected_by = 'slot_position' (default with salary weights): the slot expectation is scaled by
 -- how that position usually does at that point in the draft, so a pick is judged against its own
@@ -75,6 +77,7 @@ WITH picks_eval AS (
           cp.target_pick_id
         , cp.comp_pick_id
         , least(coalesce(sum(ps.value), 0), any_value(vc.cap)) AS comp_seasons
+        , least(any_value(pt.total), any_value(vc.cap)) AS comp_seasons_full  -- Whole career with the drafting team so far
     FROM comparable_pairs AS cp
     JOIN pick_totals AS pt
         ON pt.pick_id = cp.comp_pick_id
@@ -90,6 +93,7 @@ WITH picks_eval AS (
     SELECT
           target_pick_id AS pick_id
         , avg(comp_seasons) AS seasons_expected
+        , avg(comp_seasons_full) AS seasons_expected_full
         , coalesce(var_samp(comp_seasons), 0) AS seasons_variance
         , count(*) AS comparable_picks
     FROM comparable_values
@@ -127,6 +131,11 @@ WITH picks_eval AS (
             WHEN getvariable('measure') = 'skill_epa' THEN ec.seasons_expected + cs.shift
             ELSE ec.seasons_expected * cs.ratio
           END AS seasons_expected
+        , CASE
+            WHEN getvariable('comparable_cap') >= 1 THEN ec.seasons_expected_full
+            WHEN getvariable('measure') = 'skill_epa' THEN ec.seasons_expected_full + cs.shift
+            ELSE ec.seasons_expected_full * cs.ratio
+          END AS seasons_expected_full
         , CASE
             WHEN getvariable('comparable_cap') >= 1 OR getvariable('measure') = 'skill_epa' THEN ec.seasons_variance
             ELSE ec.seasons_variance * cs.ratio ^ 2
@@ -166,6 +175,7 @@ SELECT
       pe.*
     , coalesce(a.seasons_with_team, 0) AS seasons_with_team
     , e.seasons_expected AS seasons_expected_slot
+    , e.seasons_expected_full AS seasons_expected_slot_full
     , round(coalesce(pf.factor, 1.0), 3) AS position_factor
     , e.seasons_expected * coalesce(pf.factor, 1.0) AS seasons_expected
     , coalesce(a.seasons_with_team, 0) - e.seasons_expected * coalesce(pf.factor, 1.0) AS seasons_over_expected

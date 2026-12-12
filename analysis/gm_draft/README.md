@@ -52,6 +52,8 @@ uv run python analysis/gm_draft/run.py --measure roster     # roster seasons  �
 uv run python analysis/gm_draft/run.py --measure av         # AV with drafting team → output/av/
 uv run python analysis/gm_draft/run.py --measure av_career  # career AV anywhere    → output/av_career/
 uv run python analysis/gm_draft/run.py --measure skill_epa  # skill-position EPA    → output/skill_epa/
+uv run python analysis/gm_draft/run.py --measure value --position-value market --credit tenure --window split --front-seven split
+    # the one season value (playing time x quality, see PLAN.md D11) → output/value_market_tenure_split_edge/
 uv run python analysis/gm_draft/run.py --no-position-normalize   # plays vs any starter → output/plays_raw/
 uv run python analysis/gm_draft/run.py --position-value market        # salary-weighted → output/plays_market/
 uv run python analysis/gm_draft/run.py --position-value market_sqrt   # softer weights → output/plays_market_sqrt/
@@ -82,11 +84,12 @@ same variables (`SET VARIABLE measure = 'starter';` etc.).
 3. **`02_roster_seasons`**: roster seasons and starter seasons per player, franchise and season.
    **`02a_playing_time`**: depth-weighted and snap-based seasons, plus the learned depth weights.
    **`02a_skill_epa`**: skill-position EPA above a backup, scaled by position.
+   **`02a_value_quality`**: the one season value: playing time x quality (Madden + AV on the drafting team, else EPA for QBs).
    **`02b_season_value`**: picks the chosen measure and lines it up with each pick.
 4. **`03_trade_prep`**: trade rows (2002+), plus value a drafted player gave the team he was traded to.
 5. **`04_pick_outcomes`**: actual vs expected value per pick, plus draft capital under each value chart.
 6. **`05_trade_ledger`**: every traded asset valued in the measure, from both sides.
-7. **`06_gm_scores`**: draft and trade results rolled up per executive.
+. **`07_season_ledger`**: every player-season with its value, ingredients, how he arrived (draft / trade / other) and who gets the credit.
 
 ### Playing time (`plays` and `depth`)
 

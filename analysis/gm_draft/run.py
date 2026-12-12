@@ -7,6 +7,9 @@ Usage (from the repo root):
     uv run python analysis/gm_draft/run.py --measure av             # Approximate Value (draft-only) → output/av/
     uv run python analysis/gm_draft/run.py --measure skill_epa      # EPA above backup (QB/RB/WR/TE) → output/skill_epa/
     uv run python analysis/gm_draft/run.py --measure madden         # Madden rating above replacement → output/madden/
+    uv run python analysis/gm_draft/run.py --measure value --position-value market --credit tenure --window split \
+        --front-seven split
+        # the one season value, playing time x quality (PLAN.md) → output/value_market_tenure_split_edge/
     uv run python analysis/gm_draft/run.py --position-value market  # weighted by salary → output/plays_market/
     uv run python analysis/gm_draft/run.py --label with_ps --include-practice-squad
     uv run python analysis/gm_draft/run.py --label window8 --pick-window 8
@@ -27,6 +30,7 @@ DEFAULT_STATUSES = ['ACT', 'RES', 'INA', 'PUP']  # Active, reserve/IR, game-day 
 DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players, so look wider for comparables
 SPLIT_WINDOW = (6, 12)  # --window split: (round 1, rounds 2-7). Round-1 value falls too steeply for a wide window
 MARKET_SEASONS = (2017, 2025)  # Contract history is complete from 2017; these seasons set the position weights
+QUALITY_CAP = 3.0  # value: no single quality reading above 3x an average starter (small-sample blowups)
 
 
 def parse_args() -> argparse.Namespace:
@@ -36,13 +40,19 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
     parser.add_argument(
-        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa', 'madden'],
+        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa', 'madden', 'value'],
         default='plays',
         help="Value per season: snaps vs a typical starter (plays), depth-chart level weights (depth), "
              "starter share (starter), 1 per season on the roster (roster), or PFR Approximate Value with the "
              "drafting team (av) or anywhere (av_career), or EPA above a backup for QB/RB/WR/TE picks "
-             "(skill_epa), or Madden rating above replacement at his position (madden). AV and skill_epa "
-             "are draft-only (no trades).",
+             "(skill_epa), or Madden rating above replacement at his position (madden), or the one season "
+             "value, playing time x quality (value; see sql/02a_value_quality.sql). AV and skill_epa are "
+             "draft-only (no trades).",
+    )
+    parser.add_argument(
+        '--quality', choices=['standard', 'madden'], default='standard',
+        help="value: quality from Madden plus a second opinion (AV with the drafting team, else EPA for QBs) "
+             "(standard), or Madden alone (madden)",
     )
     parser.add_argument(
         '--no-position-normalize', action='store_true',
@@ -97,17 +107,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--db', default=str(REPO_ROOT / 'gridiron_yampylytics.db'), help="DuckDB database path")
     parser.add_argument(
         '--export-seasons', action='store_true',
-        help="Also write player_seasons.csv (every player-season value, by team) and traded_players.csv "
-             "(large; for trade_charge.py and other per-season work, not committed)",
+        help="Also write player_seasons.csv (every player-season value, by team), traded_players.csv and "
+             "season_ledger.csv (every season's value, its ingredients and who gets the credit). Large; for "
+             "trade_charge.py and other per-season work, not committed",
     )
     return parser.parse_args()
 
 
 def load_madden(con: duckdb.DuckDBPyConnection, needed: bool) -> None:
-    """Expose Madden player-season ratings as madden_ratings (left empty unless the madden measure runs).
+    """Expose Madden player-season ratings as madden_ratings (left empty unless the madden or value measure runs).
 
     :param con: Analysis connection
-    :param needed: Whether the madden measure is running
+    :param needed: Whether the madden or value measure is running
     """
     has_table = con.sql("""
         SELECT count(*) FROM information_schema.tables WHERE table_schema = 'madden' AND table_name = 'player_seasons'
@@ -118,12 +129,13 @@ def load_madden(con: duckdb.DuckDBPyConnection, needed: bool) -> None:
     if not has_table:  # Other measures don't use it, so an empty table is enough
         con.execute("""
             CREATE OR REPLACE TEMP TABLE madden_ratings
-                (season INTEGER, yamplayer_id VARCHAR, grp VARCHAR, z DOUBLE, fill_type VARCHAR)
+                (season INTEGER, yamplayer_id VARCHAR, grp VARCHAR, overall DOUBLE, z DOUBLE, fill_type VARCHAR)
         """)
         return
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE madden_ratings AS
-        SELECT season::INTEGER AS season, yamplayer_id, "group" AS grp, z::DOUBLE AS z, fill_type
+        SELECT season::INTEGER AS season, yamplayer_id, "group" AS grp, overall::DOUBLE AS overall, z::DOUBLE AS z
+            , fill_type
         FROM madden.player_seasons
         WHERE {needed}
     """)
@@ -157,15 +169,17 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'market_first_season': MARKET_SEASONS[0], 'market_last_season': MARKET_SEASONS[1],
         'expected_by': args.expected_by, 'comparable_cap': args.comparable_cap,
         'madden_fill': not args.madden_rated_only, 'front_seven': args.front_seven,
+        'quality': args.quality, 'quality_cap': QUALITY_CAP,
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
     value_suffix += '_rated_only' if args.madden_rated_only else ''
+    value_suffix += '_madden_quality' if args.measure == 'value' and args.quality == 'madden' else ''
     value_suffix += ('_tenure' if args.credit == 'tenure' else '') + ('_split' if args.window == 'split' else '')
     value_suffix += '_edge' if args.front_seven == 'split' else ''
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
-    load_madden(con, args.measure == 'madden')
+    load_madden(con, args.measure in ('madden', 'value'))
     for sql_file in sorted((ANALYSIS_DIR / 'sql').glob('*.sql')):
         print(f"  running {sql_file.name}")
         con.execute(sql_file.read_text(encoding='utf-8'))
@@ -204,6 +218,8 @@ def run_analysis(args: argparse.Namespace) -> Path:
             ORDER BY trade_date, trade_id, yamplayer_id
         """
         con.sql(traded_export).write_csv(str(output_dir / 'traded_players.csv'))
+        ledger_seasons = "SELECT * FROM season_ledger ORDER BY yamplayer_id, season, franchise"
+        con.sql(ledger_seasons).write_csv(str(output_dir / 'season_ledger.csv'))
         if args.front_seven == 'split':  # Where each front-seven role came from, for coverage checks
             roles_export = """
                 SELECT yamplayer_id, NULL::INTEGER AS season, role, source FROM front_seven_player

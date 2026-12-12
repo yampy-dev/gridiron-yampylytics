@@ -1,18 +1,39 @@
 -- Trade ledger: every asset that moved, valued in seasons, signed from each team's side.
 -- Currency is the chosen measure (roster seasons or starter seasons), the same unit as the draft score.
 --
---   Picks (both sides): the slot's expected seasons (seasons_expected_slot from 04), whoever used it.
+--   Picks (both sides): the slot's expected seasons over its whole span so far
+--       (seasons_expected_slot_full from 04), whoever used it.
 --       Picks never matched to a number get their round's average for that class.
 --       Picks for drafts after last_season are worth 0 so far (they haven't produced anything yet).
 --   Players (both sides): the seasons he actually spent with the new team, from the trade season
 --       until that team traded him away again (or last_season). The giving team loses exactly
 --       what the receiving team gains, so player trades are zero-sum like picks. Trading away a
 --       player who thrives elsewhere costs you; dumping one who flops costs little.
---       (Those same seasons also count for the pick that drafted him, so the drafting GM keeps
---       credit when a successor trades him; see 03. Same-GM draft-and-trade cancels out.)
+--       (credit = 'career': those same seasons also count for the pick that drafted him, so the
+--       drafting GM keeps credit when a successor trades him. credit = 'tenure': the pick stops at
+--       the trade; see 03.)
+-- Each time a team receives a player, his stint runs until that team trades him away again
+CREATE OR REPLACE TEMP TABLE trade_player_stints AS
+SELECT
+      tr.trade_id
+    , tr.received
+    , tr.yamplayer_id
+    , tr.trade_season AS start_season
+    , coalesce(
+          (SELECT min(nxt.trade_season - 1 + nxt.in_season)
+           FROM trade_rows AS nxt
+           WHERE nxt.is_player
+               AND nxt.gave = tr.received
+               AND nxt.yamplayer_id = tr.yamplayer_id
+               AND nxt.trade_date > tr.trade_date)
+        , getvariable('last_season')
+      ) AS end_season
+FROM trade_rows AS tr
+WHERE tr.is_player;
+
 CREATE OR REPLACE TEMP TABLE trade_ledger AS
 WITH round_par AS (
-    SELECT draft_year, round, avg(seasons_expected_slot) AS round_expected
+    SELECT draft_year, round, avg(seasons_expected_slot_full) AS round_expected
     FROM pick_outcomes
     GROUP BY draft_year, round
 )
@@ -26,11 +47,11 @@ WITH round_par AS (
             || coalesce(' #' || tr.pick_number, '') || coalesce(' (' || tr.pfr_name || ')', '') AS asset
         , CASE
             WHEN tr.pick_season > getvariable('last_season') THEN 0
-            ELSE coalesce(po.seasons_expected_slot, rp.round_expected, 0)
+            ELSE coalesce(po.seasons_expected_slot_full, rp.round_expected, 0)
           END AS value_in
         , CASE
             WHEN tr.pick_season > getvariable('last_season') THEN 0
-            ELSE coalesce(po.seasons_expected_slot, rp.round_expected, 0)
+            ELSE coalesce(po.seasons_expected_slot_full, rp.round_expected, 0)
           END AS value_out
         , tr.pick_season > getvariable('last_season') AS future_pick
     FROM trade_rows AS tr
@@ -41,28 +62,9 @@ WITH round_par AS (
         AND rp.round = tr.pick_round
     WHERE NOT tr.is_player
 )
-, player_stints AS (
-    -- Each time a team receives a player, his stint runs until that team trades him away again
-    SELECT
-          tr.trade_id
-        , tr.received
-        , tr.yamplayer_id
-        , tr.trade_season AS start_season
-        , coalesce(
-              (SELECT min(nxt.trade_season - 1 + nxt.in_season)
-               FROM trade_rows AS nxt
-               WHERE nxt.is_player
-                   AND nxt.gave = tr.received
-                   AND nxt.yamplayer_id = tr.yamplayer_id
-                   AND nxt.trade_date > tr.trade_date)
-            , getvariable('last_season')
-          ) AS end_season
-    FROM trade_rows AS tr
-    WHERE tr.is_player
-)
 , stint_seasons AS (
     SELECT st.trade_id, st.yamplayer_id, sum(sv.value) AS seasons
-    FROM player_stints AS st
+    FROM trade_player_stints AS st
     JOIN (
         SELECT season, franchise, yamplayer_id, max(value) AS value
         FROM player_season_value

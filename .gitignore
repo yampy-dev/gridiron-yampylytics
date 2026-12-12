@@ -67,3 +67,5 @@ src/cached_data/
 analysis/gm_draft/output/*/player_seasons.csv
 analysis/gm_draft/output/*/traded_players.csv
 analysis/gm_draft/output/*/front_seven_roles.csv
+analysis/gm_draft/output/*/season_ledger.csv
+analysis/gm_draft/output/*/sketch_value.csv

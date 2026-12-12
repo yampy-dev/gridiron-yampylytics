@@ -7,7 +7,7 @@
 -- volume, negative = on the field but worse than a backup. Scaling by position keeps QBs' huge
 -- EPA swings from drowning out everyone else. Starters per team: 1 QB, 1 RB, 3 WR, 1 TE by plays.
 -- Teammates still matter: a WR's EPA depends on his QB, and a QB's on his line and receivers.
-CREATE OR REPLACE TEMP TABLE skill_epa_seasons AS
+CREATE OR REPLACE TEMP TABLE skill_epa_parts AS
 WITH player_team_seasons AS (
     SELECT
           ps.season
@@ -46,9 +46,14 @@ WITH player_team_seasons AS (
     LEFT JOIN backup_rate AS br
         ON br.season = r.season AND br.grp = r.grp
 )
-, starter_spread AS (
+SELECT * FROM above_backup;
+
+-- The measure itself: EPA above a backup in units of starters' spread at his position that season.
+-- (skill_epa_parts also feeds the QB quality reading of the value measure, see 02a_value_quality.)
+CREATE OR REPLACE TEMP TABLE skill_epa_seasons AS
+WITH starter_spread AS (
     SELECT season, grp, stddev_samp(epa_above_backup) AS spread
-    FROM above_backup
+    FROM skill_epa_parts
     WHERE is_starter
     GROUP BY season, grp
 )
@@ -58,6 +63,6 @@ SELECT
     , ab.yamplayer_id
     , ab.gsis_id
     , ab.epa_above_backup / ss.spread AS value
-FROM above_backup AS ab
+FROM skill_epa_parts AS ab
 JOIN starter_spread AS ss
     ON ss.season = ab.season AND ss.grp = ab.grp;

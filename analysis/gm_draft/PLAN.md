@@ -29,8 +29,9 @@ did you pay, what did you get, and what should you have gotten for that price?*
 | D6 | Comparison window: ±6 picks in round 1, ±12 in rounds 2–7 | Round-1 value falls too steeply for a wide window (picks 1–3 average ~11 seasons, 17–32 ~4.7). One named setting, not scattered constants |
 | D7 | New versions sit beside the old ones; nothing is overwritten | Same as always |
 | D8 | Trading away a player someone else brought in (was Q1): the drafter is graded only up to the trade, against what comparable picks gave over the same span; whoever made the trade is charged what he gave up (see Q1b: half projection, half actual) | Decided 12/10. The drafter part is built as `--credit tenure`. The charge was first "what actually happened"; the test runs showed why that's wrong (Q1b) |
-| D10 | Front seven split by role: edge rusher (ED), interior (DI), off-ball linebacker (LB), each with its own salary market (OTC ED / IDL / LB) and starter count (2 / 2 / 2) | Built 12/11 as `--front-seven split` (label `_edge`, `sql/00b_front_seven.sql`). Role from PFF (career label), then contract, then depth-chart scheme (88% agreement with PFF), then roster label. Share of front-seven playing time by source: 2011+ ~98% PFF; 2006-10 59% PFF / 38% scheme; 2001-05 16% PFF / 74% scheme; 2000 mostly his scheme role from later seasons. Weights: ED 1.42, DI 1.26, LB 0.86 (was DL 1.39, LB 0.65). Biggest pick changes are 3-4 pass rushers (Suggs, T.J. Watt, Kerrigan, Hali, Matthews +5 to +8). Madden still grades within Madden's own position groups (to do with the one-value table) |
+| D10 | Front seven split by role: edge rusher (ED), interior (DI), off-ball linebacker (LB), each with its own salary market (OTC ED / IDL / LB) and starter count (2 / 2 / 2) | Built 12/11 as `--front-seven split` (label `_edge`, `sql/00b_front_seven.sql`). Role from PFF (career label), then contract, then depth-chart scheme (88% agreement with PFF), then roster label. Share of front-seven playing time by source: 2011+ ~98% PFF; 2006-10 59% PFF / 38% scheme; 2001-05 16% PFF / 74% scheme; 2000 mostly his scheme role from later seasons. Weights: ED 1.42, DI 1.26, LB 0.86 (was DL 1.39, LB 0.65). Biggest pick changes are 3-4 pass rushers (Suggs, T.J. Watt, Kerrigan, Hali, Matthews +5 to +8). Madden is re-graded within these groups in the value measure (D11) |
 | D9 | Per-season AV by stint (was Q3): AV with the drafting team spread over his drafting-team seasons, the rest of his career AV over everything after | Decided 12/10. Keeps Houston-Watson out of Cleveland. Undrafted players fall back to Madden |
+| D11 | The one season value (was Q2): **value = salary weight × playing time × quality**, "how good he was, adjusted for whether he made the field". Quality (1.0 = an average starter at his position that season, 0 = replacement) = average of Madden (re-graded within our groups) and a second opinion: AV on the drafting team, else EPA for QBs, else Madden alone | Decided 12/11, built as `--measure value` (`sql/02a_value_quality.sql`; `--quality madden` for Madden alone). EPA only for QBs: per-play EPA agrees with Madden/AV at 0.35-0.48 for QBs but 0.04-0.16 for RB/WR/TE. AV after the drafting team isn't used until we have season-level AV (then AV becomes a toggle again, D5). Share of playing time by second opinion: AV 41%, EPA 1%, Madden alone 58%. Every reading capped at 3× an average starter |
 
 ## Open questions
 
@@ -110,9 +111,22 @@ snapshot; worth a note on the page. Not changing it yet.
    Edge-rusher grouping: done (D10). Then rerun
    `trade_charge.py` on the new value and judge the test cases (Watson, Wilson, Palmer, Stafford/
    Goff, Garoppolo, Mack, Hopkins, Favre, Cutler, Schaub, Cassel).
+   Sketch done 12/11 (`sketch_value.py`, decided as D11); the trade-charge rerun is next.
 3. **Build it modular:** one table of player-season value (team, season, player, who brought him in,
    how, each ingredient and the combined value), then draft and trade scoring both read from it. Cap
    dollars would plug in later as another kind of price.
+   Built 12/11: `--measure value` (label `value_market_tenure_split_edge`). Scoring reads it through
+   `player_season_value` as before; `sql/07_season_ledger.sql` lays out every season with its
+   ingredients, how he arrived (draft / trade / other) and who gets the credit (`season_ledger.csv`
+   with `--export-seasons`). Checks: classes average −0.15 to +0.10, trades net to 0, starters'
+   average quality 0.94–1.01 at every position, GM rank corr 0.89 with the playing-time version
+   (bigger than earlier steps, as expected: Chandler Jones and Trent Williams now count as stars,
+   Buckner as a star given away). Still to do: the trade charge in the ledger is "what he did for the
+   new team" until the ½ projection + ½ actual charge (Q1b) moves out of the prototype.
+   Fixed on the way: a pick's trade value used the pick's expectation cut off at the drafted player's
+   own later trade (`seasons_expected_slot`), so trading a pick whose player was later traded looked
+   cheap (Winslow's #6: 6.5 → 18.7). Trades now use `seasons_expected_slot_full`. Old (career-credit)
+   versions are unchanged by this; tenure versions' trade values change.
 4. **Rebuild the composite and the page** on top of it.
 
 ## Checks to rerun after each step
