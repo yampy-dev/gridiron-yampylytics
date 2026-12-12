@@ -31,6 +31,7 @@ DEFAULT_PICK_WINDOW = {'skill_epa': 12}  # Only ~40% of picks are skill players,
 SPLIT_WINDOW = (6, 12)  # --window split: (round 1, rounds 2-7). Round-1 value falls too steeply for a wide window
 MARKET_SEASONS = (2017, 2025)  # Contract history is complete from 2017; these seasons set the position weights
 QUALITY_CAP = 3.0  # value: no single quality reading above 3x an average starter (small-sample blowups)
+CHARGE_REGRESS = 0.0  # Blend charge: pull toward position average; best on the value measure (trade_charge.py)
 
 
 def parse_args() -> argparse.Namespace:
@@ -94,6 +95,11 @@ def parse_args() -> argparse.Namespace:
         '--credit', choices=['career', 'tenure'], default='career',
         help="A drafted player later traded away: his seasons with the new team also count for the pick (career), "
              "or the pick is graded only up to the trade, against comparable picks over the same span (tenure)",
+    )
+    parser.add_argument(
+        '--trade-charge', choices=['actual', 'blend'], default='actual',
+        help="What a team gives up when it trades a player away: what he did for the new team (actual, zero-sum), "
+             "or half that and half what he projected to keep doing for it (blend; see sql/04b_trade_charge.sql)",
     )
     parser.add_argument(
         '--draft-year-window', type=int, default=0, help="Compare to drafts this many years apart (0 = same class)",
@@ -169,13 +175,15 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'market_first_season': MARKET_SEASONS[0], 'market_last_season': MARKET_SEASONS[1],
         'expected_by': args.expected_by, 'comparable_cap': args.comparable_cap,
         'madden_fill': not args.madden_rated_only, 'front_seven': args.front_seven,
-        'quality': args.quality, 'quality_cap': QUALITY_CAP,
+        'quality': args.quality, 'quality_cap': QUALITY_CAP, 'trade_charge': args.trade_charge,
+        'charge_regress': CHARGE_REGRESS,
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
     value_suffix += '_rated_only' if args.madden_rated_only else ''
     value_suffix += '_madden_quality' if args.measure == 'value' and args.quality == 'madden' else ''
     value_suffix += ('_tenure' if args.credit == 'tenure' else '') + ('_split' if args.window == 'split' else '')
     value_suffix += '_edge' if args.front_seven == 'split' else ''
+    value_suffix += '_blend' if args.trade_charge == 'blend' else ''
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
@@ -194,7 +202,7 @@ def run_analysis(args: argparse.Namespace) -> Path:
     con.sql(pick_export).write_csv(str(output_dir / 'pick_outcomes.csv'))
     score_export = "SELECT * FROM gm_scores ORDER BY credit_type, chart, total_per_draft DESC"
     con.sql(score_export).write_csv(str(output_dir / 'gm_scores.csv'))
-    ledger_export = "SELECT * FROM trade_ledger ORDER BY trade_date, trade_id, franchise, direction"
+    ledger_export = "SELECT * FROM trade_ledger ORDER BY trade_date, trade_id, franchise, direction, asset_type, asset, value"
     con.sql(ledger_export).write_csv(str(output_dir / 'trade_ledger.csv'))
     if args.measure in ('depth', 'plays'):  # The learned weights, so they can be audited
         weights_export = "SELECT grp, lvl, round(weight, 3) AS weight FROM depth_weights ORDER BY grp, lvl"
@@ -228,6 +236,16 @@ def run_analysis(args: argparse.Namespace) -> Path:
                 ORDER BY yamplayer_id, season
             """
             con.sql(roles_export).write_csv(str(output_dir / 'front_seven_roles.csv'))
+    if args.trade_charge == 'blend':  # Every traded player's actual, projected and charge, so they can be audited
+        charges_export = """
+            SELECT tc.trade_id, tr.trade_date, tr.pfr_name AS player, tc.* EXCLUDE (trade_id)
+            FROM trade_charges AS tc
+            JOIN (SELECT trade_id, yamplayer_id, any_value(trade_date) AS trade_date, any_value(pfr_name) AS pfr_name
+                  FROM trade_rows WHERE is_player GROUP BY trade_id, yamplayer_id) AS tr
+                ON tr.trade_id = tc.trade_id AND tr.yamplayer_id = tc.yamplayer_id
+            ORDER BY tr.trade_date, tc.trade_id, tc.yamplayer_id
+        """
+        con.sql(charges_export).write_csv(str(output_dir / 'trade_charges.csv'))
     if args.position_value != 'none':  # The salary-based position weights, so they can be audited
         market_export = """
             SELECT grp, cap_pct, round(market_weight, 3) AS market_weight

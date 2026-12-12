@@ -5,31 +5,16 @@
 --       (seasons_expected_slot_full from 04), whoever used it.
 --       Picks never matched to a number get their round's average for that class.
 --       Picks for drafts after last_season are worth 0 so far (they haven't produced anything yet).
---   Players (both sides): the seasons he actually spent with the new team, from the trade season
---       until that team traded him away again (or last_season). The giving team loses exactly
---       what the receiving team gains, so player trades are zero-sum like picks. Trading away a
---       player who thrives elsewhere costs you; dumping one who flops costs little.
+--   Players: the receiving team gets the seasons he actually spent with it, from the trade season
+--       until it traded him away again (or last_season); stints in 04b.
+--       trade_charge = 'actual': the giving team loses exactly that, so player trades are zero-sum
+--       like picks. Trading away a player who thrives elsewhere costs you; dumping one who flops
+--       costs little.
+--       trade_charge = 'blend': the giving team is charged half that and half what he projected to
+--       keep doing for it (04b). Trades no longer net to zero: value can be created or destroyed.
 --       (credit = 'career': those same seasons also count for the pick that drafted him, so the
 --       drafting GM keeps credit when a successor trades him. credit = 'tenure': the pick stops at
 --       the trade; see 03.)
--- Each time a team receives a player, his stint runs until that team trades him away again
-CREATE OR REPLACE TEMP TABLE trade_player_stints AS
-SELECT
-      tr.trade_id
-    , tr.received
-    , tr.yamplayer_id
-    , tr.trade_season AS start_season
-    , coalesce(
-          (SELECT min(nxt.trade_season - 1 + nxt.in_season)
-           FROM trade_rows AS nxt
-           WHERE nxt.is_player
-               AND nxt.gave = tr.received
-               AND nxt.yamplayer_id = tr.yamplayer_id
-               AND nxt.trade_date > tr.trade_date)
-        , getvariable('last_season')
-      ) AS end_season
-FROM trade_rows AS tr
-WHERE tr.is_player;
 
 CREATE OR REPLACE TEMP TABLE trade_ledger AS
 WITH round_par AS (
@@ -83,12 +68,18 @@ WITH round_par AS (
         , 'player' AS asset_type
         , coalesce(tr.pfr_name, tr.pfr_id, 'unknown player') AS asset
         , coalesce(ss.seasons, 0) AS value_in
-        , coalesce(ss.seasons, 0) AS value_out
+        , CASE
+            WHEN getvariable('trade_charge') = 'blend' THEN coalesce(tc.charge, 0)
+            ELSE coalesce(ss.seasons, 0)
+          END AS value_out
         , FALSE AS future_pick
     FROM trade_rows AS tr
     LEFT JOIN stint_seasons AS ss
         ON ss.trade_id = tr.trade_id
         AND ss.yamplayer_id = tr.yamplayer_id
+    LEFT JOIN trade_charges AS tc
+        ON tc.trade_id = tr.trade_id
+        AND tc.yamplayer_id = tr.yamplayer_id
     WHERE tr.is_player
 )
 , assets AS (

@@ -121,8 +121,17 @@ snapshot; worth a note on the page. Not changing it yet.
    with `--export-seasons`). Checks: classes average −0.15 to +0.10, trades net to 0, starters'
    average quality 0.94–1.01 at every position, GM rank corr 0.89 with the playing-time version
    (bigger than earlier steps, as expected: Chandler Jones and Trent Williams now count as stars,
-   Buckner as a star given away). Still to do: the trade charge in the ledger is "what he did for the
-   new team" until the ½ projection + ½ actual charge (Q1b) moves out of the prototype.
+   Buckner as a star given away).
+   Trade charge (Q1b) built 12/11 as `--trade-charge blend` (label `_blend`, `sql/04b_trade_charge.sql`,
+   `trade_charges.csv`): ½ actual + ½ projected over his actual stay with the new team (the "typical
+   tenure" span is parked: it needs age and isn't worth the can of worms). No pull toward the position
+   average: on the value measure it only hurts (last season alone predicts next at corr 0.80).
+   Matches the prototype to rounding. Trades no longer net to zero (decided 12/11: real trades can
+   help both sides, e.g. Goff/Stafford +8.2 combined before picks; Watson destroys value). New check:
+   charges total close to actual (1,638 vs 1,572 across 1,200 traded players; traded players fall
+   short of projection, which suggests trading teams know something). GM rank corr vs the actual
+   charge 0.994; biggest moves: McKay +14 places (Schaub), Caserio −8.5 (Watson), Belichick +8.1
+   trade net (Garoppolo, Chandler Jones), Holmes +5.4 (Stafford).
    Fixed on the way: a pick's trade value used the pick's expectation cut off at the drafted player's
    own later trade (`seasons_expected_slot`), so trading a pick whose player was later traded looked
    cheap (Winslow's #6: 6.5 → 18.7). Trades now use `seasons_expected_slot_full`. Old (career-credit)

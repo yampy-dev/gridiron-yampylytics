@@ -1,0 +1,32 @@
+{
+  "label": "value_market_tenure_split_edge_blend",
+  "first_draft_year": 2000,
+  "last_season": 2026,
+  "window_scheme": "split",
+  "pick_window_round1": 6,
+  "pick_window": 12,
+  "credit": "tenure",
+  "draft_year_window": 0,
+  "min_weeks": 2,
+  "counted_statuses": [
+    "ACT",
+    "RES",
+    "INA",
+    "PUP"
+  ],
+  "measure": "value",
+  "position_normalize": true,
+  "plays_cap": 1.5,
+  "draft_only": false,
+  "position_value": "market",
+  "market_first_season": 2017,
+  "market_last_season": 2025,
+  "expected_by": "slot_position",
+  "comparable_cap": 0.95,
+  "madden_fill": true,
+  "front_seven": "split",
+  "quality": "standard",
+  "quality_cap": 3.0,
+  "trade_charge": "blend",
+  "charge_regress": 0.0
+}
