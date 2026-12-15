@@ -99,7 +99,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         '--trade-charge', choices=['actual', 'blend'], default='actual',
         help="What a team gives up when it trades a player away: what he did for the new team (actual, zero-sum), "
-             "or half that and half what he projected to keep doing for it (blend; see sql/04b_trade_charge.sql)",
+             "or half that and half what he projected to keep doing for it (blend; see sql/03b_trade_charge.sql)",
+    )
+    parser.add_argument(
+        '--charge-span', choices=['stay', 'control'], default='stay',
+        help="blend: project a traded player over the seasons he then spent with the new team (stay), or over the "
+             "seasons the trading team still controlled him, from his contract (control; see sql/03b_trade_charge.sql)",
+    )
+    parser.add_argument(
+        '--traded-picks', choices=['truncate', 'credit'], default='truncate',
+        help="tenure: a drafted player traded away is graded only up to the trade (truncate), or over the pick's "
+             "whole span with the trade charge credited to the pick (credit; see sql/03b_trade_charge.sql)",
     )
     parser.add_argument(
         '--draft-year-window', type=int, default=0, help="Compare to drafts this many years apart (0 = same class)",
@@ -176,7 +186,7 @@ def run_analysis(args: argparse.Namespace) -> Path:
         'expected_by': args.expected_by, 'comparable_cap': args.comparable_cap,
         'madden_fill': not args.madden_rated_only, 'front_seven': args.front_seven,
         'quality': args.quality, 'quality_cap': QUALITY_CAP, 'trade_charge': args.trade_charge,
-        'charge_regress': CHARGE_REGRESS,
+        'charge_regress': CHARGE_REGRESS, 'charge_span': args.charge_span, 'traded_picks': args.traded_picks,
     }
     value_suffix = ('' if args.position_value == 'none' else f'_{args.position_value}') + expected_suffix
     value_suffix += '_rated_only' if args.madden_rated_only else ''
@@ -184,6 +194,8 @@ def run_analysis(args: argparse.Namespace) -> Path:
     value_suffix += ('_tenure' if args.credit == 'tenure' else '') + ('_split' if args.window == 'split' else '')
     value_suffix += '_edge' if args.front_seven == 'split' else ''
     value_suffix += '_blend' if args.trade_charge == 'blend' else ''
+    value_suffix += '_control' if args.charge_span == 'control' else ''
+    value_suffix += '_credit' if args.traded_picks == 'credit' else ''
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])
@@ -204,6 +216,13 @@ def run_analysis(args: argparse.Namespace) -> Path:
     con.sql(score_export).write_csv(str(output_dir / 'gm_scores.csv'))
     ledger_export = "SELECT * FROM trade_ledger ORDER BY trade_date, trade_id, franchise, direction, asset_type, asset, value"
     con.sql(ledger_export).write_csv(str(output_dir / 'trade_ledger.csv'))
+    grades_export = """
+        SELECT pg.*, po.player, po.franchise, po.final_say
+        FROM pick_grades AS pg
+        JOIN pick_outcomes AS po ON po.pick_id = pg.pick_id
+        ORDER BY pg.pick_id
+    """
+    con.sql(grades_export).write_csv(str(output_dir / 'pick_grades.csv'))  # Traded-away picks, all told (08)
     if args.measure in ('depth', 'plays'):  # The learned weights, so they can be audited
         weights_export = "SELECT grp, lvl, round(weight, 3) AS weight FROM depth_weights ORDER BY grp, lvl"
         con.sql(weights_export).write_csv(str(output_dir / 'depth_weights.csv'))

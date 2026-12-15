@@ -15,7 +15,7 @@ import pandas as pd
 
 REPORT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = REPORT_DIR.parent / 'output'
-VALUE_VERSION = 'value_market_tenure_split_edge_blend'
+VALUE_VERSION = 'value_market_tenure_split_edge_blend_control_credit'
 CREDIT = 'final_say'
 PARTS = ['total', 'drafts', 'trades']
 
@@ -40,8 +40,12 @@ def board_rows(table: pd.DataFrame) -> dict[str, dict]:
 def pick_rows() -> list[list]:
     """Every pick since 2000: value over expected, what it got and was expected, its ingredients and honors.
 
+    over is the pick's line on the GM's ledger (what adds up to his drafts score); grade is the pick
+    all told (08_pick_grades.sql), which differs only for a player the drafting team traded away: the
+    seasons he gave before the trade plus his share of what the trade brought back.
+
     :return: [gm, year, round, pick, team, player, position, over, got, expected, seasons, playing time,
-              quality, probowls, allpro, probowls_over, allpro_over]
+              quality, probowls, allpro, probowls_over, allpro_over, grade, traded note]
     """
     outcomes = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_outcomes.csv').set_index('pick_id')
     picks = outcomes[[CREDIT, 'draft_year', 'round', 'pick', 'franchise', 'player', 'position']].copy()
@@ -54,8 +58,31 @@ def pick_rows() -> list[list]:
     honors = pd.read_csv(OUTPUT_DIR / 'pro_bowls' / 'pick_honors.csv').set_index('pick_id')
     for column in ('probowls', 'allpro', 'probowls_over', 'allpro_over'):
         picks[column] = honors[column].reindex(picks.index).round(2)
+    grades = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_grades.csv').set_index('pick_id')
+    picks['grade'] = grades['pick_grade'].reindex(picks.index).fillna(picks['over']).round(2)
+    picks['traded'] = traded_notes(outcomes, grades).reindex(picks.index)
     picks = picks.sort_values(['draft_year', 'pick']).astype(object).where(picks.notna(), None)
     return picks.reset_index(drop=True).values.tolist()
+
+
+def traded_notes(outcomes: pd.DataFrame, grades: pd.DataFrame) -> pd.Series:
+    """For each pick whose player the drafting team traded away: what the pick got, in words.
+
+    :param outcomes: pick_outcomes.csv indexed by pick_id
+    :param grades: pick_grades.csv indexed by pick_id
+    :return: Note text per pick_id
+    """
+    ledger = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'trade_ledger.csv')
+    received = ledger[ledger['direction'] == 'in'].groupby(['trade_id', 'franchise'])['asset'].agg('; '.join)
+    notes = {}
+    for pick_id, grade in grades.iterrows():
+        pick = outcomes.loc[pick_id]
+        got_back = received.get((grade['trade_id'], pick['franchise']), 'nothing')
+        share = '' if grade['share'] > 0.995 else f" ({grade['share']:.0%} of it, shared with the others he was traded with)"
+        notes[pick_id] = (f"Traded to {pick['traded_to']} in {int(pick['traded_in_season'])}: {grade['before_trade']:.1f} before the trade, "
+                          f"{grade['return_share']:+.1f} back{share}, net of any picks sent with him, for {got_back}. On the GM's own ledger the pick is "
+                          f"instead credited what he projected to keep doing ({pick['trade_credit']:.1f}), so {pick['seasons_over_expected']:+.1f}.")
+    return pd.Series(notes, dtype=object)
 
 
 def trade_rows() -> list[list]:
@@ -75,8 +102,11 @@ def trade_rows() -> list[list]:
         key = (row['trade_id'], row['asset'])
         if row['direction'] == 'out' and row['asset_type'] == 'player' and key in charges.index:
             charge = charges.loc[key]
+            if pd.isna(charge['span']):  # No seasons before the trade to project from
+                return f"{row['asset']} (charged {charge['charge']:.1f}: half the {charge['actual']:.1f} he did for {charge['received']})"
             return (f"{row['asset']} (charged {charge['charge']:.1f}: did {charge['actual']:.1f} for "
-                    f"{charge['received']}, projected {charge['projected']:.1f})")
+                    f"{charge['received']}, projected {charge['projected']:.1f} over {int(charge['span'])} "
+                    f"season{'s' if charge['span'] != 1 else ''} of control)")
         return str(row['asset'])
     ledger['text'] = ledger.apply(label, axis=1)
     by_direction = ledger.groupby(['trade_id', 'franchise', 'direction'])['text'].agg('; '.join)

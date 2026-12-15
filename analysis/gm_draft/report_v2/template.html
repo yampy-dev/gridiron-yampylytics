@@ -231,7 +231,8 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
       <ul>
         <li><strong>Got:</strong> the Yamps the player gave the team that drafted him.</li>
         <li><strong>Expected:</strong> the average for picks within 6 slots in round 1 (12 slots after that) <em>in the same draft class</em>, over the same number of seasons, adjusted for how his position usually does in that part of the draft. Comparing within a class cancels out changes in the data between eras and the fact that recent picks have had less time.</li>
-        <li><strong>Traded away later:</strong> the pick is graded only up to the trade, against what comparable picks gave over the same span. What happens after that belongs to whoever made the trade (see Trades).</li>
+        <li><strong>Traded away later:</strong> the pick is still held to everything its slot usually gives. It's credited with what the player gave before the trade plus what the trade brought back: everything his team received (picks at their slot's average, players at what they actually did for it), less any picks it also gave up, shared among the players it sent away by how much each was projected to do. Josh Rosen's #10 gets one poor season plus a 2nd- and a 5th-round pick, against what a #10 usually gives: −16. Khalil Mack's #5 gets his four Oakland seasons plus the two first-round picks Chicago paid. The chain stops at the picks received; what they became (Rosen's 2nd became Andy Isabella) is shown but not counted.</li>
+        <li><strong>On the GM's own record</strong> it's done slightly differently, so that a successor's trade can't make or break his pick: the pick is credited with what the player was projected to keep doing (see Trades), and whoever made the trade is charged that same amount. When the same GM drafted and traded the player, the two cancel and he's left with what the trade brought back. So a traded pick's line on the leaderboard can differ from its grade in the pick lists; the class chart on each card adds up the leaderboard lines.</li>
         <li><strong>One star can't skew his neighbors:</strong> a comparable pick counts for at most the 95th percentile of its round and class, so Tom Brady at #199 doesn't make every pick near him look like a bust. Brady himself keeps full credit.</li>
         <li><strong>Over expected</strong> is got minus expected. Every class averages about zero.</li>
         <li><strong>Draft-day swaps</strong> (Eli Manning and Philip Rivers) are credited to the team that ended up with the player.</li>
@@ -243,13 +244,14 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         <li><strong>A pick</strong> is worth what its slot usually gives, however that particular pick turned out.</li>
         <li><strong>A player you receive</strong> is worth what he actually gave your team.</li>
         <li><strong>A player you trade away</strong> costs you half of what he went on to do for his new team and half of what he was likely to keep doing for you, judged from his last three seasons with you and aged forward. We can't know whether he changed or his situation did, so we split the difference. Jimmy Garoppolo was a backup in New England, so the Patriots aren't charged his full San Francisco career.</li>
+        <li><strong>For how long:</strong> both halves cover the years you still controlled him: the years left on his contract (as written), his rookie deal if there's no contract on record (five years for first-rounders, counting the option), or the typical years left for his position and age. Oakland had one year left of Mack, so that's what it gave up; re-signing him would have been a new decision. Contracts are complete from 2017 and partial before, so older trades lean more on the rookie-deal and typical-years fallbacks.</li>
       </ul>
       <p>So trades don't have to add up to zero. Jared Goff for Matthew Stafford helped both teams on the players alone, while Watson's value mostly vanished in Cleveland. Trade data starts in 2002, so 2000–01 drafts are graded on picks only.</p>
     </section>
     <section>
       <h2>Shrunk or raw</h2>
       <p><strong>Raw</strong> is a GM's record as it happened. <strong>Shrunk</strong> is our best guess at how good he really is. A GM who's +6 per draft over five drafts might have had two great players fall to him; one who's +6 over twenty drafts almost certainly earned it. So each GM's draft record is pulled toward average by how much of it could be luck, using the same rule for everyone: the fewer picks behind it, the more it moves. It's the same reason nobody believes a hitter is a .400 hitter after 30 at-bats.</p>
-      <p>Trades count as they are in both views. Their values are already cautious (picks at their slot's average, players traded away charged half on projection), and each trade is one decision with a known price. This also gives a GM's trades more weight than his drafts, which fits: the decision to make a trade is more purely his than a draft board built by a whole scouting staff.</p>
+      <p>Trades count as they are in both views. Their values are already cautious (picks at their slot's average, players traded away charged half on projection over the years of control), and each trade is one decision with a known price. This also gives a GM's trades more weight than his drafts, which fits: the decision to make a trade is more purely his than a draft board built by a whole scouting staff.</p>
     </section>
     <section>
       <h2>Ranges</h2>
@@ -280,7 +282,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 <script>
 const D = /*__DATA__*/null;
 // Pick row: [gm, year, round, pick, team, player, pos, over, got, expected, seasons, playing time, quality, probowls, allpro, probowls_over, allpro_over]
-const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12 };
+const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12, grade: 17, traded: 18 };
 const T_NET = 5;  // Trade row: [gm, date, team, received, gave, net]
 const N = D.gms.length;
 const SEG_STATE = { 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
@@ -371,16 +373,17 @@ function classChart(picks) {
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Yamps over expected by draft class"><line x1="6" x2="${w - 6}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>${bars}</svg>`;
 }
 
-const madeOf = (p) => p[P.seasons] ? `${p[P.pt].toFixed(1)} seasons × ${p[P.quality].toFixed(2)} quality` : 'never played for them';
+const madeOf = (p) => (p[P.seasons] ? `${p[P.pt].toFixed(1)} seasons × ${p[P.quality].toFixed(2)} quality` : 'never played for them')
+  + (p[P.traded] ? ` · <span title="${esc(p[P.traded])}">traded ↔</span>` : '');
 function pickLine(p) {
-  const v = p[P.over];
+  const v = p[P.grade];
   return `<li><span class="slot">${p[P.year]} R${p[P.round]} #${p[P.pick]}</span><span class="who">${esc(p[P.player])} <span class="pos">${esc(p[P.pos])}</span><br><span class="pos">${madeOf(p)}</span></span><span class="num ${v >= 0 ? 'plus' : 'minus'}">${fmt(v, 1)}</span></li>`;
 }
 
 function renderCard() {
   const name = state.selected, g = gmInfo[name], s = scoreOf(name), pr = ptRank(name);
   const picks = picksBy[name] || [], trades = tradesBy[name] || [];
-  const ranked = picks.filter((p) => p[P.over] != null).sort((a, b) => b[P.over] - a[P.over]);
+  const ranked = picks.filter((p) => p[P.grade] != null).sort((a, b) => b[P.grade] - a[P.grade]);
   const verdict = s[1] > 0 ? ['good', 'Clearly above average'] : s[2] < 0 ? ['bad', 'Clearly below average'] : ['even', 'Range overlaps average'];
   const tradeSorted = trades.filter((t) => t[T_NET] != null).sort((a, b) => b[T_NET] - a[T_NET]);
   const tradeHtml = (t) => `<div class="trade"><div class="top"><span>${t[1]} · ${esc(t[2])}</span><span class="num ${t[T_NET] >= 0 ? 'plus' : 'minus'}">${fmt(t[T_NET], 1)}</span></div>`
@@ -390,7 +393,7 @@ function renderCard() {
   const qualityNote = pr == null ? '' : pr - s[3] >= 10 ? `Ranks ${pr} on playing time alone: his players were better than their snaps.` : s[3] - pr >= 10 ? `Ranks ${pr} on playing time alone: his players played more than they excelled.` : `Ranks ${pr} on playing time alone.`;
   const allPicks = picks.map((p) => `<tr><td class="num">${p[P.year]}</td><td class="num">${p[P.pick]}</td><td>${esc(p[P.player])}</td><td>${esc(p[P.pos])}</td><td>${esc(p[P.team])}</td>`
     + `<td class="r num">${p[P.got] == null ? '' : p[P.got].toFixed(1)}</td><td class="r num">${p[P.expected] == null ? '' : p[P.expected].toFixed(1)}</td>`
-    + `<td class="r num ${p[P.over] >= 0 ? 'plus' : 'minus'}">${fmt(p[P.over], 1)}</td><td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td></tr>`).join('');
+    + `<td class="r num ${p[P.grade] >= 0 ? 'plus' : 'minus'}"${p[P.traded] ? ` title="${esc(p[P.traded])}"` : ''}>${fmt(p[P.grade], 1)}${p[P.traded] ? ' ↔' : ''}</td><td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td></tr>`).join('');
   document.getElementById('card').innerHTML = `
     <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
       <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
@@ -398,15 +401,15 @@ function renderCard() {
     <div class="section"><h3>Where it comes from</h3>
       ${parts.map(([label, v]) => `<div class="lens-row"><span>${label}</span>${partBar(v, lim)}<span class="num ${v[0] >= 0 ? 'plus' : 'minus'}">${fmt(v[0], 1)}</span></div>`).join('')}
       <p class="note">Yamps over expected per draft (${state.kind}), with 90% range. ${qualityNote}</p></div>
-    <div class="section classes"><h3>Class by class</h3>${classChart(picks)}<p class="note">Yamps over expected per draft class.</p></div>
+    <div class="section classes"><h3>Class by class</h3>${classChart(picks)}<p class="note">Yamps over expected per draft class, as they count toward his drafts score.</p></div>
     <div class="section"><h3>Best picks</h3><ul class="pick-list">${ranked.slice(0, 5).map(pickLine).join('')}</ul></div>
     <div class="section"><h3>Worst picks</h3><ul class="pick-list">${ranked.slice(-5).reverse().map(pickLine).join('')}</ul>
       <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Got</th><th class="r">Exp.</th><th class="r">Over</th><th class="r">Play time</th><th class="r">Quality</th></tr></thead><tbody>${allPicks}</tbody></table></div>
-      <p class="note">Got and expected in Yamps with his team. Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.</p></details></div>
+      <p class="note">Got and expected in Yamps with his team. ↔ = traded away by his team: Over grades the whole pick, with its share of what the trade brought back (hover for the details). Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.</p></details></div>
     <div class="section"><h3>Trades</h3>${trades.length ? `
       <div>${tradeSorted.slice(0, 2).map(tradeHtml).join('')}${tradeSorted.length > 3 ? tradeSorted.slice(-2).map(tradeHtml).join('') : tradeSorted.slice(2).map(tradeHtml).join('')}</div>
       ${tradeSorted.length > 4 ? `<details><summary>All ${tradeSorted.length} trades</summary><div>${tradeSorted.map(tradeHtml).join('')}</div></details>` : ''}
-      <p class="note">Net Yamps for his team. Best and worst shown. A player traded away is charged half what he did for his new team, half what he projected to keep doing.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
+      <p class="note">Net Yamps for his team. Best and worst shown. A player traded away is charged half what he did for his new team, half what he projected to keep doing over the years left on his contract.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
 }
 
 function gmLink(gm) { return gm && gmInfo[gm] ? `<a href="#${slug(gm)}">${esc(gm)}</a>` : esc(gm || 'unknown'); }
@@ -431,7 +434,7 @@ function franchiseChart(rows) {
 }
 
 function renderHits() {
-  const idx = P.over, tidx = T_NET;
+  const idx = P.grade, tidx = T_NET;
   const posOk = (p) => state.pos === 'all' || (state.pos === 'qb' ? p[6] === 'QB' : p[6] !== 'QB');
   const valid = D.picks.filter((p) => p[idx] != null && posOk(p));
   const byValue = [...valid].sort((a, b) => b[idx] - a[idx]);

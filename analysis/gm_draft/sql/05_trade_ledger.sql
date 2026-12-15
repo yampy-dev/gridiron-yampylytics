@@ -6,12 +6,12 @@
 --       Picks never matched to a number get their round's average for that class.
 --       Picks for drafts after last_season are worth 0 so far (they haven't produced anything yet).
 --   Players: the receiving team gets the seasons he actually spent with it, from the trade season
---       until it traded him away again (or last_season); stints in 04b.
+--       until it traded him away again (or last_season); stints in 03b.
 --       trade_charge = 'actual': the giving team loses exactly that, so player trades are zero-sum
 --       like picks. Trading away a player who thrives elsewhere costs you; dumping one who flops
 --       costs little.
 --       trade_charge = 'blend': the giving team is charged half that and half what he projected to
---       keep doing for it (04b). Trades no longer net to zero: value can be created or destroyed.
+--       keep doing for it (03b). Trades no longer net to zero: value can be created or destroyed.
 --       (credit = 'career': those same seasons also count for the pick that drafted him, so the
 --       drafting GM keeps credit when a successor trades him. credit = 'tenure': the pick stops at
 --       the trade; see 03.)

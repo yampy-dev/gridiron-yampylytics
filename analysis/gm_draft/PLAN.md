@@ -132,6 +132,27 @@ snapshot; worth a note on the page. Not changing it yet.
    short of projection, which suggests trading teams know something). GM rank corr vs the actual
    charge 0.994; biggest moves: McKay +14 places (Schaub), Caserio −8.5 (Watson), Belichick +8.1
    trade net (Garoppolo, Chandler Jones), Holmes +5.4 (Stafford).
+   12/14, three views (Shay): the GM ledger, a trade grade (one transaction) and a pick grade (one
+   pick, all told); the grades are circles around events and don't add up to the GM total.
+   Years of control (`--charge-span control`, label `_control`; the file moved to
+   `sql/03b_trade_charge.sql` so 04 can use it): the projection runs over the years the trading team
+   still controlled the player: contract at the trade (deals signed before the trade season; first-
+   round rookie deals count 5 years, option included, even for busts: Shay, "gets murky otherwise"),
+   else rookie deal, else a position x age lookup (nearly a constant 2 years: corr 0.10 with real
+   years left). Contracts as written, not as cut (Shay). Sources: contract 696, lookup 296, rookie 163.
+   Projection total over control 1,616 vs actual 1,572 (over the stay it was 1,704, so the old gap was
+   mostly the span, not trading teams knowing something). Matches the prototype within 0.02.
+   Rosen fix (`--traded-picks credit`, label `_credit`): a drafted player traded away by his drafting
+   team is graded over the pick's whole span, with the trade charge as one more pick season (later
+   seasons back with the drafting team dropped, so traded comparables count the same way). The trader
+   pays the same charge, so same-GM trades net out. Rosen's #10: −1.48 → −16.2. Traded-away picks
+   average +0.64 over expected either way (no tilt). GM rank corr vs the old blend 0.95; Keim 16th →
+   34th, Whaley −29 places (busts later traded), Paton +16; top three unchanged.
+   Pick grade (`sql/08_pick_grades.sql`): seasons before the trade + share of the trade's net return
+   (received picks at slot value + players received at actual − picks given), shared by projection
+   (no seasons: slot value), against the full slot expectation. Rosen −16.1, Mack's #5 +9.9 (two
+   firsts), Stafford's #1 +57.5. The report's pick lists use the grade; the class chart and drafts
+   score use the ledger line.
    Fixed on the way: a pick's trade value used the pick's expectation cut off at the drafted player's
    own later trade (`seasons_expected_slot`), so trading a pick whose player was later traded looked
    cheap (Winslow's #6: 6.5 → 18.7). Trades now use `seasons_expected_slot_full`. Old (career-credit)

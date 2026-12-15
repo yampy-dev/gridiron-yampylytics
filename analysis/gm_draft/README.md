@@ -89,9 +89,10 @@ same variables (`SET VARIABLE measure = 'starter';` etc.).
    **`02b_season_value`**: picks the chosen measure and lines it up with each pick.
 4. **`03_trade_prep`**: trade rows (2002+), plus value a drafted player gave the team he was traded to.
 5. **`04_pick_outcomes`**: actual vs expected value per pick, plus draft capital under each value chart.
-   **`04b_trade_charge`**: traded players' stints, and what the trading team gave up (`--trade-charge blend`: half actual, half projected).
+   **`03b_trade_charge`**: traded players' stints, and what the trading team gave up (`--trade-charge blend`: half actual, half projected; `--charge-span control`: over his years of control, from contracts). `--traded-picks credit`: a traded-away pick is graded over its whole span, credited with the charge.
 6. **`05_trade_ledger`**: every traded asset valued in the measure, from both sides.
 . **`07_season_ledger`**: every player-season with its value, ingredients, how he arrived (draft / trade / other) and who gets the credit.
+. **`08_pick_grades`**: traded-away picks all told: seasons before the trade plus a projection-weighted share of what the trade brought back, against the slot's full expectation (`pick_grades.csv`).
 
 ### Playing time (`plays` and `depth`)
 

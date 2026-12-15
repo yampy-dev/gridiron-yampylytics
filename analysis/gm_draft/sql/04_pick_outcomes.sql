@@ -13,7 +13,9 @@
 --
 -- Traded-away players (see 03): credit = 'tenure' grades the pick only on seasons before the trade
 -- (grade_seasons), against comparable picks' first grade_seasons seasons. credit = 'career' counts
--- his seasons with the team he was traded to as well.
+-- his seasons with the team he was traded to as well. traded_picks = 'credit' (with 'tenure'): the
+-- pick is graded over its whole span (window_seasons) with the trade charge standing in for the
+-- seasons after the trade (see 03b); grade_seasons still marks the seasons he played for the team.
 -- Comparable cap: a comparable pick counts for at most the comparable_cap percentile (default 95th)
 -- of picks from its own round and class. One superstar neighbor (Tom Brady at #199 in 2000) would
 -- otherwise inflate what every pick near him was "expected" to do. The pick's own value is never
@@ -42,15 +44,23 @@ WITH picks_eval AS (
                 THEN least(pk.seasons_elapsed, greatest(dto.grade_seasons, 0))
             ELSE pk.seasons_elapsed
           END AS grade_seasons
+        , CASE
+            WHEN getvariable('credit') = 'tenure' AND getvariable('traded_picks') <> 'credit' AND dto.pick_id IS NOT NULL
+                THEN least(pk.seasons_elapsed, greatest(dto.grade_seasons, 0))
+            ELSE pk.seasons_elapsed
+          END AS window_seasons
+        , tpc.credit AS trade_credit
     FROM picks AS pk
     LEFT JOIN drafted_trade_out AS dto
         ON dto.pick_id = pk.pick_id
+    LEFT JOIN traded_pick_credit AS tpc
+        ON tpc.pick_id = pk.pick_id
 )
 , comparable_pairs AS (
     SELECT
           target.pick_id AS target_pick_id
         , comp.pick_id AS comp_pick_id
-        , target.grade_seasons AS seasons_elapsed
+        , target.window_seasons AS seasons_elapsed
     FROM picks_eval AS target
     JOIN picks AS comp
         ON abs(comp.pick - target.pick) <= CASE
@@ -100,12 +110,13 @@ WITH picks_eval AS (
     GROUP BY target_pick_id
 )
 , actual AS (
-    -- What the pick gave over the seasons it's graded on (all of them, or up to the trade)
+    -- What the pick gave over the seasons it's graded on (all of them, or up to the trade), with the
+    -- trade credit when traded_picks = 'credit'
     SELECT pe.pick_id, sum(ps.value) AS seasons_with_team
     FROM picks_eval AS pe
     JOIN pick_seasons AS ps
         ON ps.pick_id = pe.pick_id
-        AND ps.season_offset < pe.grade_seasons
+        AND ps.season_offset < pe.window_seasons
     GROUP BY pe.pick_id
 )
 , class_scale AS (

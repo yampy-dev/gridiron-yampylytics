@@ -30,8 +30,8 @@ import pandas as pd
 from composite import Z90, trade_standard_errors
 
 ANALYSIS_DIR = Path(__file__).resolve().parent
-VALUE_VERSION = 'value_market_tenure_split_edge_blend'
-PLAYING_TIME_VERSION = 'plays_market_tenure_split_edge_blend'
+VALUE_VERSION = 'value_market_tenure_split_edge_blend_control_credit'
+PLAYING_TIME_VERSION = 'plays_market_tenure_split_edge_blend_control_credit'
 INFO_COLUMNS = ['teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']
 
 
