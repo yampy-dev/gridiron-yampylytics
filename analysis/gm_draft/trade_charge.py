@@ -11,8 +11,17 @@ guess about a future that never happened, so three charges are computed side by 
                 with the typical change for his position and age
     blend       half of each: when a player's value changes after a trade we can't tell whether he
                 changed (Watson) or his situation did (Garoppolo, Wilson in Denver)
-Each projection runs over a span: the seasons he then spent with the new team (span_actual), or how
-long a player at his position, with that many years on his team, usually stayed then (span_tenure).
+Each projection runs over a span: the seasons he then spent with the new team (span_actual), or the
+years of control the trading team had left (span_control, 12/14): what it actually gave up, since
+keeping him past his contract would have been a re-signing decision (free agency, out of scope).
+Years of control come from, in order:
+    contract   his contract at the trade (nflverse.contracts: complete from 2017, partial 2011-16)
+    rookie     years left on his rookie deal (5 years for first-rounders, counting the 5th-year option
+               since 2011, which the contract data doesn't list; 4 for everyone else)
+    lookup     typical years of control left at his position and age, learned from 2017+ contracts
+(The earlier span_tenure, how long players like him usually stayed, is parked: it needed age, and
+control is the better question.) Writes trade_charges_prototype.csv, so the pipeline's
+trade_charges.csv in the same folder is never overwritten.
 
 How hard to pull toward the average is chosen by how well the projection predicts what players who
 were NOT traded did the next season with the same team (printed as a check).
@@ -28,9 +37,9 @@ ANALYSIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = ANALYSIS_DIR.parents[1]
 WEIGHTS = (5, 4, 3)  # Most recent season first
 REGRESS_CHOICES = (0.0, 2.0, 4.0, 6.0, 9.0)  # Phantom weight of position-average seasons
-MAX_SPAN = 6
-TENURE_BUCKETS = (1, 2, 3, 4, 5, 6)  # Years with the team so far; 6 means 6+
-TEST_CASES = ['Deshaun Watson', 'Matthew Stafford', 'Jared Goff', 'Jimmy Garoppolo', 'Khalil Mack', 'DeAndre Hopkins',
+CONTRACT_SEASONS = (2017, 2025)  # Contracts are complete here: these seasons train the control lookup
+AGE_BUCKETS = (23, 25, 27, 29, 31, 33)  # Lookup age groups: up to 23, 24-25, ..., 32-33, 34+
+TEST_CASES = ['Josh Rosen', 'Deshaun Watson', 'Matthew Stafford', 'Jared Goff', 'Jimmy Garoppolo', 'Khalil Mack', 'DeAndre Hopkins',
               'Russell Wilson', 'Carson Palmer', 'Brett Favre', 'Alex Smith', 'Matt Cassel', 'Matt Schaub', 'Jay Cutler',
               'Kevin Kolb', 'Sam Bradford', 'Jacoby Brissett', 'Richard Seymour']
 
@@ -147,44 +156,156 @@ def choose_regress(seasons: pd.DataFrame, curve: pd.Series, level: pd.Series) ->
     return best
 
 
-def tenure_lookup(seasons: pd.DataFrame, last_season: int) -> pd.DataFrame:
-    """How many more seasons players stayed with their team, by position and years there so far.
+def load_control_sources(db: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Contracts and draft facts per player, for years of control.
 
-    Stints still running (ending in the last season) are left out, and so are seasons too recent to
-    have a full MAX_SPAN of future seen.
+    :param db: DuckDB path
+    :return: contracts (yamplayer_id, year_signed, years) and drafts (yamplayer_id, draft_year, round)
+    """
+    with duckdb.connect(db, read_only=True) as con:
+        contracts = con.sql("""
+            SELECT DISTINCT p.yamplayer_id, c.year_signed::INTEGER AS year_signed
+                , CASE  -- First-round rookie deals run 5 years: the 5th-year option (2011+) isn't listed
+                    WHEN c.year_signed = c.draft_year AND c.draft_round = 1 AND c.years = 4 THEN 5
+                    ELSE c.years::INTEGER
+                  END AS years
+            FROM nflverse.contracts AS c
+            JOIN nflverse.players AS p
+                ON p.gsis_id = c.gsis_id
+            WHERE c.year_signed > 0 AND c.years > 0 AND p.yamplayer_id IS NOT NULL
+        """).df()
+        drafts = con.sql("""
+            SELECT yamplayer_id, min(season) AS draft_year, min(round) AS round
+            FROM nflverse.draft_picks
+            WHERE yamplayer_id IS NOT NULL
+            GROUP BY yamplayer_id
+        """).df()
+    return contract_timeline(contracts), drafts
+
+
+def contract_timeline(contracts: pd.DataFrame) -> pd.DataFrame:
+    """The seasons each contract covers: an extension starts when the deal before it ends.
+
+    OTC lists an extension under the year it was signed with only its new years (Russell Wilson's
+    2019 extension: 4 years, 2020-23), so each contract starts at the later of its signing year and
+    the season after the previous contract ends.
+
+    :param contracts: yamplayer_id, year_signed, years
+    :return: The same with start and end (seasons covered, inclusive)
+    """
+    rows = []
+    for player_id, group in contracts.sort_values(['yamplayer_id', 'year_signed', 'years']).groupby('yamplayer_id'):
+        previous_end = None
+        for deal in group.itertuples():
+            start = deal.year_signed if previous_end is None else max(deal.year_signed, previous_end + 1)
+            previous_end = start + deal.years - 1
+            rows.append((player_id, deal.year_signed, deal.years, start, previous_end))
+    return pd.DataFrame(rows, columns=['yamplayer_id', 'year_signed', 'years', 'start', 'end'])
+
+
+def contract_years_left(contracts: pd.DataFrame, player_id: str, season: int) -> int | None:
+    """Seasons left on the contract covering a season, that season included, counting only deals signed
+    before it (so not a deal his new team signed him to after a trade).
+
+    :param contracts: From load_control_sources
+    :param player_id: yamplayer_id
+    :param season: The season in question
+    :return: Seasons left, or None if no known contract covers it
+    """
+    covering = contracts[(contracts['yamplayer_id'] == player_id) & (contracts['year_signed'] < season)
+                         & (contracts['start'] <= season) & (contracts['end'] >= season)]  # Signed before that season
+    if covering.empty:
+        return None
+    return int(covering['end'].max() - season + 1)
+
+
+def rookie_years_left(drafts: pd.Series | None, season: int) -> int | None:
+    """Seasons left on his rookie deal in a season, that season included (None if past it or undrafted).
+
+    :param drafts: His row of drafts from load_control_sources (or None)
+    :param season: The season in question
+    :return: Seasons left, or None
+    """
+    if drafts is None:
+        return None
+    length = 5 if drafts['round'] == 1 else 4  # First-rounders: 5 (before 2011 by deal; since, with the option)
+    left = int(drafts['draft_year'] + length - season)
+    return left if left > 0 else None
+
+
+def age_bucket(age: float | None) -> int:
+    """Lookup age group: the first bucket at or above his age (34+ is its own group).
+
+    :param age: Age (None: treated as a typical 27)
+    :return: Bucket key
+    """
+    age = 27 if age is None or np.isnan(age) else age
+    return next((bucket for bucket in AGE_BUCKETS if age <= bucket), AGE_BUCKETS[-1] + 1)
+
+
+def control_lookup(seasons: pd.DataFrame, contracts: pd.DataFrame) -> pd.Series:
+    """Typical contract seasons left by position and age, from seasons where contracts are complete.
 
     :param seasons: Output of load_seasons
-    :param last_season: Latest season in the data
-    :return: season, grp, years (bucketed), remaining (capped at MAX_SPAN)
+    :param contracts: From load_control_sources
+    :return: Mean seasons left, indexed by (grp, age bucket)
     """
-    ordered = seasons.sort_values(['yamplayer_id', 'franchise', 'season'])
-    new_stint = (ordered['yamplayer_id'] != ordered['yamplayer_id'].shift()) | (ordered['franchise'] != ordered['franchise'].shift()) \
-        | (ordered['season'] - ordered['season'].shift() != 1)
-    ordered['stint'] = new_stint.cumsum()
-    ordered['years'] = ordered.groupby('stint').cumcount() + 1
-    ordered['remaining'] = ordered.groupby('stint')['season'].transform('max') - ordered['season']
-    usable = ordered[ordered['season'] <= last_season - MAX_SPAN]
-    return usable.assign(years=usable['years'].clip(upper=TENURE_BUCKETS[-1]), remaining=usable['remaining'].clip(upper=MAX_SPAN))[
-        ['season', 'grp', 'years', 'remaining']]
+    sample = seasons[seasons['season'].between(*CONTRACT_SEASONS)].drop_duplicates(['yamplayer_id', 'season'])
+    joined = sample.merge(contracts, on='yamplayer_id')
+    joined = joined[(joined['year_signed'] < joined['season']) & (joined['start'] <= joined['season']) & (joined['end'] >= joined['season'])]
+    joined = joined.sort_values('end').drop_duplicates(['yamplayer_id', 'season'], keep='last')
+    joined['left'] = joined['end'] - joined['season'] + 1
+    joined['bucket'] = joined['age'].map(age_bucket)
+    return joined.groupby(['grp', 'bucket'])['left'].mean()
 
 
-def expected_tenure(lookup: pd.DataFrame, grp: str, years: int, season: int) -> float:
-    """Average remaining seasons for players like him around that time (±4 seasons, or the latest usable).
+def years_of_control(player_id: str, grp: str, age: float | None, season: int, contracts: pd.DataFrame,
+                     drafts: dict[str, pd.Series], lookup: pd.Series) -> tuple[int, str]:
+    """Seasons the trading team still controlled him: contract, else rookie deal, else the typical left.
 
-    :param lookup: Output of tenure_lookup
+    :param player_id: yamplayer_id
     :param grp: Position group
-    :param years: Seasons with the trading team before the trade
+    :param age: Age in his last season before the trade
     :param season: Trade season
-    :return: Expected remaining seasons with the trading team
+    :param contracts: From load_control_sources
+    :param drafts: Draft row per player
+    :param lookup: Output of control_lookup
+    :return: (seasons, source)
     """
-    center = min(season, lookup['season'].max() - 4)
-    near = lookup[(lookup['grp'] == grp) & (lookup['years'] == min(max(years, 1), TENURE_BUCKETS[-1]))
-                  & (lookup['season'].between(center - 4, center + 4))]
-    return float(near['remaining'].mean()) + 1 if len(near) else 1.0  # +1: the trade season itself
+    left = contract_years_left(contracts, player_id, season)
+    if left is not None:
+        return left, 'contract'
+    left = rookie_years_left(drafts.get(player_id), season)
+    if left is not None:
+        return left, 'rookie'
+    return max(int(round(lookup.get((grp, age_bucket(None if age is None else age + 1)), 2.0))), 1), 'lookup'
+
+
+def check_lookup(trades: pd.DataFrame, seasons: pd.DataFrame, contracts: pd.DataFrame, lookup: pd.Series) -> None:
+    """How well the lookup alone predicts real contract seasons left, on trades where the contract is known.
+
+    :param trades: traded_players.csv
+    :param seasons: Output of load_seasons
+    :param contracts: From load_control_sources
+    :param lookup: Output of control_lookup
+    """
+    rows = []
+    grps = seasons.groupby('yamplayer_id')['grp'].agg(lambda x: x.mode().iloc[0])
+    ages = seasons.groupby(['yamplayer_id', 'season'])['age'].first()
+    for trade in trades.dropna(subset=['yamplayer_id']).itertuples():
+        known = contract_years_left(contracts, trade.yamplayer_id, trade.trade_season)
+        if known is None or trade.yamplayer_id not in grps.index:
+            continue
+        age = ages.get((trade.yamplayer_id, trade.trade_season - 1))
+        guess = lookup.get((grps[trade.yamplayer_id], age_bucket(None if age is None else age + 1)), 2.0)
+        rows.append((known, guess))
+    known, guess = np.array(rows).T
+    print(f"Control lookup check: {len(rows)} trades with a known contract. Mean seasons left: actual {known.mean():.2f}, "
+          f"lookup {guess.mean():.2f}; corr {np.corrcoef(known, guess)[0, 1]:.2f}, mean miss {np.abs(known - guess).mean():.2f}")
 
 
 def charges(trades: pd.DataFrame, seasons: pd.DataFrame, curve: pd.Series, level: pd.Series, regress: float,
-            lookup: pd.DataFrame, last_season: int) -> pd.DataFrame:
+            control: tuple[pd.DataFrame, dict[str, pd.Series], pd.Series], last_season: int) -> pd.DataFrame:
     """Every traded player: what he did for the new team, and what the trading team gave up.
 
     :param trades: traded_players.csv
@@ -192,10 +313,11 @@ def charges(trades: pd.DataFrame, seasons: pd.DataFrame, curve: pd.Series, level
     :param curve: Output of aging_curve
     :param level: Output of position_level
     :param regress: Pull toward the position average
-    :param lookup: Output of tenure_lookup
+    :param control: (contracts, draft row per player, control lookup)
     :param last_season: Latest season in the data
     :return: One row per traded player per trade
     """
+    contracts, drafts, lookup = control
     by_player = {pid: group.sort_values('season') for pid, group in seasons.groupby('yamplayer_id')}
     rows = []
     for trade in trades.dropna(subset=['yamplayer_id']).itertuples():
@@ -212,17 +334,17 @@ def charges(trades: pd.DataFrame, seasons: pd.DataFrame, curve: pd.Series, level
         grp = player['grp'].mode().iloc[0]
         age = before['age'].iloc[-1] if len(before) else None
         span_actual = max(len(with_new), 1)
-        years_there = len(player[(player['franchise'] == trade.gave) & (player['season'] < trade.trade_season)])
-        span_tenure = int(round(min(expected_tenure(lookup, grp, years_there, trade.trade_season), last_season - trade.trade_season + 1)))
+        control_left, source = years_of_control(trade.yamplayer_id, grp, age, trade.trade_season, contracts, drafts, lookup)
+        span_control = max(min(control_left, last_season - trade.trade_season + 1), 1)
         actual = with_new['value'].sum()
         projected = project(history, grp, age, span_actual, curve, level, regress) if history else 0.0
-        projected_tenure = project(history, grp, age, max(span_tenure, 1), curve, level, regress) if history else 0.0
+        projected_control = project(history, grp, age, span_control, curve, level, regress) if history else 0.0
         rows.append({
             'trade_id': trade.trade_id, 'trade_date': trade.trade_date, 'player': trade.pfr_name, 'gave': trade.gave,
-            'received': trade.received, 'grp': grp, 'age': age, 'years_there': years_there,
-            'recent': round(history[0], 2) if history else None, 'span_actual': span_actual, 'span_tenure': span_tenure,
-            'actual': actual, 'projected': projected, 'projected_tenure': projected_tenure,
-            'blend': (actual + projected) / 2, 'blend_tenure': (actual + projected_tenure) / 2,
+            'received': trade.received, 'grp': grp, 'age': age, 'recent': round(history[0], 2) if history else None,
+            'span_actual': span_actual, 'span_control': span_control, 'control_source': source,
+            'actual': actual, 'projected': projected, 'projected_control': projected_control,
+            'blend': (actual + projected) / 2, 'blend_control': (actual + projected_control) / 2,
         })
     return pd.DataFrame(rows)
 
@@ -239,12 +361,18 @@ if __name__ == '__main__':
         print(f"  {grp}: " + ', '.join(f"{age}: {curve.get((grp, age), 0):+.2f}" for age in range(23, 38, 2)))
     regress = choose_regress(seasons, curve, level)
     print(f"Chosen pull toward average: {regress:.0f}")
-    lookup = tenure_lookup(seasons, last_season)
-    table = charges(pd.read_csv(folder / 'traded_players.csv'), seasons, curve, level, regress, lookup, last_season)
-    table.round(2).to_csv(folder / 'trade_charges.csv', index=False)
+    contracts, draft_table = load_control_sources(settings.db)
+    drafts = {row['yamplayer_id']: row for _, row in draft_table.iterrows()}
+    lookup = control_lookup(seasons, contracts)
+    trades = pd.read_csv(folder / 'traded_players.csv')
+    check_lookup(trades, seasons, contracts, lookup)
+    table = charges(trades, seasons, curve, level, regress, (contracts, drafts, lookup), last_season)
+    table.round(2).to_csv(folder / 'trade_charges_prototype.csv', index=False)
+    print("Years of control from:", table['control_source'].value_counts().to_dict())
+    print(table.groupby(table['trade_date'].str[:4].astype(int).ge(2017))['control_source'].value_counts().unstack().rename(index={False: 'before 2017', True: '2017+'}).to_string())
     cases = table[table['player'].isin(TEST_CASES)].sort_values('trade_date')
-    columns = ['trade_date', 'player', 'gave', 'received', 'age', 'years_there', 'recent', 'span_actual', 'span_tenure',
-               'actual', 'projected', 'blend', 'projected_tenure', 'blend_tenure']
+    columns = ['trade_date', 'player', 'gave', 'received', 'age', 'recent', 'span_actual', 'span_control', 'control_source',
+               'actual', 'projected', 'blend', 'projected_control', 'blend_control']
     print(cases[columns].round(1).to_string(index=False))
-    print(f"\nAll {len(table):,} traded players: actual {table['actual'].sum():.0f}, projected {table['projected'].sum():.0f}, "
-          f"projected over typical tenure {table['projected_tenure'].sum():.0f}")
+    print(f"\nAll {len(table):,} traded players: actual {table['actual'].sum():.0f}, projected over actual stay "
+          f"{table['projected'].sum():.0f}, projected over control {table['projected_control'].sum():.0f}")
