@@ -28,7 +28,7 @@
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
-.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+.wrap { max-width: 1600px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .01em; }
 h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1; text-transform: uppercase; }
 h2 { font-size: 26px; line-height: 1.1; text-transform: uppercase; }
@@ -54,6 +54,8 @@ input[type="search"] { font: 14px var(--font-body); color: var(--ink); backgroun
 .note { font-size: 13px; color: var(--muted); margin: 0; }
 .board { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
 .table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.table-scroll.tall { max-height: 78vh; overflow: auto; }  /* Long tables: both scrollbars stay on screen */
+.table-scroll.tall thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--surface); z-index: 1; }
@@ -165,6 +167,10 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         <div class="seg" id="ctl-scope" role="group" aria-label="What's included">
           <button data-v="total">Drafts + trades</button><button data-v="drafts">Drafts only</button>
         </div></div>
+      <div class="control"><span title="How a pick is graded when his team traded him away. All told: his seasons with the team plus his share of what the trade brought back. Team only: just his seasons with the team. Every other pick grades the same either way. Doesn't change GM scores.">Picks graded <a href="#methods" class="hint">what's this?</a></span>
+        <div class="seg" id="ctl-pview" role="group" aria-label="How picks are graded">
+          <button data-v="all">All told</button><button data-v="team">Team only</button>
+        </div></div>
       <label class="control"><span>Find a GM</span><input type="search" id="ctl-search" placeholder="Name or team"></label>
     </div>
     <p class="note" id="board-note"></p>
@@ -184,6 +190,10 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
       <div class="control"><span>Positions</span>
         <div class="seg" id="ctl-hits-pos" role="group" aria-label="Positions">
           <button data-v="all">All</button><button data-v="noqb">No QBs</button><button data-v="qb">QBs only</button>
+        </div></div>
+      <div class="control"><span title="How a pick is graded when his team traded him away. All told: his seasons with the team plus his share of what the trade brought back. Team only: just his seasons with the team.">Picks graded</span>
+        <div class="seg" id="ctl-hits-pview" role="group" aria-label="How picks are graded">
+          <button data-v="all">All told</button><button data-v="team">Team only</button>
         </div></div>
     </div>
     <p class="note" id="hits-note"></p>
@@ -232,6 +242,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         <li><strong>Got:</strong> the Yamps the player gave the team that drafted him.</li>
         <li><strong>Expected:</strong> the average for picks within 6 slots in round 1 (12 slots after that) <em>in the same draft class</em>, over the same number of seasons, adjusted for how his position usually does in that part of the draft. Comparing within a class cancels out changes in the data between eras and the fact that recent picks have had less time.</li>
         <li><strong>Traded away later:</strong> the pick is still held to everything its slot usually gives. It's credited with what the player gave before the trade plus what the trade brought back: everything his team received (picks at their slot's average, players at what they actually did for it), less any picks it also gave up, shared among the players it sent away by how much each was projected to do. Josh Rosen's #10 gets one poor season plus a 2nd- and a 5th-round pick, against what a #10 usually gives: −16. Khalil Mack's #5 gets his four Oakland seasons plus the two first-round picks Chicago paid. The chain stops at the picks received; what they became (Rosen's 2nd became Andy Isabella) is shown but not counted.</li>
+        <li><strong>Team only:</strong> the <em>Picks graded</em> switch shows the other common way to grade a pick: only the seasons he gave the team that drafted him, against the same expectation, with whatever the trade brought back left out. Mack's #5 is +9.9 all told but +0.5 team only; most of what that pick did for Oakland came from trading him. Picks never traded away grade the same either way, and GM scores don't change.</li>
         <li><strong>On the GM's own record</strong> it's done slightly differently, so that a successor's trade can't make or break his pick: the pick is credited with what the player was projected to keep doing (see Trades), and whoever made the trade is charged that same amount. When the same GM drafted and traded the player, the two cancel and he's left with what the trade brought back. So a traded pick's line on the leaderboard can differ from its grade in the pick lists; the class chart on each card adds up the leaderboard lines.</li>
         <li><strong>One star can't skew his neighbors:</strong> a comparable pick counts for at most the 95th percentile of its round and class, so Tom Brady at #199 doesn't make every pick near him look like a bust. Brady himself keeps full credit.</li>
         <li><strong>Over expected</strong> is got minus expected. Every class averages about zero.</li>
@@ -282,10 +293,10 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 <script>
 const D = /*__DATA__*/null;
 // Pick row: [gm, year, round, pick, team, player, pos, over, got, expected, seasons, playing time, quality, probowls, allpro, probowls_over, allpro_over]
-const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12, grade: 17, traded: 18 };
+const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12, grade: 17, traded: 18, teamOnly: 19 };
 const T_NET = 5;  // Trade row: [gm, date, team, received, gave, net]
 const N = D.gms.length;
-const SEG_STATE = { 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
+const SEG_STATE = { 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-pview': 'pview', 'ctl-hits-pview': 'pview', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
@@ -295,8 +306,8 @@ const picksBy = {}; D.picks.forEach((p) => (picksBy[p[P.gm]] ??= []).push(p));
 const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report-v2') || '{}'); } catch { return {}; } })();
-const state = { kind: saved.kind || 'shrunk', scope: saved.scope || 'total', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
-const persist = () => { try { localStorage.setItem('gm-report-v2', JSON.stringify({ kind: state.kind, scope: state.scope })); } catch {} };
+const state = { kind: saved.kind || 'shrunk', scope: saved.scope || 'total', pview: saved.pview || 'all', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
+const persist = () => { try { localStorage.setItem('gm-report-v2', JSON.stringify({ kind: state.kind, scope: state.scope, pview: state.pview })); } catch {} };
 
 function scoreOf(name, part = state.scope) { return D.board[name][part][state.kind]; }  // [score, low, high, rank]
 function ptRank(name) { return D.board[name].pt[`${state.scope}_${state.kind}`]; }
@@ -373,17 +384,18 @@ function classChart(picks) {
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Yamps over expected by draft class"><line x1="6" x2="${w - 6}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>${bars}</svg>`;
 }
 
+const G = () => (state.pview === 'team' ? P.teamOnly : P.grade);  // Which pick grade the pick lists show
 const madeOf = (p) => (p[P.seasons] ? `${p[P.pt].toFixed(1)} seasons × ${p[P.quality].toFixed(2)} quality` : 'never played for them')
   + (p[P.traded] ? ` · <span title="${esc(p[P.traded])}">traded ↔</span>` : '');
 function pickLine(p) {
-  const v = p[P.grade];
+  const v = p[G()];
   return `<li><span class="slot">${p[P.year]} R${p[P.round]} #${p[P.pick]}</span><span class="who">${esc(p[P.player])} <span class="pos">${esc(p[P.pos])}</span><br><span class="pos">${madeOf(p)}</span></span><span class="num ${v >= 0 ? 'plus' : 'minus'}">${fmt(v, 1)}</span></li>`;
 }
 
 function renderCard() {
   const name = state.selected, g = gmInfo[name], s = scoreOf(name), pr = ptRank(name);
   const picks = picksBy[name] || [], trades = tradesBy[name] || [];
-  const ranked = picks.filter((p) => p[P.grade] != null).sort((a, b) => b[P.grade] - a[P.grade]);
+  const gi = G(), ranked = picks.filter((p) => p[gi] != null).sort((a, b) => b[gi] - a[gi]);
   const verdict = s[1] > 0 ? ['good', 'Clearly above average'] : s[2] < 0 ? ['bad', 'Clearly below average'] : ['even', 'Range overlaps average'];
   const tradeSorted = trades.filter((t) => t[T_NET] != null).sort((a, b) => b[T_NET] - a[T_NET]);
   const tradeHtml = (t) => `<div class="trade"><div class="top"><span>${t[1]} · ${esc(t[2])}</span><span class="num ${t[T_NET] >= 0 ? 'plus' : 'minus'}">${fmt(t[T_NET], 1)}</span></div>`
@@ -393,7 +405,7 @@ function renderCard() {
   const qualityNote = pr == null ? '' : pr - s[3] >= 10 ? `Ranks ${pr} on playing time alone: his players were better than their snaps.` : s[3] - pr >= 10 ? `Ranks ${pr} on playing time alone: his players played more than they excelled.` : `Ranks ${pr} on playing time alone.`;
   const allPicks = picks.map((p) => `<tr><td class="num">${p[P.year]}</td><td class="num">${p[P.pick]}</td><td>${esc(p[P.player])}</td><td>${esc(p[P.pos])}</td><td>${esc(p[P.team])}</td>`
     + `<td class="r num">${p[P.got] == null ? '' : p[P.got].toFixed(1)}</td><td class="r num">${p[P.expected] == null ? '' : p[P.expected].toFixed(1)}</td>`
-    + `<td class="r num ${p[P.grade] >= 0 ? 'plus' : 'minus'}"${p[P.traded] ? ` title="${esc(p[P.traded])}"` : ''}>${fmt(p[P.grade], 1)}${p[P.traded] ? ' ↔' : ''}</td><td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td></tr>`).join('');
+    + `<td class="r num ${p[gi] >= 0 ? 'plus' : 'minus'}"${p[P.traded] ? ` title="${esc(p[P.traded])}"` : ''}>${fmt(p[gi], 1)}${p[P.traded] ? ' ↔' : ''}</td><td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td></tr>`).join('');
   document.getElementById('card').innerHTML = `
     <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
       <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
@@ -405,7 +417,7 @@ function renderCard() {
     <div class="section"><h3>Best picks</h3><ul class="pick-list">${ranked.slice(0, 5).map(pickLine).join('')}</ul></div>
     <div class="section"><h3>Worst picks</h3><ul class="pick-list">${ranked.slice(-5).reverse().map(pickLine).join('')}</ul>
       <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Got</th><th class="r">Exp.</th><th class="r">Over</th><th class="r">Play time</th><th class="r">Quality</th></tr></thead><tbody>${allPicks}</tbody></table></div>
-      <p class="note">Got and expected in Yamps with his team. ↔ = traded away by his team: Over grades the whole pick, with its share of what the trade brought back (hover for the details). Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.</p></details></div>
+      <p class="note">Got and expected in Yamps with his team. ↔ = traded away by his team: Over grades the whole pick, with its share of what the trade brought back, or only his seasons with the team (the Picks graded switch; hover for the details). Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.</p></details></div>
     <div class="section"><h3>Trades</h3>${trades.length ? `
       <div>${tradeSorted.slice(0, 2).map(tradeHtml).join('')}${tradeSorted.length > 3 ? tradeSorted.slice(-2).map(tradeHtml).join('') : tradeSorted.slice(2).map(tradeHtml).join('')}</div>
       ${tradeSorted.length > 4 ? `<details><summary>All ${tradeSorted.length} trades</summary><div>${tradeSorted.map(tradeHtml).join('')}</div></details>` : ''}
@@ -434,7 +446,7 @@ function franchiseChart(rows) {
 }
 
 function renderHits() {
-  const idx = P.grade, tidx = T_NET;
+  const idx = G(), tidx = T_NET;
   const posOk = (p) => state.pos === 'all' || (state.pos === 'qb' ? p[6] === 'QB' : p[6] !== 'QB');
   const valid = D.picks.filter((p) => p[idx] != null && posOk(p));
   const byValue = [...valid].sort((a, b) => b[idx] - a[idx]);
@@ -567,14 +579,14 @@ function renderLincoln() {
   const lim = Math.max(...rows.map((r) => Math.max(Math.abs(r[LF.typLo]), Math.abs(r[LF.typHi]))));
   const body = sorted.map((r) => {
     const g = gmInfo[r[LF.gm]], [cls, text] = LINCOLN_LABEL[r[LF.label]];
-    return `<tr tabindex="0" data-gm="${esc(r[LF.gm])}" aria-selected="${r[LF.gm] === state.selected}"><td><div class="gm-name">${esc(r[LF.gm])}</div><div class="gm-sub">${esc(g ? g.teams : '')} · ${g ? `${g.first}–${g.last}` : ''} · best: ${esc(r[LF.best])}</div></td>`
+    return `<tr tabindex="0" data-gm="${esc(r[LF.gm])}" aria-selected="${r[LF.gm] === state.selected}"><td><div class="gm-name">${esc(r[LF.gm])}</div><div class="gm-sub">${esc(g ? g.teams : '')} · ${g ? `${g.first}–${g.last}` : ''}<br>best: ${esc(r[LF.best])}</div></td>`
       + `<td class="r"><span class="rank">${r[LF.typRank]}</span></td><td class="range-cell hide-sm">${rangeSvg(r[LF.typ], r[LF.typLo], r[LF.typHi], -lim, lim)}</td>`
       + `<td><span class="pill ${cls}">${text}</span></td>`
       + `<td class="r num">${r[LF.full]}</td><td class="r num hide-sm">${r[LF.woBest]}</td><td class="r num hide-sm">${r[LF.capRank]}</td>`
-      + `<td class="r num">${pct(r[LF.hit])} <span class="pos">(${pct(r[LF.hitLo])}–${pct(r[LF.hitHi])})</span></td>`
+      + `<td class="r num">${pct(r[LF.hit])}<br><span class="pos">${pct(r[LF.hitLo])}–${pct(r[LF.hitHi])}</span></td>`
       + `<td class="r num hide-sm">${pct(r[LF.top3Share])}</td><td class="r hide-sm">${dial(r)}</td></tr>`;
   }).join('');
-  const head = `<th>GM</th>` + [['typical', 'Typical pick', 'r'], ['', '90% range', 'hide-sm'], ['label', 'Type', ''], ['full', 'Full', 'r'], ['woBest', 'No best pick', 'r hide-sm'], ['capped', 'Capped', 'r hide-sm'], ['hit', 'Hit rate', 'r'], ['top3', 'Top-3 share', 'r hide-sm'], ['dial', 'Rank trimmed 0 → 10 → 25%', 'r hide-sm']]
+  const head = `<th>GM</th>` + [['typical', 'Typical pick', 'r'], ['', '90% range', 'hide-sm'], ['label', 'Type', ''], ['full', 'Full', 'r'], ['woBest', 'No best<br>pick', 'r hide-sm'], ['capped', 'Capped', 'r hide-sm'], ['hit', 'Hit rate', 'r'], ['top3', 'Top-3<br>share', 'r hide-sm'], ['dial', 'Rank trimmed<br>0 → 10 → 25%', 'r hide-sm']]
     .map(([k, label, cls]) => k ? `<th class="${cls}"><button data-lsort="${k}" data-active="${state.lsort === k}">${label}${state.lsort === k ? (state.ldir > 0 ? ' ↓' : ' ↑') : ''}</button></th>` : `<th class="${cls}">${label}</th>`).join('');
   const sliders = [...rows].sort((a, b) => b[LF.slide] - a[LF.slide]);
   const listItem = (r, i) => {
@@ -588,7 +600,7 @@ function renderLincoln() {
     <section class="panel wide quad"><h2>Steady or lucky?</h2><p class="sub">Each dot is a GM. Up: his typical pick beats his slot by more. Right: his best three picks were bigger hits. Dashed lines are the medians. Click a dot for the scouting card.</p>${quadrant(rows)}</section>
     <section class="panel"><h2>Live on the home runs</h2><p class="sub">Biggest rank drop when the top and bottom 25% of picks are trimmed.</p><ol class="rank-list">${sliders.slice(0, 8).map(listItem).join('')}</ol></section>
     <section class="panel"><h2>Better than their highlights</h2><p class="sub">Biggest rank gain when trimmed: steady pickers without a signature star.</p><ol class="rank-list">${sliders.slice(-8).reverse().map(listItem).join('')}</ol></section>
-    <section class="panel wide"><h2>Every GM</h2><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <section class="panel wide"><h2>Every GM</h2><div class="table-scroll tall"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
       <p class="sub">Ranks out of ${n}. Full: average pick. No best pick: his rank without his single best pick, against everyone else's full record. Capped: every pick capped at the league's 5th and 95th percentile pick, so a star counts as a hit, not as five. Hit rate: share of picks that beat their slot. Top-3 share: how much of his total surplus came from his three best picks. Rank trimmed: his rank with nothing trimmed, then with his best and worst 10% and 25% of picks trimmed (red: slides 15+ places, green: climbs 15+).</p></section>`;
 }
 

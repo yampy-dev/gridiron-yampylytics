@@ -45,7 +45,7 @@ def pick_rows() -> list[list]:
     seasons he gave before the trade plus his share of what the trade brought back.
 
     :return: [gm, year, round, pick, team, player, position, over, got, expected, seasons, playing time,
-              quality, probowls, allpro, probowls_over, allpro_over, grade, traded note]
+              quality, probowls, allpro, probowls_over, allpro_over, grade, traded note, team-only grade]
     """
     outcomes = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_outcomes.csv').set_index('pick_id')
     picks = outcomes[[CREDIT, 'draft_year', 'round', 'pick', 'franchise', 'player', 'position']].copy()
@@ -61,6 +61,7 @@ def pick_rows() -> list[list]:
     grades = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_grades.csv').set_index('pick_id')
     picks['grade'] = grades['pick_grade'].reindex(picks.index).fillna(picks['over']).round(2)
     picks['traded'] = traded_notes(outcomes, grades).reindex(picks.index)
+    picks['team_only'] = grades['team_only_grade'].reindex(picks.index).fillna(picks['over']).round(2)
     picks = picks.sort_values(['draft_year', 'pick']).astype(object).where(picks.notna(), None)
     return picks.reset_index(drop=True).values.tolist()
 
@@ -81,7 +82,8 @@ def traded_notes(outcomes: pd.DataFrame, grades: pd.DataFrame) -> pd.Series:
         share = '' if grade['share'] > 0.995 else f" ({grade['share']:.0%} of it, shared with the others he was traded with)"
         notes[pick_id] = (f"Traded to {pick['traded_to']} in {int(pick['traded_in_season'])}: {grade['before_trade']:.1f} before the trade, "
                           f"{grade['return_share']:+.1f} back{share}, net of any picks sent with him, for {got_back}. On the GM's own ledger the pick is "
-                          f"instead credited what he projected to keep doing ({pick['trade_credit']:.1f}), so {pick['seasons_over_expected']:+.1f}.")
+                          f"instead credited what he projected to keep doing ({pick['trade_credit']:.1f}), so {pick['seasons_over_expected']:+.1f}. "
+                          f"Counting only his seasons with them: {grade['team_only_grade']:+.1f}.")
     return pd.Series(notes, dtype=object)
 
 

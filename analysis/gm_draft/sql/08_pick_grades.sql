@@ -13,6 +13,9 @@
 -- On the GM ledger the drafting GM is instead credited with the projection (the trade charge), so a
 -- successor's trade can't make or break his pick; here the pick gets what it actually brought back
 -- (Khalil Mack's #5 gets the two firsts).
+-- team_only_grade: the other view (12/14), what many people mean by a pick: only the seasons he gave
+-- the team that drafted him, against the same full expectation; a trade return counts for nothing.
+-- Never-traded picks grade the same either way.
 CREATE OR REPLACE TEMP TABLE pick_grades AS
 WITH traded_out AS (
     SELECT
@@ -72,6 +75,7 @@ SELECT
     , t.before_trade + sh.trade_return * sh.share AS pick_got
     , t.expected_full AS pick_expected
     , t.before_trade + sh.trade_return * sh.share - t.expected_full AS pick_grade
+    , t.before_trade - t.expected_full AS team_only_grade
 FROM traded_out AS t
 JOIN shares AS sh
     ON sh.trade_id = t.trade_id AND sh.franchise = t.franchise AND sh.yamplayer_id = t.yamplayer_id;
