@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from datetime import datetime
 import nflreadpy as nfl
+import polars as pl
 from gridiron_yampylytics.manifest import update_dataset
 from gridiron_yampylytics.utils.parallel import Task, run_tasks_parallel
 
@@ -161,6 +162,13 @@ DATASET_CONFIG = {
         'groups': {'ESSENTIAL'},
         'coverage': 'all',
     },
+    'pfr_rosters': {
+        'has_seasons': False,
+        'description': "PFR team rosters with each player's season AV (nflverse one-off scrape, not updated)",
+        'groups': {'ANALYSIS'},
+        'coverage': '2002-2021 (2022 rows are a preseason roster with no AV)',
+        'url': 'https://github.com/nflverse/nflverse-data/releases/download/misc/pfr_rosters.parquet',
+    },
     'ff_playerids': {
         'has_seasons': False,
         'description': 'Cross-platform fantasy player ID mappings',
@@ -193,8 +201,8 @@ def _cache_dataset(dataset_name: str, seasons: int | list[int] | bool | None, ca
     """
     config = DATASET_CONFIG[dataset_name]
     has_seasons = config['has_seasons']
-    # Get the nflreadpy load function dynamically
-    load_func = getattr(nfl, f'load_{dataset_name}')
+    # Get the nflreadpy load function dynamically (release files nflreadpy has no loader for are read from their URL)
+    load_func = (lambda: pl.read_parquet(config['url'])) if 'url' in config else getattr(nfl, f'load_{dataset_name}')
     # Construct log message and load data
     if has_seasons:
         logger.info(f"Loading {dataset_name} (seasons={seasons})...")

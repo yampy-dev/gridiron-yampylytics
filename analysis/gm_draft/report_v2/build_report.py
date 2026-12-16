@@ -87,37 +87,43 @@ def traded_notes(outcomes: pd.DataFrame, grades: pd.DataFrame) -> pd.Series:
     return pd.Series(notes, dtype=object)
 
 
-def trade_rows() -> list[list]:
-    """Every trade side, netted, with each player traded away annotated with how his charge was set.
+def trade_list() -> list[list]:
+    """Every trade with each side's assets valued one by one, for the Trades tab and its waterfalls.
 
-    :return: [gm, date, team, received, gave, net]
+    A received pick is valued at its slot (the drafted player, if any, is named but not counted); a received
+    player at what he did for the team; a player traded away at his charge. The page words the notes, so
+    each asset only carries what it needs: 1 for a future pick, or [actual, projected, seasons of control]
+    for a player traded away (seasons null when there were no seasons before the trade to project from).
+
+    :return: [[trade_id, date, [[team, gm, net, [[direction, type, label, value, detail], ...]], ...]], ...]
     """
     ledger = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'trade_ledger.csv')
     charges = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'trade_charges.csv')
     charges = charges.drop_duplicates(['trade_id', 'player']).set_index(['trade_id', 'player'])
-    def label(row: pd.Series) -> str:
-        """One asset as text; a player traded away shows his charge, what he did and what he projected to do.
+    def detail(row: pd.Series) -> object:
+        """What the page needs to explain one asset's value.
 
         :param row: One trade_ledger row
-        :return: Asset text
+        :return: 1, a list of charge numbers, or None
         """
+        if row['asset_type'] == 'pick':
+            return 1 if row['future_pick'] else None
         key = (row['trade_id'], row['asset'])
-        if row['direction'] == 'out' and row['asset_type'] == 'player' and key in charges.index:
-            charge = charges.loc[key]
-            if pd.isna(charge['span']):  # No seasons before the trade to project from
-                return f"{row['asset']} (charged {charge['charge']:.1f}: half the {charge['actual']:.1f} he did for {charge['received']})"
-            return (f"{row['asset']} (charged {charge['charge']:.1f}: did {charge['actual']:.1f} for "
-                    f"{charge['received']}, projected {charge['projected']:.1f} over {int(charge['span'])} "
-                    f"season{'s' if charge['span'] != 1 else ''} of control)")
-        return str(row['asset'])
-    ledger['text'] = ledger.apply(label, axis=1)
-    by_direction = ledger.groupby(['trade_id', 'franchise', 'direction'])['text'].agg('; '.join)
-    sides = ledger.groupby(['trade_id', 'franchise']).agg(gm=(CREDIT, 'first'), date=('trade_date', 'first'), net=('value', 'sum'))
-    sides['received'] = by_direction.xs('in', level='direction').reindex(sides.index).fillna('')
-    sides['gave'] = by_direction.xs('out', level='direction').reindex(sides.index).fillna('')
-    sides['net'] = sides['net'].round(2)
-    sides = sides.reset_index().sort_values('date')
-    return sides[['gm', 'date', 'franchise', 'received', 'gave', 'net']].values.tolist()
+        if row['direction'] == 'in' or key not in charges.index:
+            return None
+        charge = charges.loc[key]
+        return [round(charge['actual'], 2), round(charge['projected'], 2), None if pd.isna(charge['span']) else int(charge['span'])]
+    ledger['detail'] = ledger.apply(detail, axis=1)
+    ledger['value'] = ledger['value'].round(2)
+    trades = []
+    for (trade_id, date), trade in ledger.groupby(['trade_id', 'trade_date'], sort=False):
+        sides = []
+        for team, side in trade.groupby('franchise', sort=False):
+            side = side.sort_values('value', ascending=False)
+            assets = side[['direction', 'asset_type', 'asset', 'value', 'detail']].values.tolist()
+            sides.append([team, side[CREDIT].iloc[0], round(side['value'].sum(), 2), assets])
+        trades.append([int(trade_id), date, sides])
+    return sorted(trades, key=lambda trade: trade[1])
 
 
 def honor_rows(executives: list[str]) -> dict[str, list]:
@@ -177,7 +183,7 @@ def build() -> Path:
     table = pd.read_csv(OUTPUT_DIR / 'scoreboard' / 'scoreboard.csv')
     gms = table[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
     weights = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'position_weights.csv')
-    data = {'gms': gms, 'board': board_rows(table), 'picks': pick_rows(), 'trades': trade_rows(),
+    data = {'gms': gms, 'board': board_rows(table), 'picks': pick_rows(), 'tradeList': trade_list(),
             'honors': honor_rows(table['executive'].tolist()), 'lincoln': lincoln_rows(),
             'weights': weights[['grp', 'market_weight']].values.tolist()}
     blob = json.dumps(clean(data), separators=(',', ':'), allow_nan=False)

@@ -123,6 +123,19 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .rank-list .line3 { font-size: 12px; color: var(--muted); }
 .franchise svg { width: 100%; height: auto; display: block; }
 .quad svg { width: 100%; height: auto; display: block; }
+.tcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; }
+.tcard[data-focus="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.tcard .thead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.tcard .thead h3 { margin: 0; font-size: 15px; }
+.tsides { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+.tside h4 { margin: 0 0 4px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.wf { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wf td { padding: 3px 4px; vertical-align: top; border: 0; background: none; }
+.wf .lbl small { display: block; color: var(--muted); font-size: 11px; }
+.wf .bar { width: 42%; } .wf .bar svg { width: 100%; height: 14px; display: block; }
+.wf tr.net td { border-top: 1px solid var(--line); font-weight: 600; }
+.tlist { display: grid; gap: 12px; }
+.more { justify-self: center; font: 600 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 16px; cursor: pointer; }
 .quad .dot { cursor: pointer; }
 .quad .dot:hover, .quad .dot:focus-visible { stroke: var(--ink); stroke-width: 2; outline: none; }
 .quad-label { font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
@@ -152,6 +165,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
   <nav class="tabs" aria-label="Sections">
     <a href="#board" id="tab-board">Leaderboard</a>
     <a href="#hits" id="tab-hits">Hits &amp; busts</a>
+    <a href="#trades" id="tab-trades">Trades</a>
     <a href="#honors" id="tab-honors">Pro Bowl haul</a>
     <a href="#lincoln" id="tab-lincoln">Steady or lucky?</a>
     <a href="#methods" id="tab-methods">How it's scored</a>
@@ -198,6 +212,18 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     </div>
     <p class="note" id="hits-note"></p>
     <div class="panels" id="hits-panels"></div>
+  </div>
+
+  <div id="view-trades" style="display:grid; gap:16px" hidden>
+    <div class="controls">
+      <div class="control"><span>Sort by</span>
+        <div class="seg" id="ctl-tsort" role="group" aria-label="Sort trades">
+          <button data-v="lopsided">Most lopsided</button><button data-v="created">Value created</button><button data-v="destroyed">Value destroyed</button><button data-v="recent">Most recent</button>
+        </div></div>
+      <label class="control"><span>Find a trade</span><input type="search" id="ctl-tsearch" placeholder="Team, GM or player"></label>
+    </div>
+    <p class="note">Every trade since 2002 (when the trade data starts), in Yamps. A pick is worth what its slot usually gives; a player received, what he did for his new team; a player traded away costs half that and half what he projected to keep doing over the years left on his contract. So trades don't have to add up to zero: both teams can win.</p>
+    <div class="panels" id="trades-panels"></div>
   </div>
 
   <div id="view-honors" style="display:grid; gap:16px" hidden>
@@ -294,9 +320,16 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 const D = /*__DATA__*/null;
 // Pick row: [gm, year, round, pick, team, player, pos, over, got, expected, seasons, playing time, quality, probowls, allpro, probowls_over, allpro_over]
 const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12, grade: 17, traded: 18, teamOnly: 19 };
-const T_NET = 5;  // Trade row: [gm, date, team, received, gave, net]
+const T_NET = 5;  // Trade row: [gm, date, team, received, gave, net, trade id], built from D.tradeList
+const receiverOf = (sides, label, giver) => (sides.find((s) => s[0] !== giver && s[3].some((a) => a[0] === 'in' && a[2] === label)) || sides.find((s) => s[0] !== giver) || [''])[0];
+D.trades = D.tradeList.flatMap(([id, date, sides]) => sides.map(([team, gm, net, assets]) => {
+  const text = (dir) => assets.filter((a) => a[0] === dir).map((a) => dir === 'out' && a[1] === 'player' && a[4]
+    ? `${a[2]} (charged ${(-a[3]).toFixed(1)}: did ${a[4][0].toFixed(1)} for ${receiverOf(sides, a[2], team)}${a[4][2] == null ? '' : `, projected ${a[4][1].toFixed(1)} over ${a[4][2]} season${a[4][2] === 1 ? '' : 's'} of control`})`
+    : a[2]).join('; ');
+  return [gm, date, team, text('in'), text('out'), net, id];
+}));
 const N = D.gms.length;
-const SEG_STATE = { 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-pview': 'pview', 'ctl-hits-pview': 'pview', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
+const SEG_STATE = { 'ctl-tsort': 'tsort', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-pview': 'pview', 'ctl-hits-pview': 'pview', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
@@ -306,7 +339,7 @@ const picksBy = {}; D.picks.forEach((p) => (picksBy[p[P.gm]] ??= []).push(p));
 const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report-v2') || '{}'); } catch { return {}; } })();
-const state = { kind: saved.kind || 'shrunk', scope: saved.scope || 'total', pview: saved.pview || 'all', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
+const state = { tsort: 'lopsided', tsearch: '', tfocus: null, tshow: 25, kind: saved.kind || 'shrunk', scope: saved.scope || 'total', pview: saved.pview || 'all', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
 const persist = () => { try { localStorage.setItem('gm-report-v2', JSON.stringify({ kind: state.kind, scope: state.scope, pview: state.pview })); } catch {} };
 
 function scoreOf(name, part = state.scope) { return D.board[name][part][state.kind]; }  // [score, low, high, rank]
@@ -604,12 +637,99 @@ function renderLincoln() {
       <p class="sub">Ranks out of ${n}. Full: average pick. No best pick: his rank without his single best pick, against everyone else's full record. Capped: every pick capped at the league's 5th and 95th percentile pick, so a star counts as a hit, not as five. Hit rate: share of picks that beat their slot. Top-3 share: how much of his total surplus came from his three best picks. Rank trimmed: his rank with nothing trimmed, then with his best and worst 10% and 25% of picks trimmed (red: slides 15+ places, green: climbs 15+).</p></section>`;
 }
 
-function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderHonors(); renderLincoln(); persist(); }
+function tradeSummary(t) {  // Value created (both sides added up), the winner's net and the other side's
+  const nets = t[2].map((side) => side[2]);
+  return { created: nets.reduce((a, b) => a + b, 0), top: Math.max(...nets), bottom: Math.min(...nets) };
+}
+const lastName = (label) => String(label).replace(/ \(.*$/, '').split(' ').slice(-1)[0];
+function tradeTag(t) {  // A short name for a trade: its biggest player on each side, else the teams and year
+  const names = t[2].map((side) => side[3].filter((a) => a[1] === 'player' && a[0] === 'in').sort((a, b) => b[3] - a[3])[0]).filter(Boolean).map((a) => lastName(a[2]));
+  return names.length ? names.join('/') : `${t[1].slice(0, 4)} ${t[2].map((s) => s[0]).join('–')}`;
+}
+function assetNote(a, team, sides) {
+  const [dir, type, , , det] = a;
+  if (type === 'pick') return det ? 'Future pick: not worth anything yet' : '';
+  if (dir === 'in') return `What he did for ${team}`;
+  if (!det) return '';
+  const [actual, projected, span] = det, other = receiverOf(sides, a[2], team);
+  return span == null ? `Half the ${actual.toFixed(1)} he did for ${other} (no seasons before the trade to project from)`
+    : `Half what he did for ${other} (${actual.toFixed(1)}), half what he projected to do here over ${span} season${span === 1 ? '' : 's'} of control (${projected.toFixed(1)})`;
+}
+function waterfall(side, lim, sides) {  // Each asset moves the running total; the last row is the net
+  const [team, gm, net, assets] = side;
+  const x = (v) => 100 + Math.max(-lim, Math.min(lim, v)) / lim * 96;
+  let run = 0;
+  const rows = assets.map((a) => {
+    const from = run; run += a[3];
+    const color = a[3] >= 0 ? 'var(--hit)' : 'var(--miss)';
+    const bar = `<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><line x1="100" x2="100" y1="0" y2="14" stroke="var(--line)"/><rect x="${Math.min(x(from), x(run))}" y="3" width="${Math.max(Math.abs(x(run) - x(from)), 1)}" height="8" rx="1.5" fill="${color}"/></svg>`;
+    const noteText = assetNote(a, team, sides);
+    return `<tr><td class="lbl">${a[0] === 'in' ? 'Got' : 'Gave'} ${esc(a[2])}${noteText ? `<small>${esc(noteText)}</small>` : ''}</td><td class="bar">${bar}</td><td class="r num ${a[3] >= 0 ? 'plus' : 'minus'}">${fmt(a[3], 1)}</td></tr>`;
+  }).join('');
+  const netBar = `<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><line x1="100" x2="100" y1="0" y2="14" stroke="var(--line)"/><rect x="${Math.min(x(0), x(net))}" y="2" width="${Math.max(Math.abs(x(net) - x(0)), 1)}" height="10" rx="2" fill="${net >= 0 ? 'var(--hit)' : 'var(--miss)'}"/></svg>`;
+  return `<div class="tside"><h4><span>${esc(team)} · ${gmLink(gm)}</span><span class="num ${net >= 0 ? 'plus' : 'minus'}">${fmt(net, 1)}</span></h4>`
+    + `<table class="wf"><tbody>${rows}<tr class="net"><td>Net</td><td class="bar">${netBar}</td><td class="r num ${net >= 0 ? 'plus' : 'minus'}">${fmt(net, 1)}</td></tr></tbody></table></div>`;
+}
+function tradeCardHtml(t) {
+  const sum = tradeSummary(t);
+  let lim = 0.5;
+  t[2].forEach((side) => { let run = 0; side[3].forEach((a) => { run += a[3]; lim = Math.max(lim, Math.abs(run), Math.abs(run - a[3])); }); });
+  const verdict = sum.bottom > 0 ? '<span class="pill good">Both came out ahead</span>' : sum.top < 0 ? '<span class="pill bad">Both lost</span>' : '';
+  return `<article class="tcard" id="trade-${t[0]}" data-focus="${state.tfocus === t[0]}"><div class="thead"><h3>${t[1]} · ${t[2].map((s) => esc(s[0])).join(' ↔ ')}</h3>`
+    + `<span class="gm-sub">${verdict} Value ${sum.created >= 0 ? 'created' : 'destroyed'}: <span class="num ${sum.created >= 0 ? 'plus' : 'minus'}">${fmt(sum.created, 1)}</span></span></div>`
+    + `<div class="tsides">${t[2].map((side) => waterfall(side, lim, t[2])).join('')}</div></article>`;
+}
+function tradeScatter(trades) {  // Winner's net across, the other side's up; stretched near zero so small trades don't pile up
+  const two = trades.filter((t) => t[2].length === 2), sums = two.map(tradeSummary);
+  const f = (v) => Math.sign(v) * Math.sqrt(Math.abs(v));
+  const xs = sums.map((s) => f(s.top)), ys = sums.map((s) => f(s.bottom));
+  const xMin = Math.min(0, ...xs), xMax = Math.max(...xs), yMin = Math.min(...ys), yMax = Math.max(0, ...ys);
+  const w = 900, h = 420, pad = { l: 56, r: 110, t: 20, b: 44 };
+  const X = (v) => pad.l + (f(v) - xMin) / (xMax - xMin) * (w - pad.l - pad.r), Y = (v) => h - pad.b - (f(v) - yMin) / (yMax - yMin) * (h - pad.t - pad.b);
+  const ticks = [-16, -9, -4, -1, 0, 1, 4, 9, 16];
+  const xt = ticks.filter((v) => f(v) >= xMin && f(v) <= xMax).map((v) => `<line x1="${X(v)}" x2="${X(v)}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--line)" opacity=".5"/><text x="${X(v)}" y="${h - pad.b + 16}" text-anchor="middle">${v > 0 ? '+' : ''}${v}</text>`).join('');
+  const yt = ticks.filter((v) => f(v) >= yMin && f(v) <= yMax).map((v) => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" opacity=".5"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text>`).join('');
+  const shade = `<rect x="${pad.l}" y="${pad.t}" width="${w - pad.l - pad.r}" height="${Math.max(Y(0) - pad.t, 0)}" fill="var(--hit-soft)" opacity=".6"/><rect x="${pad.l}" y="${pad.t}" width="${Math.max(X(0) - pad.l, 0)}" height="${h - pad.t - pad.b}" fill="var(--miss-soft)" opacity=".6"/>`;
+  const order = sums.map((s, i) => i).sort((a, b) => Math.abs(sums[a].created) - Math.abs(sums[b].created));
+  const dots = order.map((i) => {
+    const t = two[i], s = sums[i], color = s.created > 0.5 ? 'var(--hit)' : s.created < -0.5 ? 'var(--miss)' : 'var(--accent)';
+    return `<circle class="dot" tabindex="0" data-tid="${t[0]}" cx="${X(s.top)}" cy="${Y(s.bottom)}" r="${state.tfocus === t[0] ? 7 : 4}" fill="${color}" opacity=".8"><title>${t[1]} ${t[2].map((x) => x[0]).join('–')} (${esc(tradeTag(t))}): ${t[2].map((x) => `${x[0]} ${fmt(x[2], 1)}`).join(', ')}</title></circle>`;
+  }).join('');
+  const picks = new Set([...order.slice(-5), ...[...sums.keys()].sort((a, b) => (sums[b].top - sums[b].bottom) - (sums[a].top - sums[a].bottom)).slice(0, 4)]);
+  const labels = [...picks].map((i) => `<text class="dot-label" x="${X(sums[i].top) + 7}" y="${Y(sums[i].bottom) + 4}">${esc(tradeTag(two[i]))}</text>`).join('');
+  const zs = [0.25, 1, 4, 9, 16, 25].filter((v) => f(v) <= xMax && -f(v) >= yMin);  // Zero-sum: the other side lost exactly what this one gained
+  const zeroSum = zs.length > 1 ? `<polyline points="${zs.map((v) => `${X(v)},${Y(-v)}`).join(' ')}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/><text class="dot-label" x="${X(zs[zs.length - 1]) + 6}" y="${Y(-zs[zs.length - 1]) - 6}">zero-sum</text>` : '';
+  const corner = (x, y, anchor, text) => `<text class="quad-label" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Who won each trade">${shade}${xt}${yt}`
+    + `<line x1="${X(0)}" x2="${X(0)}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--muted)"/><line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`
+    + corner(w - pad.r - 4, pad.t + 14, 'end', 'Both came out ahead') + corner(pad.l + 6, h - pad.b - 8, 'start', 'Both lost') + corner(w - pad.r - 4, h - pad.b - 8, 'end', 'One side won')
+    + zeroSum + dots + labels
+    + `<text x="${(pad.l + w - pad.r) / 2}" y="${h - 6}" text-anchor="middle">Better side's net →</text><text x="14" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(pad.t + h - pad.b) / 2})">Other side's net →</text></svg>`;
+}
+const TRADE_SORTS = {
+  lopsided: (a, b) => (b.s.top - b.s.bottom) - (a.s.top - a.s.bottom), created: (a, b) => b.s.created - a.s.created,
+  destroyed: (a, b) => a.s.created - b.s.created, recent: (a, b) => (a.t[1] < b.t[1] ? 1 : -1),
+};
+function renderTrades() {
+  const q = state.tsearch.trim().toLowerCase();
+  const matches = (t) => !q || t[2].some((side) => side[0].toLowerCase().includes(q) || String(side[1] || '').toLowerCase().includes(q) || side[3].some((a) => String(a[2]).toLowerCase().includes(q)));
+  const rows = D.tradeList.filter(matches).map((t) => ({ t, s: tradeSummary(t) })).sort(TRADE_SORTS[state.tsort]);
+  const focused = state.tfocus == null ? null : rows.find((r) => r.t[0] === state.tfocus);
+  const shown = [...(focused ? [focused] : []), ...rows.filter((r) => r !== focused).slice(0, state.tshow)];
+  const both = rows.filter((r) => r.t[2].length === 2 && r.s.bottom > 0).length, lost = rows.filter((r) => r.t[2].length === 2 && r.s.top < 0).length;
+  document.getElementById('trades-panels').innerHTML = `
+    <section class="panel wide quad"><h2>Who won?</h2><p class="sub">Each dot is a trade between two teams${q ? ` matching “${esc(state.tsearch)}”` : ''} (${rows.length.toLocaleString()}). Across: how much the side that did better gained. Up: how the other side did. Above the line, both teams came out ahead (${both}); left of it, both lost (${lost}). Green dots created value overall, red destroyed it. The axes are stretched near zero so small trades don't pile up. Trades made only of picks fall on the dashed zero-sum line: picks are worth the same to both sides, so what one gains the other loses. Players pull dots off it. Click a dot to see that trade.</p>${tradeScatter(rows.map((r) => r.t))}</section>
+    <section class="panel wide"><h2>The trades</h2><p class="sub">Each side's bars are a running total: every asset it got (green) or gave (red) moves it, and the last bar is where it ended up. Picks count at what their slot usually gives, whoever they became.</p>
+      <div class="tlist">${shown.map((r) => tradeCardHtml(r.t)).join('') || '<p class="note">No trades match.</p>'}</div>
+      ${rows.length > shown.length ? `<button class="more" data-more="1">Show more (${(rows.length - shown.length).toLocaleString()} left)</button>` : ''}</section>`;
+}
+
+function render() { renderControls(); renderBoard(); renderCard(); renderHits(); renderTrades(); renderHonors(); renderLincoln(); persist(); }
 
 function route() {
   const hash = location.hash.slice(1);
-  const view = ['methods', 'hits', 'honors', 'lincoln'].includes(hash) ? hash : 'board';
-  for (const name of ['board', 'hits', 'honors', 'lincoln', 'methods']) {
+  const view = ['methods', 'hits', 'trades', 'honors', 'lincoln'].includes(hash) ? hash : 'board';
+  for (const name of ['board', 'hits', 'trades', 'honors', 'lincoln', 'methods']) {
     document.getElementById(`view-${name}`).hidden = view !== name;
     document.getElementById(`tab-${name}`).setAttribute('aria-current', view === name ? 'page' : 'false');
   }
@@ -644,6 +764,13 @@ document.getElementById('view-lincoln').addEventListener('click', (e) => {
   const target = e.target.closest('[data-gm]'); if (target) location.hash = slug(target.dataset.gm);
 });
 document.getElementById('view-lincoln').addEventListener('keydown', (e) => { const target = e.target.closest('[data-gm]'); if (target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = slug(target.dataset.gm); } });
+document.getElementById('ctl-tsearch').addEventListener('input', (e) => { state.tsearch = e.target.value; state.tshow = 25; state.tfocus = null; renderTrades(); });
+const focusTrade = (id) => { state.tfocus = id; renderTrades(); document.getElementById(`trade-${id}`).scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+document.getElementById('view-trades').addEventListener('click', (e) => {
+  const dot = e.target.closest('[data-tid]'); if (dot) { focusTrade(Number(dot.dataset.tid)); return; }
+  if (e.target.closest('[data-more]')) { state.tshow += 25; renderTrades(); }
+});
+document.getElementById('view-trades').addEventListener('keydown', (e) => { const dot = e.target.closest('[data-tid]'); if (dot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusTrade(Number(dot.dataset.tid)); } });
 window.addEventListener('hashchange', route);
 document.getElementById('weights').innerHTML = D.weights.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
 render(); route();

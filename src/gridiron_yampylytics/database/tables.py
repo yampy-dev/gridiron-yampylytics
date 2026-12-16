@@ -549,6 +549,22 @@ def create_duckdb_tables(
         )
         tables_created += 1
 
+    # nflverse.pfr_rosters (PFR team rosters with season AV; one row per player per team per season)
+    if (data_dir / "nflverse" / "pfr_rosters.csv").exists():
+        create_table_with_indexes(
+            con,
+            "nflverse",
+            "pfr_rosters",
+            data_dir / "nflverse" / "pfr_rosters.csv",
+            primary_key=None,  # Includes PFR's "Team Total" rows (no player id)
+            indexes=[
+                ("idx_pfrrosters_yamplayer", "yamplayer_id"),
+                ("idx_pfrrosters_pfr", "pfr_player_id"),
+                ("idx_pfrrosters_season_team", "season, nfl"),
+            ],
+        )
+        tables_created += 1
+
     # nflverse.ff_rankings (no natural single key — rankings snapshot)
     if (data_dir / "nflverse" / "ff_rankings.csv").exists():
         create_table_with_indexes(

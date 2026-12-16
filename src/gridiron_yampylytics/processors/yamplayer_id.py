@@ -815,6 +815,20 @@ def hydrate_trades(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
     return df
 
 
+def hydrate_pfr_rosters(con: duckdb.DuckDBPyConnection, df) -> 'pd.DataFrame':
+    """Hydrate PFR team rosters (season AV) with yamplayer_ids via pfr_player_id.
+
+    PFR's "Team Total" rows have no player id and stay unmatched.
+
+    :param con: DuckDB connection with unified_players loaded
+    :param df: Pandas DataFrame of pfr_rosters data
+    :return: DataFrame with yamplayer_id column added
+    """
+    unified = con.execute("SELECT pfr_id, yamplayer_id FROM unified_players WHERE pfr_id IS NOT NULL").df()
+    df['yamplayer_id'] = df['pfr_player_id'].map(unified.drop_duplicates('pfr_id').set_index('pfr_id')['yamplayer_id'])
+    return df
+
+
 def apply_yamplayer_ids_to_datasets(
     con: duckdb.DuckDBPyConnection,
     base_dir: Path,
@@ -844,6 +858,7 @@ def apply_yamplayer_ids_to_datasets(
         'depth_charts_modern.csv': hydrate_depth_charts,
         'ff_playerids.csv': hydrate_ff_playerids,
         'trades.csv': hydrate_trades,
+        'pfr_rosters.csv': hydrate_pfr_rosters,
         'players.csv': hydrate_players,
         'nextgen_stats.csv': hydrate_nextgen_stats,
         'rosters_weekly.csv': hydrate_rosters_weekly,
