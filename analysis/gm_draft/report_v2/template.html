@@ -383,7 +383,7 @@ const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
 const yamps = (x, digits = 1) => `${fmt(x, digits)} ${M.short}`;  // A value in the chosen metric's units
-const gmInfo = Object.fromEntries(D.gms.map(([name, teams, first, last, drafts, picks, trades]) => [name, { name, teams, first, last, drafts, picks, trades }]));
+const gmInfo = Object.fromEntries(D.gms.map(([name, teams, first, last, drafts, picks, trades, current]) => [name, { name, teams, first, last, drafts, picks, trades, current, span: `${first}–${current ? 'now' : last}` }]));  // span: years in charge, 'now' if he ran the next draft too
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report-v2') || '{}'); } catch { return {}; } })();
 const state = { metric: RAW.metrics[saved.metric] ? saved.metric : 'madden', tsort: 'lopsided', tsearch: '', tfocus: null, tshow: 25, kind: saved.kind || 'shrunk', scope: saved.scope || 'total', pview: saved.pview || 'all', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
@@ -434,7 +434,7 @@ function renderBoard() {
     const part = (v, cls) => `<td class="r num ${cls}"><span class="${v[0] >= 0 ? 'plus' : 'minus'}">${fmt(v[0], 1)}</span> <span class="chip ${tier(v[3])}">${v[3]}</span></td>`;
     return `<tr tabindex="0" data-gm="${esc(name)}" aria-selected="${name === state.selected}">`
       + `<td class="r"><span class="rank">${s[3]}</span></td>`
-      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
+      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.span} · ${g.drafts} drafts</div></td>`
       + `<td class="range-cell hide-sm">${rangeSvg(s[0], s[1], s[2], min, max)}</td>`
       + `<td class="r num">${fmt(s[0])}</td>${part(d, '')}${part(t, 'hide-sm')}`
       + (M.hasPt ? `<td class="r hide-sm"><span class="chip ${tier(pr)}" title="Rank with quality left out (playing time and position price only)">${pr ?? '–'}</span></td>` : '') + '</tr>';
@@ -491,7 +491,7 @@ function renderCard() {
     + `<td class="r num ${p[gi] >= 0 ? 'plus' : 'minus'}"${p[P.traded] ? ` title="${esc(p[P.traded])}"` : ''}>${fmt(p[gi], 1)}${p[P.traded] ? ' ↔' : ''}</td>${M.hasPt ? `<td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td>` : ''}</tr>`).join('');
   document.getElementById('card').innerHTML = `
     <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
-      <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
+      <span class="gm-sub">${esc(g.teams)} · ${g.span} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
     <div class="verdict"><span class="big">#${s[3]}</span><span class="gm-sub">of ${N}</span><span class="num">${yamps(s[0], 2)} per draft (${fmt(s[1], 1)} to ${fmt(s[2], 1)})</span><span class="pill ${verdict[0]}">${verdict[1]}</span></div>
     <div class="section"><h3>Where it comes from</h3>
       ${parts.map(([label, v]) => `<div class="lens-row"><span>${label}</span>${partBar(v, lim)}<span class="num ${v[0] >= 0 ? 'plus' : 'minus'}">${fmt(v[0], 1)}</span></div>`).join('')}
@@ -581,7 +581,7 @@ function renderHonors() {
   const tableRows = rows.map(([name, h], i) => {
     const g = gmInfo[name];
     return `<tr tabindex="0" data-gm="${esc(name)}"><td class="r"><span class="rank">${i + 1}</span></td>`
-      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
+      + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.span} · ${g.drafts} drafts</div></td>`
       + `<td class="range-cell hide-sm">${honorBar(h[off + 3], perDraft(name, h[off + 4]), perDraft(name, h[off + 5]), lim)}</td>`
       + `<td class="r num">${fmt(h[off + 3])}</td><td class="r num">${h[off]}</td><td class="r num hide-sm">${h[off + 1].toFixed(1)}</td>`
       + `<td class="r num hide-sm">${pb ? h[12] : h[13]}</td></tr>`;
@@ -662,7 +662,7 @@ function renderLincoln() {
   const lim = Math.max(...rows.map((r) => Math.max(Math.abs(r[LF.typLo]), Math.abs(r[LF.typHi]))));
   const body = sorted.map((r) => {
     const g = gmInfo[r[LF.gm]], [cls, text] = LINCOLN_LABEL[r[LF.label]];
-    return `<tr tabindex="0" data-gm="${esc(r[LF.gm])}" aria-selected="${r[LF.gm] === state.selected}"><td><div class="gm-name">${esc(r[LF.gm])}</div><div class="gm-sub">${esc(g ? g.teams : '')} · ${g ? `${g.first}–${g.last}` : ''}<br>best: ${esc(r[LF.best])}</div></td>`
+    return `<tr tabindex="0" data-gm="${esc(r[LF.gm])}" aria-selected="${r[LF.gm] === state.selected}"><td><div class="gm-name">${esc(r[LF.gm])}</div><div class="gm-sub">${esc(g ? g.teams : '')} · ${g ? `${g.span}` : ''}<br>best: ${esc(r[LF.best])}</div></td>`
       + `<td class="r"><span class="rank">${r[LF.typRank]}</span></td><td class="range-cell hide-sm">${rangeSvg(r[LF.typ], r[LF.typLo], r[LF.typHi], -lim, lim)}</td>`
       + `<td><span class="pill ${cls}">${text}</span></td>`
       + `<td class="r num">${r[LF.full]}</td><td class="r num hide-sm">${r[LF.woBest]}</td><td class="r num hide-sm">${r[LF.capRank]}</td>`

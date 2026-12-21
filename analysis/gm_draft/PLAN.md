@@ -112,6 +112,12 @@ snapshot; worth a note on the page. Not changing it yet.
 longer and had more picks to spend. Add a normalized view next to the totals (separate columns or a
 switch, both kept): per season in charge, and per unit of draft capital spent (the expected value of
 the picks they actually used, after trades).
+*Update 12/20:* the board is already per draft (per season in charge), which covers term length.
+Per capital is **parked until cap spending comes in**: capital is already in each pick's expectation, so
+dividing by it again measures efficiency on top of efficiency, and once trades enter, every way of
+counting capital (given vs. spent) rewards or punishes a trading style apart from how good the trades
+were. With cap spending, the denominator becomes total resources (picks plus cap dollars) and trades
+just move resources inside it, so "return on everything he had" works cleanly.
 
 **I2. A metric switch at the top: Madden, AV, WAR.** Compute every performance metric as its own
 full version and let the page switch between them, rather than blending them into one. Before

@@ -155,6 +155,19 @@ def trade_lists() -> tuple[list[list], dict[str, list[list]]]:
     return shared, numbers
 
 
+def current_gms(last_scored: int) -> set[str]:
+    """Who had the final say in the draft after the last one scored, so still in the job.
+
+    The last scored draft is the last complete season's (D13), so a GM still in charge would otherwise read as
+    "2021-2025", as if he'd left.
+
+    :param last_scored: The last draft year scored
+    :return: Names with the final say in that next draft
+    """
+    attribution = pd.read_csv(REPORT_DIR.parents[2] / 'data' / 'reference' / 'draft_gms.csv')
+    return set(attribution.loc[attribution['draft_year'] == last_scored + 1, 'final_say'])
+
+
 def honor_rows(executives: list[str]) -> dict[str, list]:
     """Pro Bowl and All-Pro totals for each leaderboard GM.
 
@@ -215,7 +228,10 @@ def build() -> Path:
     for metric, board in boards.items():
         if set(board['executive']) != set(table['executive']):
             raise ValueError(f"{metric}'s scoreboard has different GMs")
-    gms = table[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
+    gms = table[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].copy()
+    last_scored = int(gms['last_draft'].max())  # Still in charge: ran the last scored draft and the one after it
+    gms['current'] = (gms['executive'].isin(current_gms(last_scored)) & gms['last_draft'].eq(last_scored)).astype(int)
+    gms = gms.values.tolist()
     weights = pd.read_csv(OUTPUT_DIR / WEIGHTS_VERSION / 'position_weights.csv')
     trades, trade_numbers = trade_lists()
     metrics = {metric: {'board': board_rows(boards[metric]), 'picks': metric_picks(spec['version']),
