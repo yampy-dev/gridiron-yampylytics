@@ -61,6 +61,7 @@ data/nflverse/
 data/yas/
 data/raw/
 data/madden/
+data/pfr/
 src/cached_data/
 
 # Large per-season exports from analysis/gm_draft/run.py --export-seasons

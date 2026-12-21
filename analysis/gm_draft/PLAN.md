@@ -32,6 +32,9 @@ did you pay, what did you get, and what should you have gotten for that price?*
 | D10 | Front seven split by role: edge rusher (ED), interior (DI), off-ball linebacker (LB), each with its own salary market (OTC ED / IDL / LB) and starter count (2 / 2 / 2) | Built 12/11 as `--front-seven split` (label `_edge`, `sql/00b_front_seven.sql`). Role from PFF (career label), then contract, then depth-chart scheme (88% agreement with PFF), then roster label. Share of front-seven playing time by source: 2011+ ~98% PFF; 2006-10 59% PFF / 38% scheme; 2001-05 16% PFF / 74% scheme; 2000 mostly his scheme role from later seasons. Weights: ED 1.42, DI 1.26, LB 0.86 (was DL 1.39, LB 0.65). Biggest pick changes are 3-4 pass rushers (Suggs, T.J. Watt, Kerrigan, Hali, Matthews +5 to +8). Madden is re-graded within these groups in the value measure (D11) |
 | D9 | Per-season AV by stint (was Q3): AV with the drafting team spread over his drafting-team seasons, the rest of his career AV over everything after | Decided 12/10. Keeps Houston-Watson out of Cleveland. Undrafted players fall back to Madden |
 | D11 | The one season value (was Q2): **value = salary weight × playing time × quality**, "how good he was, adjusted for whether he made the field". Quality (1.0 = an average starter at his position that season, 0 = replacement) = average of Madden (re-graded within our groups) and a second opinion: AV on the drafting team, else EPA for QBs, else Madden alone | Decided 12/11, built as `--measure value` (`sql/02a_value_quality.sql`; `--quality madden` for Madden alone). EPA only for QBs: per-play EPA agrees with Madden/AV at 0.35-0.48 for QBs but 0.04-0.16 for RB/WR/TE. AV after the drafting team isn't used until we have season-level AV (then AV becomes a toggle again, D5). Share of playing time by second opinion: AV 41%, EPA 1%, Madden alone 58%. Every reading capped at 3× an average starter |
+| D12 | **Season AV as its own metric** (one of the page's choices with Madden and, later, WAR; see I2): PFR's AV for each season with each team, as is. No playing-time multiplier (AV already counts it) and no salary weight (AV splits credit by position its own way; readers see "by PFR's measure") | Decided 12/20 (Shay), built as `--measure season_av --position-value none --expected-by slot_position` (`sql/02a_season_av.sql`). Data: `pfr.season_av`, 2000–2025 from nflverse pfr_rosters (2002–21), theedgepredictor (2000–01, 2022–24; matches nflverse on 99.9% of shared rows) and PFR roster exports by hand (2025); loader `download-pfr-av` / `process-pfr-av`. First run vs the Madden-based version (both through 2025): GM rank corr 0.967, pick corr 0.947, same top four. AV rates non-QB stars higher relative to QBs than the salary market does (Kelce, Wayne, Wagner) |
+| D13 | **Complete seasons only**: runs stop at the last finished season (2025 now), not the partial current one | Decided 12/20 (Shay). Until then `last_season` defaulted to the latest season in the weekly rosters (2026 through week 8). `--last-season 2025` adds `_thru2025` to the label, so older versions stay. Effect on the Madden-based version: GM rank corr 0.994 |
+| D14 | **Each metric in its own units, never converted**: AV in AV, WAR in WAR, the Madden-based measure in Yamps. The page shows one metric at a time: a switch, kept across every tab and page, changes the whole page (board, picks, trades) and its units together. Any cross-metric comparison gets its own page (ranks, not units) | Decided 12/20 (Shay). The metrics are different analyses of a player's worth (AV rewards playing time: a lineman who starts every game scores well even if he's bad), not currencies of one shared worth, so writing one in another's units would claim a common standard that doesn't exist. Their zero points differ too (WAR and Yamps: replacement level; AV: nothing, so a part-time backup still earns 1–2). A Yamp is the Madden-based measure's unit, not a house currency (name kept "for now"; millimadden was floated) |
 
 ## Open questions
 
@@ -102,6 +105,32 @@ change together. Probably small effect; worth trying once the one-value table ex
 **Q4. Expected value for young picks** counts only what comparable picks delivered *so far*, so a
 trade of recent picks looks cheap now and gets more expensive as they mature. Fine as an accounting
 snapshot; worth a note on the page. Not changing it yet.
+
+## Ideas for later (Shay, 12/20)
+
+**I1. GMs with longer or shorter terms, and more or less capital.** Totals favor GMs who stayed
+longer and had more picks to spend. Add a normalized view next to the totals (separate columns or a
+switch, both kept): per season in charge, and per unit of draft capital spent (the expected value of
+the picks they actually used, after trades).
+
+**I2. A metric switch at the top: Madden, AV, WAR.** Compute every performance metric as its own
+full version and let the page switch between them, rather than blending them into one. Before
+building it, review how each metric's season value is generated so each recipe is as reasonable
+as it can be. Each metric needs its own route to the same units:
+- Madden rates how good, so it's multiplied by playing time and by position price.
+- AV already includes playing time and splits team credit by position with fixed shares (OL get
+  5/11 of the offense), so it's divided by an average starter's AV at the position (which cancels
+  AV's own position split) and then multiplied by position price.
+- WAR (PFF, from about 2006) already includes playing time *and* position, so neither multiplier
+  applies; it's converted straight to our units. A WAR board would show PFF's view of what positions
+  are worth instead of the market's. Check PFF's terms before WAR-based numbers go on the public page.
+
+**I3. Once WAR is in (later, after this is finished):** WAR by position drafted; WAR added by
+replacing a starter; WAR as another way to say what each draft slot is worth.
+
+**Radar (12/20):** the Pro Bowl tab (`pro_bowls.py`) still reads `output/plays`, a run through the partial
+2026 season. 2026 picks have no honors yet, so only active GMs' per-draft honors shift slightly. Point it at a
+run through 2025 when convenient.
 
 ## Steps
 

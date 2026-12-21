@@ -35,7 +35,12 @@ import numpy as np
 import pandas as pd
 
 ANALYSIS_DIR = Path(__file__).resolve().parent
-BASES = {'playing_time': 'plays_market', 'av': 'av', 'madden': 'madden', 'value': 'value_market_tenure_split_edge_blend_control_credit'}
+BASES = {
+    'playing_time': 'plays_market', 'av': 'av', 'madden': 'madden', 'value': 'value_market_tenure_split_edge_blend_control_credit',
+    # The page's two metrics (D12-D14)
+    'value_thru2025': 'value_market_tenure_split_edge_blend_control_credit_thru2025',
+    'season_av_thru2025': 'season_av_slot_position_tenure_split_edge_blend_control_credit_thru2025',
+}
 TRIM = 0.10
 DIAL = [0.0, 0.05, 0.10, 0.15, 0.20, 0.25]
 CAP_PERCENTILES = (0.05, 0.95)
@@ -52,6 +57,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Steady pickers vs home-run hitters")
     parser.add_argument('--credit-type', default='final_say', choices=['final_say', 'gm_title'])
     parser.add_argument('--min-drafts', type=int, default=4, help="GMs ranked and labeled (others still scored)")
+    parser.add_argument('--bases', nargs='+', choices=list(BASES), default=list(BASES),
+                        help="Bases to score (default: all)")
     return parser.parse_args()
 
 
@@ -205,7 +212,8 @@ if __name__ == '__main__':
     settings = parse_args()
     output_dir = ANALYSIS_DIR / 'output' / 'mrs_lincoln'
     output_dir.mkdir(parents=True, exist_ok=True)
-    for base, folder in BASES.items():
+    for base in settings.bases:
+        folder = BASES[base]
         outcomes = pd.read_csv(ANALYSIS_DIR / 'output' / folder / 'pick_outcomes.csv')
         result = rank_and_label(gm_rows(outcomes, settings.credit_type), settings.min_drafts)
         result.round(4).to_csv(output_dir / f'{base}.csv', index=False)

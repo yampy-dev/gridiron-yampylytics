@@ -1,12 +1,14 @@
-"""Build the redesigned GM draft report page (one season value, in Yamps) from the committed results.
+"""Build the GM draft report page, with a switch between metrics (Madden-based in Yamps, PFR's AV), from the results.
 
-Usage (from the repo root, after run.py, scoreboard.py, mrs_lincoln.py and pro_bowls.py):
+Usage (from the repo root, after run.py for each metric, scoreboard.py --metric madden / av, mrs_lincoln.py
+and pro_bowls.py):
     uv run python analysis/gm_draft/report_v2/build_report.py
 
-Reads output/scoreboard (the leaderboard), the value run (picks, their ingredients, trades and trade
-charges), the playing-time comparison run, output/pro_bowls and output/mrs_lincoln/value.csv, packs
-them into one JSON blob and writes report_v2/gm_draft_report.html from template.html. The original
-page (report/) is left as it was.
+For each metric in METRICS it reads output/scoreboard/scoreboard_<metric>.csv, the metric's run (picks, their
+grades, trades and trade charges) and output/mrs_lincoln/<base>.csv; plus output/pro_bowls. What every metric
+shares (GMs, who each pick was, the shape of each trade, honors) is stored once and each metric adds only its
+numbers, so a metric costs a fraction of the page; the page puts them back together for the metric chosen.
+Writes report_v2/gm_draft_report.html from template.html. The original page (report/) is left as it was.
 """
 import json
 import sys
@@ -15,115 +17,142 @@ import pandas as pd
 
 REPORT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = REPORT_DIR.parent / 'output'
-VALUE_VERSION = 'value_market_tenure_split_edge_blend_control_credit'
+METRICS = {  # The page's metric switch (D12-D14): each in its own units, complete seasons only (D13)
+    'madden': {'version': 'value_market_tenure_split_edge_blend_control_credit_thru2025',
+               'lincoln': 'value_thru2025'},
+    'av': {'version': 'season_av_slot_position_tenure_split_edge_blend_control_credit_thru2025',
+           'lincoln': 'season_av_thru2025'},
+}
+WEIGHTS_VERSION = METRICS['madden']['version']
 CREDIT = 'final_say'
 PARTS = ['total', 'drafts', 'trades']
 
 
 def board_rows(table: pd.DataFrame) -> dict[str, dict]:
-    """Leaderboard numbers per GM: each part raw and shrunk, plus the playing-time-only ranks.
+    """Leaderboard numbers per GM: each part raw and shrunk, plus the playing-time-only ranks where the metric has them.
 
-    :param table: output/scoreboard/scoreboard.csv
-    :return: {gm: {'total': {'raw': [score, low, high, rank], 'shrunk': [...]}, ..., 'pt': {...}}}
+    :param table: output/scoreboard/scoreboard_<metric>.csv
+    :return: {gm: {'total': {'raw': [score, low, high, rank], 'shrunk': [...]}, ..., 'pt': {...} or None}}
     """
+    has_pt = 'pt_total_raw_rank' in table
     rows = {}
     for record in table.to_dict('records'):
         row = {}
         for part in PARTS:
             row[part] = {kind: [record[f'{part}_{kind}{suffix}'] for suffix in ('', '_ci90_low', '_ci90_high', '_rank')]
                          for kind in ('raw', 'shrunk')}
-        row['pt'] = {f'{part}_{kind}': record[f'pt_{part}_{kind}_rank'] for part in ('total', 'drafts') for kind in ('raw', 'shrunk')}
+        pt_keys = [f'{part}_{kind}' for part in ('total', 'drafts') for kind in ('raw', 'shrunk')]
+        row['pt'] = {key: record[f'pt_{key}_rank'] for key in pt_keys} if has_pt else None
         rows[record['executive']] = row
     return rows
 
 
-def pick_rows() -> list[list]:
-    """Every pick since 2000: value over expected, what it got and was expected, its ingredients and honors.
+def shared_picks(version: str) -> list[list]:
+    """What every metric agrees on about each pick: who, when, where, honors, and any trade away.
 
-    over is the pick's line on the GM's ledger (what adds up to his drafts score); grade is the pick
-    all told (08_pick_grades.sql), which differs only for a player the drafting team traded away: the
-    seasons he gave before the trade plus his share of what the trade brought back.
-
-    :return: [gm, year, round, pick, team, player, position, over, got, expected, seasons, playing time,
-              quality, probowls, allpro, probowls_over, allpro_over, grade, traded note, team-only grade]
+    :param version: Any metric's run (the picks and trades are the same in all of them)
+    :return: [gm, year, round, pick, team, player, position, probowls, allpro, probowls_over, allpro_over,
+              traded to, season traded, what the trade brought back] per pick, by year and pick
     """
-    outcomes = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_outcomes.csv').set_index('pick_id')
+    outcomes = pd.read_csv(OUTPUT_DIR / version / 'pick_outcomes.csv')
+    outcomes = outcomes.sort_values(['draft_year', 'pick']).set_index('pick_id')
     picks = outcomes[[CREDIT, 'draft_year', 'round', 'pick', 'franchise', 'player', 'position']].copy()
-    picks['over'] = outcomes['seasons_over_expected'].round(2)
-    picks['got'] = outcomes['seasons_with_team'].round(2)
-    picks['expected'] = outcomes['seasons_expected'].round(2)
-    ingredients = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_ingredients.csv').set_index('pick_id')
-    for column in ('seasons', 'playing_time', 'quality'):
-        picks[column] = ingredients[column].reindex(picks.index)
     honors = pd.read_csv(OUTPUT_DIR / 'pro_bowls' / 'pick_honors.csv').set_index('pick_id')
     for column in ('probowls', 'allpro', 'probowls_over', 'allpro_over'):
         picks[column] = honors[column].reindex(picks.index).round(2)
-    grades = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'pick_grades.csv').set_index('pick_id')
-    picks['grade'] = grades['pick_grade'].reindex(picks.index).fillna(picks['over']).round(2)
-    picks['traded'] = traded_notes(outcomes, grades).reindex(picks.index)
-    picks['team_only'] = grades['team_only_grade'].reindex(picks.index).fillna(picks['over']).round(2)
-    picks = picks.sort_values(['draft_year', 'pick']).astype(object).where(picks.notna(), None)
-    return picks.reset_index(drop=True).values.tolist()
-
-
-def traded_notes(outcomes: pd.DataFrame, grades: pd.DataFrame) -> pd.Series:
-    """For each pick whose player the drafting team traded away: what the pick got, in words.
-
-    :param outcomes: pick_outcomes.csv indexed by pick_id
-    :param grades: pick_grades.csv indexed by pick_id
-    :return: Note text per pick_id
-    """
-    ledger = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'trade_ledger.csv')
+    grades = pd.read_csv(OUTPUT_DIR / version / 'pick_grades.csv').set_index('pick_id')
+    ledger = pd.read_csv(OUTPUT_DIR / version / 'trade_ledger.csv')
     received = ledger[ledger['direction'] == 'in'].groupby(['trade_id', 'franchise'])['asset'].agg('; '.join)
-    notes = {}
-    for pick_id, grade in grades.iterrows():
-        pick = outcomes.loc[pick_id]
-        got_back = received.get((grade['trade_id'], pick['franchise']), 'nothing')
-        share = '' if grade['share'] > 0.995 else f" ({grade['share']:.0%} of it, shared with the others he was traded with)"
-        notes[pick_id] = (f"Traded to {pick['traded_to']} in {int(pick['traded_in_season'])}: {grade['before_trade']:.1f} before the trade, "
-                          f"{grade['return_share']:+.1f} back{share}, net of any picks sent with him, for {got_back}. On the GM's own ledger the pick is "
-                          f"instead credited what he projected to keep doing ({pick['trade_credit']:.1f}), so {pick['seasons_over_expected']:+.1f}. "
-                          f"Counting only his seasons with them: {grade['team_only_grade']:+.1f}.")
-    return pd.Series(notes, dtype=object)
+    traded = grades.index.intersection(picks.index)
+    picks['traded_to'] = outcomes.loc[traded, 'traded_to'].reindex(picks.index)
+    picks['traded_in'] = outcomes.loc[traded, 'traded_in_season'].reindex(picks.index)
+    keys = zip(grades.loc[traded, 'trade_id'], outcomes.loc[traded, 'franchise'])
+    got_back = pd.Series([received.get(key, 'nothing') for key in keys], index=traded, dtype=object)
+    picks['got_back'] = got_back.reindex(picks.index)
+    picks = picks.astype(object).where(picks.notna(), None)
+    return picks.values.tolist()
 
 
-def trade_list() -> list[list]:
-    """Every trade with each side's assets valued one by one, for the Trades tab and its waterfalls.
+def metric_picks(version: str) -> list[list]:
+    """One metric's numbers for each pick, in shared_picks order.
 
-    A received pick is valued at its slot (the drafted player, if any, is named but not counted); a received
-    player at what he did for the team; a player traded away at his charge. The page words the notes, so
-    each asset only carries what it needs: 1 for a future pick, or [actual, projected, seasons of control]
-    for a player traded away (seasons null when there were no seasons before the trade to project from).
+    over is the pick's line on the GM's ledger (what adds up to his drafts score); grade is the pick all
+    told (08_pick_grades.sql), which differs only for a player the drafting team traded away: the seasons
+    he gave before the trade plus his share of what the trade brought back. The last four explain that.
 
-    :return: [[trade_id, date, [[team, gm, net, [[direction, type, label, value, detail], ...]], ...]], ...]
+    :param version: The metric's run
+    :return: [over, got, expected, seasons, playing time, quality, grade, team-only grade,
+              before the trade, share of the return, share, credited on the GM's ledger] per pick
     """
-    ledger = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'trade_ledger.csv')
-    charges = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'trade_charges.csv')
-    charges = charges.drop_duplicates(['trade_id', 'player']).set_index(['trade_id', 'player'])
-    def detail(row: pd.Series) -> object:
-        """What the page needs to explain one asset's value.
+    outcomes = pd.read_csv(OUTPUT_DIR / version / 'pick_outcomes.csv')
+    outcomes = outcomes.sort_values(['draft_year', 'pick']).set_index('pick_id')
+    picks = pd.DataFrame(index=outcomes.index)
+    picks['over'] = outcomes['seasons_over_expected'].round(2)
+    picks['got'] = outcomes['seasons_with_team'].round(2)
+    picks['expected'] = outcomes['seasons_expected'].round(2)
+    ingredients_path = OUTPUT_DIR / version / 'pick_ingredients.csv'  # Madden-based only: playing time x quality
+    ingredients = pd.read_csv(ingredients_path).set_index('pick_id') if ingredients_path.exists() else pd.DataFrame()
+    for column in ('seasons', 'playing_time', 'quality'):
+        picks[column] = ingredients[column].reindex(picks.index) if column in ingredients else None
+    grades = pd.read_csv(OUTPUT_DIR / version / 'pick_grades.csv').set_index('pick_id').reindex(picks.index)
+    picks['grade'] = grades['pick_grade'].fillna(picks['over']).round(2)
+    picks['team_only'] = grades['team_only_grade'].fillna(picks['over']).round(2)
+    picks['before'] = grades['before_trade'].round(2)
+    picks['return_share'] = grades['return_share'].round(2)
+    picks['share'] = grades['share'].round(3)
+    picks['credit'] = outcomes['trade_credit'].where(grades['pick_grade'].notna()).round(2)
+    return picks.astype(object).where(picks.notna(), None).values.tolist()
 
-        :param row: One trade_ledger row
-        :return: 1, a list of charge numbers, or None
-        """
-        if row['asset_type'] == 'pick':
-            return 1 if row['future_pick'] else None
-        key = (row['trade_id'], row['asset'])
-        if row['direction'] == 'in' or key not in charges.index:
-            return None
-        charge = charges.loc[key]
-        return [round(charge['actual'], 2), round(charge['projected'], 2), None if pd.isna(charge['span']) else int(charge['span'])]
-    ledger['detail'] = ledger.apply(detail, axis=1)
-    ledger['value'] = ledger['value'].round(2)
-    trades = []
-    for (trade_id, date), trade in ledger.groupby(['trade_id', 'trade_date'], sort=False):
-        sides = []
+
+def trade_lists() -> tuple[list[list], dict[str, list[list]]]:
+    """Every trade: its shape once (teams, GMs, assets), and each metric's values for it.
+
+    The trade ledgers of all metrics have the same rows in the same order (checked here), so the shape is
+    shared and each metric only carries numbers. A received pick is valued at its slot (the drafted player,
+    if any, is named but not counted); a received player at what he did for the team; a player traded away
+    at his charge, explained by [actual, projected, seasons of control] (seasons null when there were no
+    seasons before the trade to project from). The page sorts each side's assets by value.
+
+    :return: shared [[trade_id, date, [[team, gm, [[direction, type, label, future pick 1/0], ...]], ...]], ...]
+             by date, and {metric: [[[net, [[value, charge detail or None], ...]], ...per side], ...per trade]} in the same order
+    """
+    keys = ['trade_id', 'franchise', 'direction', 'asset_type', 'asset']
+    ledgers = {metric: pd.read_csv(OUTPUT_DIR / spec['version'] / 'trade_ledger.csv')
+               for metric, spec in METRICS.items()}
+    first = next(iter(ledgers.values()))
+    for metric, ledger in ledgers.items():
+        if not ledger[keys].astype(str).equals(first[keys].astype(str)):
+            raise ValueError(f"{metric}'s trade ledger doesn't line up with the others")
+    order = first.reset_index().sort_values(['trade_date', 'index'], kind='stable')['index']  # Date, then ledger order
+    shared, numbers = [], {metric: [] for metric in METRICS}
+    details = {}
+    for metric, spec in METRICS.items():
+        charges = pd.read_csv(OUTPUT_DIR / spec['version'] / 'trade_charges.csv').drop_duplicates(['trade_id', 'player'])
+        details[metric] = {}
+        for row in charges.to_dict('records'):
+            span = None if pd.isna(row['span']) else int(row['span'])
+            details[metric][(row['trade_id'], row['player'])] = [round(row['actual'], 2), round(row['projected'], 2), span]
+    ordered = first.loc[order]
+    for trade_id, trade in ordered.groupby('trade_id', sort=False):
+        sides, side_numbers = [], {metric: [] for metric in METRICS}
         for team, side in trade.groupby('franchise', sort=False):
-            side = side.sort_values('value', ascending=False)
-            assets = side[['direction', 'asset_type', 'asset', 'value', 'detail']].values.tolist()
-            sides.append([team, side[CREDIT].iloc[0], round(side['value'].sum(), 2), assets])
-        trades.append([int(trade_id), date, sides])
-    return sorted(trades, key=lambda trade: trade[1])
+            assets = []
+            for row in side.to_dict('records'):
+                future = int(bool(row['future_pick'])) if row['asset_type'] == 'pick' else 0
+                assets.append([row['direction'], row['asset_type'], row['asset'], future])
+            sides.append([team, side[CREDIT].iloc[0], assets])
+            for metric, ledger in ledgers.items():
+                rows = ledger.loc[side.index]
+                values = []
+                for row in rows.to_dict('records'):
+                    charged = row['asset_type'] == 'player' and row['direction'] == 'out'
+                    detail = details[metric].get((row['trade_id'], row['asset'])) if charged else None
+                    values.append([round(row['value'], 2), detail])
+                side_numbers[metric].append([round(rows['value'].sum(), 2), values])
+        shared.append([int(trade_id), trade['trade_date'].iloc[0], sides])
+        for metric in METRICS:
+            numbers[metric].append(side_numbers[metric])
+    return shared, numbers
 
 
 def honor_rows(executives: list[str]) -> dict[str, list]:
@@ -149,12 +178,13 @@ LINCOLN_FIELDS = [
 ]
 
 
-def lincoln_rows() -> list[list]:
-    """The steady-vs-home-run view on the value (ranked GMs only), from mrs_lincoln.py.
+def lincoln_rows(base: str) -> list[list]:
+    """The steady-vs-home-run view for one metric (ranked GMs only), from mrs_lincoln.py.
 
+    :param base: The metric's mrs_lincoln base
     :return: [row per GM in LINCOLN_FIELDS order]
     """
-    table = pd.read_csv(OUTPUT_DIR / 'mrs_lincoln' / 'value.csv')
+    table = pd.read_csv(OUTPUT_DIR / 'mrs_lincoln' / f'{base}.csv')
     return table[table['trimmed_shrunk_rank'].notna()][LINCOLN_FIELDS].values.tolist()
 
 
@@ -176,15 +206,23 @@ def clean(value: object) -> object:
 
 
 def build() -> Path:
-    """Write the report page with the data embedded.
+    """Write the report page with the data embedded: shared parts once, each metric's numbers separately.
 
     :return: Path of the written page
     """
-    table = pd.read_csv(OUTPUT_DIR / 'scoreboard' / 'scoreboard.csv')
+    boards = {metric: pd.read_csv(OUTPUT_DIR / 'scoreboard' / f'scoreboard_{metric}.csv') for metric in METRICS}
+    table = boards['madden']
+    for metric, board in boards.items():
+        if set(board['executive']) != set(table['executive']):
+            raise ValueError(f"{metric}'s scoreboard has different GMs")
     gms = table[['executive', 'teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']].values.tolist()
-    weights = pd.read_csv(OUTPUT_DIR / VALUE_VERSION / 'position_weights.csv')
-    data = {'gms': gms, 'board': board_rows(table), 'picks': pick_rows(), 'tradeList': trade_list(),
-            'honors': honor_rows(table['executive'].tolist()), 'lincoln': lincoln_rows(),
+    weights = pd.read_csv(OUTPUT_DIR / WEIGHTS_VERSION / 'position_weights.csv')
+    trades, trade_numbers = trade_lists()
+    metrics = {metric: {'board': board_rows(boards[metric]), 'picks': metric_picks(spec['version']),
+                        'trades': trade_numbers[metric], 'lincoln': lincoln_rows(spec['lincoln'])}
+               for metric, spec in METRICS.items()}
+    data = {'gms': gms, 'picks': shared_picks(WEIGHTS_VERSION), 'trades': trades, 'metrics': metrics,
+            'honors': honor_rows(table['executive'].tolist()),
             'weights': weights[['grp', 'market_weight']].values.tolist()}
     blob = json.dumps(clean(data), separators=(',', ':'), allow_nan=False)
     template = (REPORT_DIR / 'template.html').read_text(encoding='utf-8')

@@ -184,7 +184,8 @@ def create_duckdb_tables(
     con.execute("CREATE SCHEMA IF NOT EXISTS yas")
     con.execute("CREATE SCHEMA IF NOT EXISTS raw_executives")
     con.execute("CREATE SCHEMA IF NOT EXISTS madden")
-    print("  ✓ Created schemas: nflverse, reference, yas, raw_executives, madden\n")
+    con.execute("CREATE SCHEMA IF NOT EXISTS pfr")
+    print("  ✓ Created schemas: nflverse, reference, yas, raw_executives, madden, pfr\n")
 
     tables_created = 0
 
@@ -550,6 +551,8 @@ def create_duckdb_tables(
         tables_created += 1
 
     # nflverse.pfr_rosters (PFR team rosters with season AV; one row per player per team per season)
+    # Relocated teams appear twice per season (the Rams as both LA and STL): dedupe on
+    # (season, pfr, pfr_player_id) before summing. pfr.season_av is already deduped.
     if (data_dir / "nflverse" / "pfr_rosters.csv").exists():
         create_table_with_indexes(
             con,
@@ -777,6 +780,20 @@ def create_duckdb_tables(
                 ("idx_madden_seasons_player", "yamplayer_id"),
                 ("idx_madden_seasons_season", "season"),
                 ("idx_madden_seasons_fill", "fill_type"),
+            ],
+        )
+        tables_created += 1
+
+    # pfr.season_av (one row per player per team per season, 2000 on): see processors/pfr_av.py
+    if (data_dir / "pfr" / "season_av.csv").exists():
+        create_table_with_indexes(
+            con,
+            "pfr",
+            "season_av",
+            data_dir / "pfr" / "season_av.csv",
+            indexes=[
+                ("idx_pfr_season_av_player", "yamplayer_id"),
+                ("idx_pfr_season_av_season_team", "season, pfr_team"),
             ],
         )
         tables_created += 1

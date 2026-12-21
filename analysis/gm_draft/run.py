@@ -41,14 +41,16 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="GM draft analysis: seasons with team vs. draft capital")
     parser.add_argument(
-        '--measure', choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa', 'madden', 'value'],
+        '--measure',
+        choices=['plays', 'depth', 'starter', 'roster', 'av', 'av_career', 'skill_epa', 'madden', 'value', 'season_av'],
         default='plays',
         help="Value per season: snaps vs a typical starter (plays), depth-chart level weights (depth), "
              "starter share (starter), 1 per season on the roster (roster), or PFR Approximate Value with the "
              "drafting team (av) or anywhere (av_career), or EPA above a backup for QB/RB/WR/TE picks "
              "(skill_epa), or Madden rating above replacement at his position (madden), or the one season "
-             "value, playing time x quality (value; see sql/02a_value_quality.sql). AV and skill_epa are "
-             "draft-only (no trades).",
+             "value, playing time x quality (value; see sql/02a_value_quality.sql), or PFR's season "
+             "AV with each team, as is (season_av; run with --position-value none). av, av_career and "
+             "skill_epa are draft-only (no trades).",
     )
     parser.add_argument(
         '--quality', choices=['standard', 'madden'], default='standard',
@@ -169,6 +171,8 @@ def run_analysis(args: argparse.Namespace) -> Path:
     statuses = DEFAULT_STATUSES + (['DEV'] if args.include_practice_squad else [])
     if args.position_value != 'none' and args.measure in ('av', 'av_career'):
         raise ValueError("--position-value needs per-season values, which AV doesn't have")
+    if args.position_value != 'none' and args.measure == 'season_av':
+        raise ValueError("season_av is AV as PFR gives it, with its own position split: run with --position-value none")
     default_expected_by = 'slot' if args.position_value == 'none' else 'slot_position'
     expected_suffix = '' if args.expected_by in (None, default_expected_by) else f'_{args.expected_by}'
     args.expected_by = args.expected_by or default_expected_by
@@ -196,6 +200,7 @@ def run_analysis(args: argparse.Namespace) -> Path:
     value_suffix += '_blend' if args.trade_charge == 'blend' else ''
     value_suffix += '_control' if args.charge_span == 'control' else ''
     value_suffix += '_credit' if args.traded_picks == 'credit' else ''
+    value_suffix += f'_thru{args.last_season}' if args.last_season else ''  # Default: latest season in the data
     args.label = args.label or args.measure + ('_raw' if args.no_position_normalize else '') + value_suffix
     for name, value in settings.items():
         con.execute(f"SET VARIABLE {name} = ?", [value])

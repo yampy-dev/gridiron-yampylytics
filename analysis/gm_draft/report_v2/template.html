@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GM Draft Report Card, one value</title>
-<meta name="claude:search" content="A report card for NFL general managers since 2000, scoring how well each turned draft picks and trades into players, with every player-season valued in one unit (Yamps). A sortable leaderboard with ranges, scouting cards, best and worst picks, Pro Bowl finds, and a steady-versus-lucky scatter chart. Like a draft grades site or sports analytics dashboard.">
+<title>GM Draft Report Card</title>
+<meta name="claude:search" content="A report card for NFL general managers since 2000, scoring how well each turned draft picks and trades into players, with every player-season valued either Madden-based (in Yamps) or by Pro Football Reference's Approximate Value, switchable. A sortable leaderboard with ranges, scouting cards, best and worst picks, Pro Bowl finds, and a steady-versus-lucky scatter chart. Like a draft grades site or sports analytics dashboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,6 +143,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .dial { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dial .arrow { color: var(--muted); }
 .pill.hr { background: var(--accent-soft); color: var(--accent); }
+.metric-bar { margin-top: 14px; }
 .pill.neither { background: var(--miss-soft); color: var(--miss); }
 .pill.both, .pill.steady { background: var(--hit-soft); color: var(--hit); }
 @media (max-width: 980px) {
@@ -158,9 +159,15 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">NFL drafts 2000–2026 · GMs with 4+ drafts</span>
+    <span class="eyebrow">NFL drafts 2000–2025 · seasons through 2025 · GMs with 4+ drafts</span>
     <h1>GM Draft Report Card</h1>
-    <p class="lede">What did each GM do with his draft capital? Every player-season gets one value: how much he played, times how well, priced the way the league pays his position. Each pick is graded against what picks from the same part of the same draft usually gave, and every trade in the same currency. Scores are in <strong>Yamps</strong>: 1 Yamp is one season from an average starter at an average-paid position.</p>
+    <p class="lede">What did each GM do with his draft capital? Every player-season gets a value, each pick is graded against what picks from the same part of the same draft usually gave, and every trade is valued the same way. <span id="lede-metric"></span></p>
+    <div class="controls metric-bar">
+      <div class="control"><span title="Two different ways of valuing a player, each in its own units. The whole page follows the choice.">Value players by <a href="#methods" class="hint">what's this?</a></span>
+        <div class="seg" id="ctl-metric" role="group" aria-label="How players are valued">
+          <button data-v="madden">Madden-based (Yamps)</button><button data-v="av">PFR's Approximate Value (AV)</button>
+        </div></div>
+    </div>
   </header>
   <nav class="tabs" aria-label="Sections">
     <a href="#board" id="tab-board">Leaderboard</a>
@@ -222,7 +229,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
         </div></div>
       <label class="control"><span>Find a trade</span><input type="search" id="ctl-tsearch" placeholder="Team, GM or player"></label>
     </div>
-    <p class="note">Every trade since 2002 (when the trade data starts), in Yamps. A pick is worth what its slot usually gives; a player received, what he did for his new team; a player traded away costs half that and half what he projected to keep doing over the years left on his contract. So trades don't have to add up to zero: both teams can win.</p>
+    <p class="note">Every trade since 2002 (when the trade data starts), in <span class="unit-name">Yamps</span>. A pick is worth what its slot usually gives; a player received, what he did for his new team; a player traded away costs half that and half what he projected to keep doing over the years left on his contract. So trades don't have to add up to zero: both teams can win.</p>
     <div class="panels" id="trades-panels"></div>
   </div>
 
@@ -248,7 +255,9 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
       <p>A GM's job is to turn draft picks into players who help his team. So every pick is measured by what the player gave the team that drafted him, compared with what picks from the same part of the draft usually give. Trades are measured in the same currency, so a GM who trades his picks away is graded on what he got for them.</p>
     </section>
     <section>
-      <h2>One value per season: the Yamp</h2>
+      <h2>Two ways to value a season</h2>
+      <p>The switch at the top picks how a player-season is valued. They're different analyses of what a player was worth, not two currencies for the same thing, so each keeps its own units and the page shows one at a time. Everything else (the comparisons, trades, shrinking, ranges) works the same way under both.</p>
+      <h3>Madden-based, in Yamps</h3>
       <p>Every player-season with a team gets one value, worked out the same way whether he was drafted, traded for or signed:</p>
       <ul>
         <li><strong>Playing time:</strong> his snaps compared with a typical starter at his position (1.0 = a full starter season). Depth charts before 2013. A week on injured reserve counts for about a third of a week played.</li>
@@ -257,6 +266,9 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
       </ul>
       <p>Value = playing time × quality × position price: how good he was, adjusted for whether he made the field, priced the way the league prices his job. The unit is the <strong>Yamp</strong>: one season from an average starter at an average-paid position. An average starting quarterback's season is about 3.1 Yamps. Aaron Donald's best was 3.2; the best season by anyone but a quarterback is Khalil Mack's 2020 in Chicago, at 3.7.</p>
       <div class="weights" id="weights"></div>
+      <h3>Pro Football Reference's Approximate Value (AV)</h3>
+      <p>AV is PFR's own season value for every player, used as PFR gives it, for each season with each team (2000–2025). It starts from how many points a team's offense and defense produced, then shares that credit out among the players: the offensive line gets 5/11 of the offense's share, split by games started; skill players by their yards and touches; defenders by starts, stats and honors. So AV already counts playing time and has its own view of what each position is worth: nothing is multiplied by playing time or by our position prices. Whole numbers; a starting quarterback's season is often 10–18, a starting lineman's 5–10. About 6,600 AV is handed out across the league every season.</p>
+      <p>Things to keep in mind with AV: it leans on team success (a good player on a good team earns more than the same player on a bad one, and a pick added to a strong roster gets a boost the GM didn't fully earn); playing earns credit by itself (a backup who plays a little still gets 1–2, and AV is never negative, where Yamps put a bottom-of-the-roster player at 0); and for linemen it's mostly games started, an old-school "he started all 16 games" view. AV rates non-quarterback stars higher next to quarterbacks than the salary market does.</p>
     </section>
     <section>
       <h2>Who gets credit</h2>
@@ -265,9 +277,9 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     <section>
       <h2>How a pick is graded</h2>
       <ul>
-        <li><strong>Got:</strong> the Yamps the player gave the team that drafted him.</li>
+        <li><strong>Got:</strong> the value (Yamps or AV) the player gave the team that drafted him.</li>
         <li><strong>Expected:</strong> the average for picks within 6 slots in round 1 (12 slots after that) <em>in the same draft class</em>, over the same number of seasons, adjusted for how his position usually does in that part of the draft. Comparing within a class cancels out changes in the data between eras and the fact that recent picks have had less time.</li>
-        <li><strong>Traded away later:</strong> the pick is still held to everything its slot usually gives. It's credited with what the player gave before the trade plus what the trade brought back: everything his team received (picks at their slot's average, players at what they actually did for it), less any picks it also gave up, shared among the players it sent away by how much each was projected to do. Josh Rosen's #10 gets one poor season plus a 2nd- and a 5th-round pick, against what a #10 usually gives: −16. Khalil Mack's #5 gets his four Oakland seasons plus the two first-round picks Chicago paid. The chain stops at the picks received; what they became (Rosen's 2nd became Andy Isabella) is shown but not counted.</li>
+        <li><strong>Traded away later:</strong> the pick is still held to everything its slot usually gives. It's credited with what the player gave before the trade plus what the trade brought back: everything his team received (picks at their slot's average, players at what they actually did for it), less any picks it also gave up, shared among the players it sent away by how much each was projected to do. Josh Rosen's #10 gets one poor season plus a 2nd- and a 5th-round pick, against what a #10 usually gives: −16 Madden-based. Khalil Mack's #5 gets his four Oakland seasons plus the two first-round picks Chicago paid. The chain stops at the picks received; what they became (Rosen's 2nd became Andy Isabella) is shown but not counted.</li>
         <li><strong>Team only:</strong> the <em>Picks graded</em> switch shows the other common way to grade a pick: only the seasons he gave the team that drafted him, against the same expectation, with whatever the trade brought back left out. Mack's #5 is +9.9 all told but +0.5 team only; most of what that pick did for Oakland came from trading him. Picks never traded away grade the same either way, and GM scores don't change.</li>
         <li><strong>On the GM's own record</strong> it's done slightly differently, so that a successor's trade can't make or break his pick: the pick is credited with what the player was projected to keep doing (see Trades), and whoever made the trade is charged that same amount. When the same GM drafted and traded the player, the two cancel and he's left with what the trade brought back. So a traded pick's line on the leaderboard can differ from its grade in the pick lists; the class chart on each card adds up the leaderboard lines.</li>
         <li><strong>One star can't skew his neighbors:</strong> a comparable pick counts for at most the 95th percentile of its round and class, so Tom Brady at #199 doesn't make every pick near him look like a bust. Brady himself keeps full credit.</li>
@@ -296,7 +308,7 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     </section>
     <section>
       <h2>Playing time only</h2>
-      <p>The leaderboard's last column ranks GMs the same way with quality left out: snaps and position price only. A GM who ranks much higher with quality found good players; one who ranks much higher without it found players who played a lot.</p>
+      <p>Madden-based only. The leaderboard's last column ranks GMs the same way with quality left out: snaps and position price only. A GM who ranks much higher with quality found good players; one who ranks much higher without it found players who played a lot.</p>
     </section>
     <section>
       <h2>Steady or lucky?</h2>
@@ -305,8 +317,9 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     <section>
       <h2>What it can't see</h2>
       <ul>
-        <li><strong>Quality leans on Madden.</strong> For about 58% of all playing time (players after their first team, undrafted players) Madden's rating is the only opinion. Ratings come from <a href="https://www.maddenratings.net/" target="_blank" rel="noopener">maddenratings.net</a>; seasons without a rating are filled from nearby years.</li>
-        <li><strong>Approximate Value only counts with the drafting team.</strong> We have career totals, not seasons, so AV after a player's first team isn't used.</li>
+        <li><strong>Madden-based quality leans on Madden.</strong> For about 58% of all playing time (players after their first team, undrafted players) Madden's rating is the only opinion. Ratings come from <a href="https://www.maddenratings.net/" target="_blank" rel="noopener">maddenratings.net</a>; seasons without a rating are filled from nearby years.</li>
+        <li><strong>In the Madden-based value, AV only counts with the drafting team</strong> (as the second opinion on quality); the AV view uses season AV with every team.</li>
+        <li><strong>The two views don't agree on everything, by design.</strong> They disagree on what a starter is, where zero sits and what positions are worth. Compare them by rank, not by number.</li>
         <li><strong>Young picks are graded on what they've done so far,</strong> against what comparable picks did over the same span. Trades of recent picks look cheap now and get more expensive as those players mature.</li>
         <li><strong>A projection can't know a player won't play.</strong> Houston is charged for Watson as if he'd have kept playing there, though he had sat out 2021 and wasn't going to play for them again.</li>
         <li><strong>Obvious picks count as skill.</strong> Taking Andrew Luck first overall gets the same credit as finding a player nobody else saw.</li>
@@ -317,33 +330,67 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 </div>
 
 <script>
-const D = /*__DATA__*/null;
-// Pick row: [gm, year, round, pick, team, player, pos, over, got, expected, seasons, playing time, quality, probowls, allpro, probowls_over, allpro_over]
+const RAW = /*__DATA__*/null;
+// What every metric shares is stored once (RAW.gms, picks, trades, honors); RAW.metrics[m] holds only m's numbers.
+// useMetric() puts them back together into D, in the shapes the rest of the page reads.
+const METRIC_INFO = {
+  madden: { unit: 'Yamps', short: 'Y', hasPt: true, even: 0.5, ticks: [-16, -9, -4, -1, 0, 1, 4, 9, 16],
+    lede: 'Valued <strong>Madden-based</strong>: how much he played, times how well (Madden plus a second opinion), priced the way the league pays his position. Scores are in <strong>Yamps</strong>: 1 Yamp is one season from an average starter at an average-paid position.' },
+  av: { unit: 'AV', short: 'AV', hasPt: false, even: 3, ticks: [-400, -225, -100, -49, -25, -9, 0, 9, 25, 49, 100, 225, 400],
+    lede: 'Valued by <strong>Pro Football Reference\'s Approximate Value</strong>, as PFR gives it: its own split of each team\'s points among the players who earned them, playing time and position included. Scores are in <strong>AV</strong>.' },
+};
+const D = { gms: RAW.gms, honors: RAW.honors, weights: RAW.weights };
+let M = METRIC_INFO.madden;
+// Pick row: [gm, year, round, pick, team, player, pos, over, got, expected, seasons, playing time, quality, probowls, allpro, probowls_over, allpro_over, grade, traded note, team-only grade]
 const P = { gm: 0, year: 1, round: 2, pick: 3, team: 4, player: 5, pos: 6, over: 7, got: 8, expected: 9, seasons: 10, pt: 11, quality: 12, grade: 17, traded: 18, teamOnly: 19 };
 const T_NET = 5;  // Trade row: [gm, date, team, received, gave, net, trade id], built from D.tradeList
 const receiverOf = (sides, label, giver) => (sides.find((s) => s[0] !== giver && s[3].some((a) => a[0] === 'in' && a[2] === label)) || sides.find((s) => s[0] !== giver) || [''])[0];
-D.trades = D.tradeList.flatMap(([id, date, sides]) => sides.map(([team, gm, net, assets]) => {
-  const text = (dir) => assets.filter((a) => a[0] === dir).map((a) => dir === 'out' && a[1] === 'player' && a[4]
-    ? `${a[2]} (charged ${(-a[3]).toFixed(1)}: did ${a[4][0].toFixed(1)} for ${receiverOf(sides, a[2], team)}${a[4][2] == null ? '' : `, projected ${a[4][1].toFixed(1)} over ${a[4][2]} season${a[4][2] === 1 ? '' : 's'} of control`})`
-    : a[2]).join('; ');
-  return [gm, date, team, text('in'), text('out'), net, id];
-}));
+const one = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+function tradedNote(s, n) {  // For a pick whose player his team traded away: what the pick got, in words
+  const [over, , , , , , , teamOnly, before, back, share, credit] = n;
+  const shared = share > 0.995 ? '' : ` (${Math.round(share * 100)}% of it, shared with the others he was traded with)`;
+  return `Traded to ${s[11]} in ${s[12]}: ${before.toFixed(1)} before the trade, ${one(back)} back${shared}, net of any picks sent with him, for ${s[13]}. `
+    + `On the GM's own ledger the pick is instead credited what he projected to keep doing (${credit.toFixed(1)}), so ${one(over)}. Counting only his seasons with them: ${one(teamOnly)}.`;
+}
+const picksBy = {}, tradesBy = {};
+function useMetric(key) {
+  const m = RAW.metrics[key];
+  M = METRIC_INFO[key];
+  D.board = m.board; D.lincoln = m.lincoln;
+  D.picks = RAW.picks.map((s, i) => {
+    const n = m.picks[i];
+    return [...s.slice(0, 7), n[0], n[1], n[2], n[3], n[4], n[5], s[7], s[8], s[9], s[10], n[6], s[11] && n[8] != null ? tradedNote(s, n) : null, n[7]];
+  });
+  D.tradeList = RAW.trades.map(([id, date, sides], i) => [id, date, sides.map(([team, gm, assets], j) => {
+    const [net, values] = m.trades[i][j];
+    const full = assets.map((a, k) => [a[0], a[1], a[2], values[k][0], a[1] === 'pick' ? (a[3] ? 1 : null) : values[k][1]]);
+    return [team, gm, net, full.sort((x, y) => y[3] - x[3])];
+  })]);
+  D.trades = D.tradeList.flatMap(([id, date, sides]) => sides.map(([team, gm, net, assets]) => {
+    const text = (dir) => assets.filter((a) => a[0] === dir).map((a) => dir === 'out' && a[1] === 'player' && a[4]
+      ? `${a[2]} (charged ${(-a[3]).toFixed(1)}: did ${a[4][0].toFixed(1)} for ${receiverOf(sides, a[2], team)}${a[4][2] == null ? '' : `, projected ${a[4][1].toFixed(1)} over ${a[4][2]} season${a[4][2] === 1 ? '' : 's'} of control`})`
+      : a[2]).join('; ');
+    return [gm, date, team, text('in'), text('out'), net, id];
+  }));
+  for (const k of Object.keys(picksBy)) delete picksBy[k];
+  for (const k of Object.keys(tradesBy)) delete tradesBy[k];
+  D.picks.forEach((p) => (picksBy[p[P.gm]] ??= []).push(p));
+  D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
+}
 const N = D.gms.length;
-const SEG_STATE = { 'ctl-tsort': 'tsort', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-pview': 'pview', 'ctl-hits-pview': 'pview', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
+const SEG_STATE = { 'ctl-metric': 'metric', 'ctl-tsort': 'tsort', 'ctl-kind': 'kind', 'ctl-scope': 'scope', 'ctl-pview': 'pview', 'ctl-hits-pview': 'pview', 'ctl-hits-pos': 'pos', 'ctl-honor': 'honor' };
 const slug = (name) => 'gm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, digits = 2) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(digits);
-const yamps = (x, digits = 1) => `${fmt(x, digits)} Y`;
+const yamps = (x, digits = 1) => `${fmt(x, digits)} ${M.short}`;  // A value in the chosen metric's units
 const gmInfo = Object.fromEntries(D.gms.map(([name, teams, first, last, drafts, picks, trades]) => [name, { name, teams, first, last, drafts, picks, trades }]));
-const picksBy = {}; D.picks.forEach((p) => (picksBy[p[P.gm]] ??= []).push(p));
-const tradesBy = {}; D.trades.forEach((t) => (tradesBy[t[0]] ??= []).push(t));
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem('gm-report-v2') || '{}'); } catch { return {}; } })();
-const state = { tsort: 'lopsided', tsearch: '', tfocus: null, tshow: 25, kind: saved.kind || 'shrunk', scope: saved.scope || 'total', pview: saved.pview || 'all', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
-const persist = () => { try { localStorage.setItem('gm-report-v2', JSON.stringify({ kind: state.kind, scope: state.scope, pview: state.pview })); } catch {} };
+const state = { metric: RAW.metrics[saved.metric] ? saved.metric : 'madden', tsort: 'lopsided', tsearch: '', tfocus: null, tshow: 25, kind: saved.kind || 'shrunk', scope: saved.scope || 'total', pview: saved.pview || 'all', sort: 'rank', dir: 1, search: '', selected: 'Ted Thompson', pos: 'all', honor: 'probowls', lsort: 'typical', ldir: 1 };
+const persist = () => { try { localStorage.setItem('gm-report-v2', JSON.stringify({ metric: state.metric, kind: state.kind, scope: state.scope, pview: state.pview })); } catch {} };
 
 function scoreOf(name, part = state.scope) { return D.board[name][part][state.kind]; }  // [score, low, high, rank]
-function ptRank(name) { return D.board[name].pt[`${state.scope}_${state.kind}`]; }
+function ptRank(name) { const pt = D.board[name].pt; return pt ? pt[`${state.scope}_${state.kind}`] : null; }
 function tier(rank) { return rank == null ? 'mid' : rank <= N / 3 ? 'top' : rank > 2 * N / 3 ? 'bottom' : 'mid'; }
 function rangeSvg(score, lo, hi, min, max, width = 180) {
   const x = (v) => 6 + (v - min) / (max - min) * (width - 12);
@@ -358,12 +405,14 @@ function renderControls() {
     document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state[key])));
   }
   const kind = state.kind === 'shrunk' ? 'Shrunk: draft records pulled toward average by how much could be luck; trades as they are' : 'Raw: the record as it happened';
-  document.getElementById('board-note').textContent = `Yamps over expected per draft (${state.scope === 'total' ? 'drafts + trades' : 'drafts only'}). ${kind}. Click a GM for his scouting card. Ranks: green = top third, red = bottom third.`;
+  document.getElementById('lede-metric').innerHTML = M.lede;
+  document.querySelectorAll('.unit-name').forEach((el) => { el.textContent = M.unit; });
+  document.getElementById('board-note').textContent = `${M.unit} over expected per draft (${state.scope === 'total' ? 'drafts + trades' : 'drafts only'}). ${kind}. Click a GM for his scouting card. Ranks: green = top third, red = bottom third.`;
 }
 
-const COLUMNS = [
-  ['rank', 'Rank', 'r'], ['name', 'GM', ''], ['range', '90% range', 'hide-sm'], ['score', 'Yamps', 'r'],
-  ['drafts', 'Drafts', 'r'], ['trades', 'Trades', 'r hide-sm'], ['pt', 'Play time only', 'r hide-sm'],
+const COLUMNS = () => [
+  ['rank', 'Rank', 'r'], ['name', 'GM', ''], ['range', '90% range', 'hide-sm'], ['score', M.unit, 'r'],
+  ['drafts', 'Drafts', 'r'], ['trades', 'Trades', 'r hide-sm'], ...(M.hasPt ? [['pt', 'Play time only', 'r hide-sm']] : []),
 ];
 function renderBoard() {
   const scores = D.gms.map(([name]) => scoreOf(name));
@@ -377,7 +426,8 @@ function renderBoard() {
     return scoreOf(name)[3];
   };
   rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * state.dir);
-  document.getElementById('board-head').innerHTML = COLUMNS.map(([k, label, cls]) =>
+  if (state.sort === 'pt' && !M.hasPt) state.sort = 'rank';
+  document.getElementById('board-head').innerHTML = COLUMNS().map(([k, label, cls]) =>
     `<th class="${cls}"><button data-sort="${k}" data-active="${state.sort === k}">${label}${state.sort === k ? (state.dir > 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('');
   document.getElementById('board-body').innerHTML = rows.map((name) => {
     const g = gmInfo[name], s = scoreOf(name), d = scoreOf(name, 'drafts'), t = scoreOf(name, 'trades'), pr = ptRank(name);
@@ -387,11 +437,11 @@ function renderBoard() {
       + `<td><div class="gm-name">${esc(name)}</div><div class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts</div></td>`
       + `<td class="range-cell hide-sm">${rangeSvg(s[0], s[1], s[2], min, max)}</td>`
       + `<td class="r num">${fmt(s[0])}</td>${part(d, '')}${part(t, 'hide-sm')}`
-      + `<td class="r hide-sm"><span class="chip ${tier(pr)}" title="Rank with quality left out (playing time and position price only)">${pr ?? '–'}</span></td></tr>`;
-  }).join('') || `<tr><td colspan="7">No GM matches “${esc(state.search)}”.</td></tr>`;
+      + (M.hasPt ? `<td class="r hide-sm"><span class="chip ${tier(pr)}" title="Rank with quality left out (playing time and position price only)">${pr ?? '–'}</span></td>` : '') + '</tr>';
+  }).join('') || `<tr><td colspan="${COLUMNS().length}">No GM matches “${esc(state.search)}”.</td></tr>`;
 }
 
-function partBar(v, lim) {  // A score and its 90% range, in Yamps per draft
+function partBar(v, lim) {  // A score and its 90% range, per draft
   const x = (u) => 100 + Math.max(-lim, Math.min(lim, u)) / lim * 92;
   const color = v[1] > 0 ? 'var(--hit)' : v[2] < 0 ? 'var(--miss)' : 'var(--accent)';
   return `<svg viewBox="0 0 200 20" aria-hidden="true"><line x1="100" x2="100" y1="2" y2="18" stroke="var(--line)"/>`
@@ -414,11 +464,11 @@ function classChart(picks) {
     const val = `<text x="${x + bw / 2}" y="${v >= 0 ? mid - bh - 3 : mid + bh + 10}" text-anchor="middle">${fmt(v, 1)}</text>`;
     return `<rect x="${x}" y="${v >= 0 ? mid - bh : mid}" width="${bw}" height="${Math.max(bh, 1)}" rx="2" fill="${fill}"><title>${y}: ${yamps(v)}</title></rect>${years.length <= 10 ? val : ''}${label}`;
   }).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Yamps over expected by draft class"><line x1="6" x2="${w - 6}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>${bars}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${M.unit} over expected by draft class"><line x1="6" x2="${w - 6}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>${bars}</svg>`;
 }
 
 const G = () => (state.pview === 'team' ? P.teamOnly : P.grade);  // Which pick grade the pick lists show
-const madeOf = (p) => (p[P.seasons] ? `${p[P.pt].toFixed(1)} seasons × ${p[P.quality].toFixed(2)} quality` : 'never played for them')
+const madeOf = (p) => (!M.hasPt ? (p[P.got] ? `${p[P.got].toFixed(0)} AV with them` : 'no AV with them') : p[P.seasons] ? `${p[P.pt].toFixed(1)} seasons × ${p[P.quality].toFixed(2)} quality` : 'never played for them')
   + (p[P.traded] ? ` · <span title="${esc(p[P.traded])}">traded ↔</span>` : '');
 function pickLine(p) {
   const v = p[G()];
@@ -438,23 +488,23 @@ function renderCard() {
   const qualityNote = pr == null ? '' : pr - s[3] >= 10 ? `Ranks ${pr} on playing time alone: his players were better than their snaps.` : s[3] - pr >= 10 ? `Ranks ${pr} on playing time alone: his players played more than they excelled.` : `Ranks ${pr} on playing time alone.`;
   const allPicks = picks.map((p) => `<tr><td class="num">${p[P.year]}</td><td class="num">${p[P.pick]}</td><td>${esc(p[P.player])}</td><td>${esc(p[P.pos])}</td><td>${esc(p[P.team])}</td>`
     + `<td class="r num">${p[P.got] == null ? '' : p[P.got].toFixed(1)}</td><td class="r num">${p[P.expected] == null ? '' : p[P.expected].toFixed(1)}</td>`
-    + `<td class="r num ${p[gi] >= 0 ? 'plus' : 'minus'}"${p[P.traded] ? ` title="${esc(p[P.traded])}"` : ''}>${fmt(p[gi], 1)}${p[P.traded] ? ' ↔' : ''}</td><td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td></tr>`).join('');
+    + `<td class="r num ${p[gi] >= 0 ? 'plus' : 'minus'}"${p[P.traded] ? ` title="${esc(p[P.traded])}"` : ''}>${fmt(p[gi], 1)}${p[P.traded] ? ' ↔' : ''}</td>${M.hasPt ? `<td class="r num">${p[P.pt] == null ? '' : p[P.pt].toFixed(1)}</td><td class="r num">${p[P.quality] == null ? '' : p[P.quality].toFixed(2)}</td>` : ''}</tr>`).join('');
   document.getElementById('card').innerHTML = `
     <div class="card-head"><span class="eyebrow">Scouting card</span><h2>${esc(name)}</h2>
       <span class="gm-sub">${esc(g.teams)} · ${g.first}–${g.last} · ${g.drafts} drafts · ${g.picks} picks · ${g.trades} trades</span></div>
     <div class="verdict"><span class="big">#${s[3]}</span><span class="gm-sub">of ${N}</span><span class="num">${yamps(s[0], 2)} per draft (${fmt(s[1], 1)} to ${fmt(s[2], 1)})</span><span class="pill ${verdict[0]}">${verdict[1]}</span></div>
     <div class="section"><h3>Where it comes from</h3>
       ${parts.map(([label, v]) => `<div class="lens-row"><span>${label}</span>${partBar(v, lim)}<span class="num ${v[0] >= 0 ? 'plus' : 'minus'}">${fmt(v[0], 1)}</span></div>`).join('')}
-      <p class="note">Yamps over expected per draft (${state.kind}), with 90% range. ${qualityNote}</p></div>
-    <div class="section classes"><h3>Class by class</h3>${classChart(picks)}<p class="note">Yamps over expected per draft class, as they count toward his drafts score.</p></div>
+      <p class="note">${M.unit} over expected per draft (${state.kind}), with 90% range. ${qualityNote}</p></div>
+    <div class="section classes"><h3>Class by class</h3>${classChart(picks)}<p class="note">${M.unit} over expected per draft class, as they count toward his drafts score.</p></div>
     <div class="section"><h3>Best picks</h3><ul class="pick-list">${ranked.slice(0, 5).map(pickLine).join('')}</ul></div>
     <div class="section"><h3>Worst picks</h3><ul class="pick-list">${ranked.slice(-5).reverse().map(pickLine).join('')}</ul>
-      <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Got</th><th class="r">Exp.</th><th class="r">Over</th><th class="r">Play time</th><th class="r">Quality</th></tr></thead><tbody>${allPicks}</tbody></table></div>
-      <p class="note">Got and expected in Yamps with his team. ↔ = traded away by his team: Over grades the whole pick, with its share of what the trade brought back, or only his seasons with the team (the Picks graded switch; hover for the details). Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.</p></details></div>
+      <details><summary>All ${picks.length} picks</summary><div class="mini-scroll"><table><thead><tr><th>Year</th><th>Pick</th><th>Player</th><th>Pos</th><th>Team</th><th class="r">Got</th><th class="r">Exp.</th><th class="r">Over</th>${M.hasPt ? '<th class="r">Play time</th><th class="r">Quality</th>' : ''}</tr></thead><tbody>${allPicks}</tbody></table></div>
+      <p class="note">Got and expected in ${M.unit} with his team. ↔ = traded away by his team: Over grades the whole pick, with its share of what the trade brought back, or only his seasons with the team (the Picks graded switch; hover for the details).${M.hasPt ? ' Play time: starter-seasons with his team before any trade. Quality: 1.00 = an average starter.' : ''}</p></details></div>
     <div class="section"><h3>Trades</h3>${trades.length ? `
       <div>${tradeSorted.slice(0, 2).map(tradeHtml).join('')}${tradeSorted.length > 3 ? tradeSorted.slice(-2).map(tradeHtml).join('') : tradeSorted.slice(2).map(tradeHtml).join('')}</div>
       ${tradeSorted.length > 4 ? `<details><summary>All ${tradeSorted.length} trades</summary><div>${tradeSorted.map(tradeHtml).join('')}</div></details>` : ''}
-      <p class="note">Net Yamps for his team. Best and worst shown. A player traded away is charged half what he did for his new team, half what he projected to keep doing over the years left on his contract.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
+      <p class="note">Net ${M.unit} for his team. Best and worst shown. A player traded away is charged half what he did for his new team, half what he projected to keep doing over the years left on his contract.</p>` : '<p class="note">No trades on record (trade data starts in 2002).</p>'}</div>`;
 }
 
 function gmLink(gm) { return gm && gmInfo[gm] ? `<a href="#${slug(gm)}">${esc(gm)}</a>` : esc(gm || 'unknown'); }
@@ -503,15 +553,15 @@ function renderHits() {
   valid.forEach((p) => { teams[p[4]] ??= [p[4], 0, 0]; teams[p[4]][1] += p[idx]; teams[p[4]][2] += 1; });
   const teamRows = Object.values(teams).sort((a, b) => b[1] - a[1]);
   const posLabel = { all: '', noqb: ', QBs excluded', qb: ', QBs only' }[state.pos];
-  document.getElementById('hits-note').textContent = `Yamps over what the slot usually gives${posLabel}. Every pick since 2000 (${D.picks.length.toLocaleString()}), every GM. The position filter doesn't apply to trades.`;
+  document.getElementById('hits-note').textContent = `${M.unit} over what the slot usually gives${posLabel}. Every pick since 2000 (${D.picks.length.toLocaleString()}), every GM. The position filter doesn't apply to trades.`;
   document.getElementById('hits-panels').innerHTML = `
     <section class="panel"><h2>Best picks</h2><ol class="rank-list">${byValue.slice(0, 15).map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
     <section class="panel"><h2>Worst picks</h2><ol class="rank-list">${byValue.slice(-15).reverse().map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
     <section class="panel"><h2>Late-round steals</h2><p class="sub">Round 4 or later.</p><ol class="rank-list">${steals.map((p, i) => pickItem(p, i, idx)).join('')}</ol></section>
-    <section class="panel"><h2>Most lopsided trades</h2><p class="sub">The winning side, by net Yamps.</p><ol class="rank-list">${trades.map(tradeItem).join('')}</ol></section>
+    <section class="panel"><h2>Most lopsided trades</h2><p class="sub">The winning side, by net ${M.unit}.</p><ol class="rank-list">${trades.map(tradeItem).join('')}</ol></section>
     <section class="panel"><h2>Best single drafts</h2><p class="sub">One team, one year, all picks added up.</p><ol class="rank-list">${draftList.slice(0, 10).map(draftItem).join('')}</ol></section>
     <section class="panel"><h2>Worst single drafts</h2><p class="sub">One team, one year, all picks added up.</p><ol class="rank-list">${draftList.slice(-10).reverse().map(draftItem).join('')}</ol></section>
-    <section class="panel wide franchise"><h2>Franchise draft standings, 2000–2026</h2><p class="sub">Every pick a franchise made, added up across all its GMs. Hover a bar for the pick count.</p>${franchiseChart(teamRows)}</section>`;
+    <section class="panel wide franchise"><h2>Franchise draft standings, 2000–2025</h2><p class="sub">Every pick a franchise made, added up across all its GMs. Hover a bar for the pick count.</p>${franchiseChart(teamRows)}</section>`;
 }
 
 function honorBar(per, lo, hi, lim) {
@@ -551,7 +601,7 @@ function renderHonors() {
       <p class="sub">Players: how many different picks earned at least one. Click a GM for his scouting card.</p></section>
     <section class="panel"><h2>Most decorated picks</h2><p class="sub">Career total, with over-expected in parentheses.</p><ol class="rank-list">${decorated.map(honorItem).join('')}</ol></section>
     <section class="panel"><h2>Day 2 and 3 finds</h2><p class="sub">Round 3 or later, by ${label.toLowerCase()} over expected.</p><ol class="rank-list">${steals.map(honorItem).join('')}</ol></section>
-    <section class="panel wide franchise"><h2>Franchise ${label.toLowerCase()} over expected, 2000–2026</h2><p class="sub">Every pick a franchise made, across all its GMs.</p>${franchiseChart(Object.values(teams).sort((a, b) => b[1] - a[1]))}</section>`;
+    <section class="panel wide franchise"><h2>Franchise ${label.toLowerCase()} over expected, 2000–2025</h2><p class="sub">Every pick a franchise made, across all its GMs.</p>${franchiseChart(Object.values(teams).sort((a, b) => b[1] - a[1]))}</section>`;
 }
 
 const LINCOLN_LABEL = { both: ['both', 'Both'], steady: ['steady', 'Steady'], 'home-run hitter': ['hr', 'Home-run hitter'], neither: ['neither', 'Neither'] };
@@ -686,19 +736,26 @@ function tradeScatter(trades) {  // Winner's net across, the other side's up; st
   const xMin = Math.min(0, ...xs), xMax = Math.max(...xs), yMin = Math.min(...ys), yMax = Math.max(0, ...ys);
   const w = 900, h = 420, pad = { l: 56, r: 110, t: 20, b: 44 };
   const X = (v) => pad.l + (f(v) - xMin) / (xMax - xMin) * (w - pad.l - pad.r), Y = (v) => h - pad.b - (f(v) - yMin) / (yMax - yMin) * (h - pad.t - pad.b);
-  const ticks = [-16, -9, -4, -1, 0, 1, 4, 9, 16];
+  const ticks = M.ticks;
   const xt = ticks.filter((v) => f(v) >= xMin && f(v) <= xMax).map((v) => `<line x1="${X(v)}" x2="${X(v)}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--line)" opacity=".5"/><text x="${X(v)}" y="${h - pad.b + 16}" text-anchor="middle">${v > 0 ? '+' : ''}${v}</text>`).join('');
   const yt = ticks.filter((v) => f(v) >= yMin && f(v) <= yMax).map((v) => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" opacity=".5"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text>`).join('');
   const shade = `<rect x="${pad.l}" y="${pad.t}" width="${w - pad.l - pad.r}" height="${Math.max(Y(0) - pad.t, 0)}" fill="var(--hit-soft)" opacity=".6"/><rect x="${pad.l}" y="${pad.t}" width="${Math.max(X(0) - pad.l, 0)}" height="${h - pad.t - pad.b}" fill="var(--miss-soft)" opacity=".6"/>`;
   const order = sums.map((s, i) => i).sort((a, b) => Math.abs(sums[a].created) - Math.abs(sums[b].created));
   const dots = order.map((i) => {
-    const t = two[i], s = sums[i], color = s.created > 0.5 ? 'var(--hit)' : s.created < -0.5 ? 'var(--miss)' : 'var(--accent)';
+    const t = two[i], s = sums[i], color = s.created > M.even ? 'var(--hit)' : s.created < -M.even ? 'var(--miss)' : 'var(--accent)';
     return `<circle class="dot" tabindex="0" data-tid="${t[0]}" cx="${X(s.top)}" cy="${Y(s.bottom)}" r="${state.tfocus === t[0] ? 7 : 4}" fill="${color}" opacity=".8"><title>${t[1]} ${t[2].map((x) => x[0]).join('–')} (${esc(tradeTag(t))}): ${t[2].map((x) => `${x[0]} ${fmt(x[2], 1)}`).join(', ')}</title></circle>`;
   }).join('');
   const picks = new Set([...order.slice(-5), ...[...sums.keys()].sort((a, b) => (sums[b].top - sums[b].bottom) - (sums[a].top - sums[a].bottom)).slice(0, 4)]);
-  const labels = [...picks].map((i) => `<text class="dot-label" x="${X(sums[i].top) + 7}" y="${Y(sums[i].bottom) + 4}">${esc(tradeTag(two[i]))}</text>`).join('');
-  const zs = [0.25, 1, 4, 9, 16, 25].filter((v) => f(v) <= xMax && -f(v) >= yMin);  // Zero-sum: the other side lost exactly what this one gained
-  const zeroSum = zs.length > 1 ? `<polyline points="${zs.map((v) => `${X(v)},${Y(-v)}`).join(' ')}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/><text class="dot-label" x="${X(zs[zs.length - 1]) + 6}" y="${Y(-zs[zs.length - 1]) - 6}">zero-sum</text>` : '';
+  const zs = [0.25, 1, 4, 9, 16, 25, 49, 100, 225, 400, 625].filter((v) => f(v) <= xMax && -f(v) >= yMin);  // Zero-sum: the other side lost exactly what this one gained
+  const zEnd = zs[zs.length - 1], placed = zs.length > 1 ? [{ x1: X(zEnd) + 6, x2: X(zEnd) + 66, y1: Y(-zEnd) - 17, y2: Y(-zEnd) - 3 }] : [];
+  const zeroSum = zs.length > 1 ? `<polyline points="${zs.map((v) => `${X(v)},${Y(-v)}`).join(' ')}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/><text class="dot-label" x="${X(zEnd) + 6}" y="${Y(-zEnd) - 6}">zero-sum</text>` : '';
+  const labels = [...picks].map((i) => {  // Right of the dot, nudged up or down; skipped if it would cover another label
+    const text = tradeTag(two[i]), width = text.length * 7 + 4, x = X(sums[i].top) + 7, y = Y(sums[i].bottom) + 4;
+    const spot = [0, -13, 13].map((dy) => ({ x1: x, x2: x + width, y1: y - 11 + dy, y2: y + 2 + dy, dy })).find((b) => !placed.some((p) => b.x1 < p.x2 && b.x2 > p.x1 && b.y1 < p.y2 && b.y2 > p.y1));
+    if (!spot) return '';
+    placed.push(spot);
+    return `<text class="dot-label" x="${x}" y="${y + spot.dy}">${esc(text)}</text>`;
+  }).join('');
   const corner = (x, y, anchor, text) => `<text class="quad-label" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Who won each trade">${shade}${xt}${yt}`
     + `<line x1="${X(0)}" x2="${X(0)}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--muted)"/><line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`
@@ -746,7 +803,9 @@ function select(name) {
 
 document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  state[SEG_STATE[seg.id]] = b.dataset.v; render();
+  const key = SEG_STATE[seg.id];
+  if (key === 'metric' && b.dataset.v !== state.metric) useMetric(b.dataset.v);
+  state[key] = b.dataset.v; render();
 }));
 document.getElementById('ctl-search').addEventListener('input', (e) => { state.search = e.target.value; renderBoard(); });
 document.getElementById('board-head').addEventListener('click', (e) => {
@@ -773,6 +832,7 @@ document.getElementById('view-trades').addEventListener('click', (e) => {
 document.getElementById('view-trades').addEventListener('keydown', (e) => { const dot = e.target.closest('[data-tid]'); if (dot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusTrade(Number(dot.dataset.tid)); } });
 window.addEventListener('hashchange', route);
 document.getElementById('weights').innerHTML = D.weights.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
+useMetric(state.metric);
 render(); route();
 </script>
 </body>

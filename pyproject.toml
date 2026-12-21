@@ -40,6 +40,7 @@ list = "gridiron_yampylytics.scripts.help:main"
 load-data = "gridiron_yampylytics.scripts.download_data:main"
 download-fp-projections = "gridiron_yampylytics.scripts.download_fp_projections:main"
 download-madden = "gridiron_yampylytics.scripts.download_madden:main"
+download-pfr-av = "gridiron_yampylytics.scripts.download_pfr_av:main"
 show-status = "gridiron_yampylytics.scripts.show_status:main"
 
 # Setup workflows (download → process → create database)
@@ -55,6 +56,7 @@ build-draft-gms = "gridiron_yampylytics.scripts.build_draft_gms:main"
 generate-yamplayer-id = "gridiron_yampylytics.scripts.generate_yamplayer_id:main"
 calculate-yas = "gridiron_yampylytics.scripts.calculate_yas:main"
 process-madden = "gridiron_yampylytics.scripts.process_madden:main"
+process-pfr-av = "gridiron_yampylytics.scripts.process_pfr_av:main"
 process-data = "gridiron_yampylytics.scripts.process_data:main"
 
 # Database creation

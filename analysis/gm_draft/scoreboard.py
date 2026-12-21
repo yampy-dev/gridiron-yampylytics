@@ -30,8 +30,11 @@ import pandas as pd
 from composite import Z90, trade_standard_errors
 
 ANALYSIS_DIR = Path(__file__).resolve().parent
-VALUE_VERSION = 'value_market_tenure_split_edge_blend_control_credit'
-PLAYING_TIME_VERSION = 'plays_market_tenure_split_edge_blend_control_credit'
+METRICS = {  # metric: (run scored, playing-time-only comparison run or None); complete seasons only (D13)
+    'madden': ('value_market_tenure_split_edge_blend_control_credit_thru2025',
+               'plays_market_tenure_split_edge_blend_control_credit_thru2025'),
+    'av': ('season_av_slot_position_tenure_split_edge_blend_control_credit_thru2025', None),
+}
 INFO_COLUMNS = ['teams', 'first_draft', 'last_draft', 'drafts', 'picks', 'trades']
 
 
@@ -41,6 +44,8 @@ def parse_args() -> argparse.Namespace:
     :return: Parsed arguments
     """
     parser = argparse.ArgumentParser(description="GM scoreboard in Yamps, raw and shrunk")
+    parser.add_argument('--metric', default='madden', choices=list(METRICS),
+                        help="Madden-based value in Yamps, or season AV (D12, D14)")
     parser.add_argument('--credit-type', default='final_say', choices=['final_say', 'gm_title'])
     parser.add_argument('--min-drafts', type=int, default=4, help="Only GMs with at least this many drafts")
     return parser.parse_args()
@@ -95,18 +100,21 @@ def score_version(version: str, credit_type: str, min_drafts: int) -> pd.DataFra
     return table.drop(columns=[column for column in table.columns if column.endswith('_se')])
 
 
-def build(credit_type: str, min_drafts: int) -> pd.DataFrame:
-    """The scoreboard: the value version, plus the playing-time-only ranks for comparison.
+def build(metric: str, credit_type: str, min_drafts: int) -> pd.DataFrame:
+    """The scoreboard for one metric, plus the playing-time-only ranks for comparison where it has them.
 
+    :param metric: A key of METRICS
     :param credit_type: 'final_say' or 'gm_title'
     :param min_drafts: Minimum drafts to be on the board
     :return: One row per GM, best shrunk total first
     """
-    table = score_version(VALUE_VERSION, credit_type, min_drafts)
-    playing_time = score_version(PLAYING_TIME_VERSION, credit_type, min_drafts)
-    for name in ('drafts', 'total'):
-        for kind in ('raw', 'shrunk'):
-            table[f'pt_{name}_{kind}_rank'] = playing_time[f'{name}_{kind}_rank'].reindex(table.index)
+    version, playing_time_version = METRICS[metric]
+    table = score_version(version, credit_type, min_drafts)
+    if playing_time_version:
+        playing_time = score_version(playing_time_version, credit_type, min_drafts)
+        for name in ('drafts', 'total'):
+            for kind in ('raw', 'shrunk'):
+                table[f'pt_{name}_{kind}_rank'] = playing_time[f'{name}_{kind}_rank'].reindex(table.index)
     numbers = [column for column in table.columns if column not in INFO_COLUMNS and not column.endswith('_rank')]
     table[numbers] = table[numbers].round(3)
     return table.sort_values('total_shrunk', ascending=False).reset_index()
@@ -115,17 +123,20 @@ def build(credit_type: str, min_drafts: int) -> pd.DataFrame:
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     settings = parse_args()
-    board = build(settings.credit_type, settings.min_drafts)
+    board = build(settings.metric, settings.credit_type, settings.min_drafts)
     output_dir = ANALYSIS_DIR / 'output' / 'scoreboard'
     output_dir.mkdir(parents=True, exist_ok=True)
-    board.to_csv(output_dir / 'scoreboard.csv', index=False)
+    output_path = output_dir / f'scoreboard_{settings.metric}.csv'  # scoreboard.csv: the earlier version (through 2026)
+    board.to_csv(output_path, index=False)
     columns = ['executive', 'teams', 'drafts', 'total_shrunk', 'total_shrunk_ci90_low', 'total_shrunk_ci90_high',
-               'total_raw', 'total_raw_rank', 'drafts_shrunk', 'trades_shrunk', 'pt_total_shrunk_rank']
-    print(f"{len(board)} GMs. Top 12 by total (shrunk), Yamps per draft:")
+               'total_raw', 'total_raw_rank', 'drafts_shrunk', 'trades_shrunk']
+    columns += ['pt_total_shrunk_rank'] if 'pt_total_shrunk_rank' in board else []
+    unit = 'Yamps' if settings.metric == 'madden' else 'AV'
+    print(f"{len(board)} GMs. Top 12 by total (shrunk), per draft ({unit}):")
     print(board[columns].head(12).round(2).to_string(index=False))
     print("\nBottom 6:")
     print(board[columns].tail(6).round(2).to_string(index=False))
     clear = ((board['total_shrunk_ci90_low'] > 0) | (board['total_shrunk_ci90_high'] < 0)).mean()
     print(f"\nShrunk total range clear of average: {clear:.0%}. Rank corr raw vs shrunk: "
           f"{board['total_raw_rank'].astype(float).corr(board['total_shrunk_rank'].astype(float)):.3f}")
-    print(f"Results: {output_dir / 'scoreboard.csv'}")
+    print(f"Results: {output_path}")
