@@ -138,6 +138,26 @@ replacing a starter; WAR as another way to say what each draft slot is worth.
 2026 season. 2026 picks have no honors yet, so only active GMs' per-draft honors shift slightly. Point it at a
 run through 2025 when convenient.
 
+**I4. A homemade third metric (the "spite project", back pocket; 12/21).** PFF is out: WAR and grades
+need PFF Pro ($199.99/yr) for the API, WAR comes only from a per-team "leaders" endpoint with no
+offensive line or special teams, and the terms (pff.com/terms, 10/12/2026) allow personal use only
+(showing even a derived ranking to one other person is "Public Distribution", s14.2/14.4), bar giving
+PFF data to generative AI beyond writing code (s1.6), give PFF ownership of anything derived (s14.6)
+and require deleting it all on cancelling (s14.11). Open pieces for our own instead, mostly 2016 on:
+- nflWAR-style (Yurko, Ventura, Horowitz 2018): win probability added split among players; we have
+  play-by-play 1999 on with `wpa`, `air_wpa`/`yac_wpa`, `cpoe`, `xyac_epa`, `pass_oe`. QB/RB/WR/TE only.
+- Defensive credit columns in play-by-play: sacks, QB hits, tackles for loss, passes defensed, forced
+  fumbles, with player ids; `penalty_player_id` ties holding and false starts to linemen.
+- Participation (nflverse, 2016-2025): the 22 players on ~92% of plays, coverage type 2018 on,
+  pressure on every play from 2023 (~40% before). Enables on-field plus-minus for every position.
+- FTN charting (nflverse, 2022 on): drops, catchable ball, contested and created catches,
+  interception-worthy throws, QB-fault sacks, box count, blitzers. License to confirm (believed CC-BY-SA).
+- PFR advanced stats (nflverse, ~2018 on; not loaded yet): pressures, hurries, blitzes, missed and
+  broken tackles, drops, bad throws.
+- Answer key: Big Data Bowl 2023's PFF scouting data (2021 weeks 1-8, pass plays: blocking and rush
+  roles, who was beaten, hits/hurries/sacks). Check Kaggle's competition rules before using it.
+  Scraped "PFF" dumps elsewhere: no (their terms apply however it was obtained).
+
 ## Steps
 
 1. **D1 + D6 + D8**: `run.py --credit tenure --window split` (labels `_tenure`, `_split`). Old

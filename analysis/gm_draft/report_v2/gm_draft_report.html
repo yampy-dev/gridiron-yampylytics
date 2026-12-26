@@ -144,6 +144,11 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .dial .arrow { color: var(--muted); }
 .pill.hr { background: var(--accent-soft); color: var(--accent); }
 .metric-bar { margin-top: 14px; }
+.metric-control { position: relative; z-index: 30; width: max-content; max-width: 100%; }
+.seg button.locked { opacity: .55; cursor: not-allowed; }
+.control > .lock-note { display: none; position: absolute; left: calc(100% + 10px); bottom: 4px; z-index: 5; width: max-content; max-width: 320px; text-transform: none; letter-spacing: normal; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font: italic 13px var(--font-body); box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+@media (max-width: 900px) { .control > .lock-note { left: auto; right: 0; bottom: auto; top: calc(100% + 6px); } }
+.metric-control:has(.locked:hover) .lock-note, .metric-control:has(.locked:focus-visible) .lock-note, .metric-control[data-open="true"] .lock-note { display: block; }
 .pill.neither { background: var(--miss-soft); color: var(--miss); }
 .pill.both, .pill.steady { background: var(--hit-soft); color: var(--hit); }
 @media (max-width: 980px) {
@@ -163,10 +168,11 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
     <h1>GM Draft Report Card</h1>
     <p class="lede">What did each GM do with his draft capital? Every player-season gets a value, each pick is graded against what picks from the same part of the same draft usually gave, and every trade is valued the same way. <span id="lede-metric"></span></p>
     <div class="controls metric-bar">
-      <div class="control"><span title="Two different ways of valuing a player, each in its own units. The whole page follows the choice.">Value players by <a href="#methods" class="hint">what's this?</a></span>
+      <div class="control metric-control"><span title="Two different ways of valuing a player, each in its own units. The whole page follows the choice.">Value players by <a href="#methods" class="hint">what's this?</a></span>
         <div class="seg" id="ctl-metric" role="group" aria-label="How players are valued">
-          <button data-v="madden">Madden-based (Yamps)</button><button data-v="av">PFR's Approximate Value (AV)</button>
-        </div></div>
+          <button data-v="madden">Madden-based (Yamps)</button><button data-v="av">PFR's Approximate Value (AV)</button><button class="locked" data-locked="1" aria-disabled="true" aria-describedby="lock-note">PFF WAR 🔒</button>
+        </div>
+        <span class="lock-note" id="lock-note" role="tooltip">Sold to NFL front offices. Not to the likes of us.</span></div>
     </div>
   </header>
   <nav class="tabs" aria-label="Sections">
@@ -803,6 +809,9 @@ function select(name) {
 
 document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.locked) {  // The PFF WAR joke: not selectable, just shows its note (tap or click, for touch screens)
+    const box = b.closest('.metric-control'); box.dataset.open = String(box.dataset.open !== 'true'); return;
+  }
   const key = SEG_STATE[seg.id];
   if (key === 'metric' && b.dataset.v !== state.metric) useMetric(b.dataset.v);
   state[key] = b.dataset.v; render();
@@ -831,6 +840,7 @@ document.getElementById('view-trades').addEventListener('click', (e) => {
 });
 document.getElementById('view-trades').addEventListener('keydown', (e) => { const dot = e.target.closest('[data-tid]'); if (dot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusTrade(Number(dot.dataset.tid)); } });
 window.addEventListener('hashchange', route);
+document.addEventListener('click', (e) => { if (!e.target.closest('.locked')) document.querySelector('.metric-control').dataset.open = 'false'; });
 document.getElementById('weights').innerHTML = D.weights.map(([pos, w]) => `<span>${pos} ${w.toFixed(2)}</span>`).join('');
 useMetric(state.metric);
 render(); route();
